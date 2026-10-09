@@ -34,7 +34,7 @@ summaryDetails:
     '**[Before & After]** 해커톤 당시의 제품 아이디어는 유지하되, 레거시 JavaScript 코드베이스를 **TypeScript와 Expo Router 기반 모듈 구조**로 전면 교체했습니다.',
     '**[아키텍처의 진화]** 뱅킹 플로우를 기능 단위 모듈, 라우터 가드, query boundary, 재사용 UI primitive로 재구성해 엔지니어링 성장 폭이 보이도록 정리했습니다.',
     '**[견고한 폼 핸들링]** **TanStack Form과 Zod를 결합**하여 Type-Safe한 스키마 검증과 일관된 에러 피드백 시스템을 뱅킹 플로우에 적용했습니다.',
-    '**[개발자 경험 개선]** **EAS를 통한 빌드 파이프라인**을 정리해 로컬과 실기기 환경에서 리빌드 데모를 재현 가능하게 만들었습니다.',
+    '**[개발자 경험 개선]** **EAS·네이티브 빌드 설정**을 정리해 로컬과 실기기 환경에서 리빌드 데모를 재현 가능하게 만들었습니다.',
   ]
 ---
 
@@ -58,13 +58,13 @@ import ProjectTechStack from '@/components/portfolio/project-detail/ProjectTechS
       tag: 'Core',
       accent: true,
       title: '대화형 이체: 자연어 → 인증 결제',
-      detail: `채팅 메시지에서 <strong>은행·계좌·금액·수취인</strong>을 정규식으로 추출하고, 확인 단계와 <strong>긍정/부정 응답 집합</strong>으로 대화를 이어 갑니다. <code>expo-local-authentication</code>으로 최종 단계를 막아 데모 플로우에 생체 인증 단계를 넣어 실제 송금 절차의 흐름을 재현했습니다. 파싱·은행 코드 매핑은 <code>features/remittance/utils</code>에 두고, <code>app/api/transfer+api.ts</code>에서 오픈뱅킹 형태의 <strong>목 API</strong>를 구현해 클라이언트는 <code>fetch('/api/transfer')</code>만 호출하므로 <strong>번들에 비밀 키를 넣지 않습니다.</strong>`,
+      detail: `채팅 메시지에서 수취인을 <strong>주소록에 저장한 별칭 계좌</strong>와 대조하거나, <strong>은행·계좌·금액·수취인</strong>을 정규식으로 직접 추출해 요청을 만듭니다. 확인 단계에서는 <strong>긍정/부정 응답 집합</strong>으로 대화를 이어 가고, 부정 응답이면 이체를 취소하며, <code>expo-local-authentication</code> 생체 인증에 실패하면 대기 중인 이체 요청을 비우고 처음으로 돌아갑니다. 파싱·은행 코드 매핑은 <code>features/remittance/utils</code>에 두고, <code>app/api/transfer+api.ts</code>에서 오픈뱅킹 형태의 <strong>목 API</strong>를 구현해 클라이언트는 <code>fetch('/api/transfer')</code>만 호출하므로 <strong>번들에 비밀 키를 넣지 않습니다.</strong> 이체는 목 API 한 번 호출로 끝나며, 목 API로 송금 전 확인·취소·인증 절차를 재현했습니다.`,
     },
     {
       tag: 'Architecture',
       accent: true,
       title: '기능 모듈 구조와 TanStack Query 서버 상태',
-      detail: `<code>features/</code>에 <strong>auth, accounts, messages, profile, remittance</strong>를 두고 영역별 훅·헬퍼를 모았습니다. <code>app/</code> 화면은 라우팅·레이아웃에만 집중하고, 데이터는 <code>useQuery</code> / <code>useMutation</code>으로만 다룹니다.<ul><li><strong>쿼리 키 팩토리</strong>(<code>accountKeys</code>, <code>messagesKeys</code> 등)로 무효화·프리페치 대상을 명확히 함.</li><li><strong>프리페치 헬퍼</strong>(<code>prefetchAccounts</code>, <code>prefetchMessages</code>)로 첫 화면 체감 속도 개선.</li><li><strong>PersistQueryClientProvider</strong> + <strong>MMKV persister</strong>로 콜드 스타트 후 캐시 복원.</li><li><strong>NetInfo → <code>onlineManager</code></strong>, <strong>AppState → <code>focusManager</code></strong>로 네트워크·전경/백그라운드와 재요청 정책을 맞춤.</li></ul>`,
+      detail: `<code>features/</code>에 <strong>auth, accounts, messages, profile, remittance</strong>를 두고 영역별 훅·헬퍼를 모았습니다. <code>app/</code> 화면은 라우팅·레이아웃에 집중하고, 계좌·메시지·프로필 조회는 <code>useQuery</code>, 계좌·메시지 변경은 <code>useMutation</code>으로 다룹니다. 인증과 송금은 자체 코드로 두고, 송금 실행은 <code>useChat</code>이 <code>executeTransfer</code>를 직접 호출합니다.<ul><li><strong>쿼리 키 팩토리</strong>(<code>accountKeys</code>, <code>messagesKeys</code> 등)로 무효화·프리페치 대상을 명확히 함.</li><li><strong>프리페치</strong>는 탭 레이아웃에서 <code>prefetchProfile</code>을 호출해 프로필을 미리 받고, <code>prefetchAccounts</code>·<code>prefetchMessages</code> 헬퍼는 같은 패턴으로 정의만 해 둠.</li><li><strong>PersistQueryClientProvider</strong> + <strong>MMKV persister</strong>로 콜드 스타트 후 캐시 복원.</li><li><strong>NetInfo → <code>onlineManager</code></strong>, <strong>AppState → <code>focusManager</code></strong>로 네트워크·전경/백그라운드와 재요청 정책을 맞춤.</li></ul>`,
     },
     {
       tag: 'Auth',
@@ -78,8 +78,8 @@ import ProjectTechStack from '@/components/portfolio/project-detail/ProjectTechS
     },
     {
       tag: 'Dx',
-      title: '완전한 배포 파이프라인: EAS, Crashlytics, 로케일별 표시명',
-      detail: `TypeScript, ESLint(Expo·TanStack Query 규칙), Prettier. <strong>EAS</strong>, <code>expo-dev-client</code>, <code>expo-build-properties</code>, <strong>Crashlytics</strong>, 로케일별 표시명(<strong>한줄은행</strong> 등)까지 일반적인 출시 준비에 맞춰 구성했습니다.`,
+      title: '네이티브 빌드 설정: EAS, Crashlytics, 로케일별 표시명',
+      detail: `TypeScript, ESLint(Expo·TanStack Query 규칙), Prettier. <strong>EAS</strong>, <code>expo-dev-client</code>, <code>expo-build-properties</code>, <strong>Crashlytics</strong>, 로케일별 표시명(<strong>한줄은행</strong> 등)까지 Expo 설정에 반영해 두었습니다.`,
     },
     {
       tag: 'History',
@@ -117,7 +117,7 @@ import ProjectTechStack from '@/components/portfolio/project-detail/ProjectTechS
     {
       src: '/images/oneline-bank/6.webp',
       alt: '계좌 목록 화면',
-      caption: 'Firestore로 계좌·송금 내역을 실시간 관리',
+      caption: 'Firestore에서 계좌와 대화 메시지를 조회해 반영',
     },
   ]}
 />

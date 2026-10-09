@@ -34,7 +34,7 @@ summaryDetails:
     '**[Before and After]** Preserved the original hackathon product idea while replacing the legacy JavaScript codebase with a modular **TypeScript** and **Expo Router** architecture.',
     '**[Architecture Evolution]** Reorganized the banking flow into feature-based modules, route guards, query boundaries, and reusable UI primitives to show concrete engineering growth.',
     '**[Robust Form Handling]** Integrated **TanStack Form** and **Zod** for type-safe schema validation and consistent error handling across the banking flow.',
-    '**[Developer Experience]** Optimized the delivery pipeline using **EAS** and kept the rebuilt demo reproducible across local and device builds.',
+    '**[Developer Experience]** Documented the **EAS** build setup and kept the rebuilt demo reproducible across local and device builds.',
   ]
 ---
 
@@ -58,13 +58,13 @@ OnelineBank is a **conversational banking demo**: the user describes a transfer 
       tag: 'Core',
       accent: true,
       title: 'Conversational transfer: natural language → verified payment',
-      detail: `Chat messages are parsed with regex for <strong>bank, account, amount, and recipient</strong>. A confirmation step and <strong>positive/negative reply sets</strong> drive the dialog before execution. <code>expo-local-authentication</code> gates the final action — even in a demo context, the security UX matches real banking flows. Parsing and bank-code mapping live under <code>features/remittance/utils</code>; <code>app/api/transfer+api.ts</code> implements an <strong>open-banking-shaped mock</strong> so the client calls <code>fetch('/api/transfer')</code> and secrets are never bundled in the app.`,
+      detail: `Chat messages resolve the recipient against <strong>saved alias accounts</strong> in the contact list, or extract <strong>bank, account, amount, and recipient</strong> with regex. A confirmation step and <strong>positive/negative reply sets</strong> drive the dialog: a negative reply cancels the transfer, and a failed <code>expo-local-authentication</code> check clears the pending transfer before the chat restarts. Parsing and bank-code mapping live under <code>features/remittance/utils</code>; <code>app/api/transfer+api.ts</code> implements an <strong>open-banking-shaped mock</strong> so the client calls <code>fetch('/api/transfer')</code> and secrets are never bundled in the app. The transfer is a single mock API call, and the mock API demos the confirmation, cancellation, and authentication steps before sending.`,
     },
     {
       tag: 'Architecture',
       accent: true,
       title: 'Feature-module structure with TanStack Query server state',
-      detail: `Under <code>features/</code>, the app groups <strong>auth, accounts, messages, profile, and remittance</strong> with hooks and helpers per domain. Screens under <code>app/</code> focus on routing and layout only — all reads and writes go through <code>useQuery</code> / <code>useMutation</code>.<ul><li><strong>Query key factories</strong> (<code>accountKeys</code>, <code>messagesKeys</code>) keep invalidation and prefetch targets explicit.</li><li><strong>Prefetch helpers</strong> (<code>prefetchAccounts</code>, <code>prefetchMessages</code>) support faster first paint.</li><li><strong>PersistQueryClientProvider</strong> + <strong>MMKV persister</strong> restores cache after cold start.</li><li><strong>NetInfo → <code>onlineManager</code></strong> and <strong>AppState → <code>focusManager</code></strong> align refetch behavior with connectivity and foreground/background.</li></ul>`,
+      detail: `Under <code>features/</code>, the app groups <strong>auth, accounts, messages, profile, and remittance</strong> with hooks and helpers per domain. Screens under <code>app/</code> focus on routing and layout; account, message, and profile reads go through <code>useQuery</code> and account and message writes through <code>useMutation</code>, while auth and remittance keep their own code, with the transfer a direct <code>executeTransfer</code> call from <code>useChat</code>.<ul><li><strong>Query key factories</strong> (<code>accountKeys</code>, <code>messagesKeys</code>) keep invalidation and prefetch targets explicit.</li><li><strong>Prefetch</strong>: the tabs layout calls <code>prefetchProfile</code> to warm the profile on mount; <code>prefetchAccounts</code> and <code>prefetchMessages</code> are defined alongside but not called.</li><li><strong>PersistQueryClientProvider</strong> + <strong>MMKV persister</strong> restores cache after cold start.</li><li><strong>NetInfo → <code>onlineManager</code></strong> and <strong>AppState → <code>focusManager</code></strong> align refetch behavior with connectivity and foreground/background.</li></ul>`,
     },
     {
       tag: 'Auth',
@@ -78,8 +78,8 @@ OnelineBank is a **conversational banking demo**: the user describes a transfer 
     },
     {
       tag: 'Dx',
-      title: 'Full release pipeline: EAS, Crashlytics, localized display names',
-      detail: `TypeScript, ESLint (Expo + TanStack Query rules), Prettier. <strong>EAS</strong>, <code>expo-dev-client</code>, <code>expo-build-properties</code>, <strong>Crashlytics</strong>, and localized display names (e.g., Korean <strong>한줄은행</strong>) follow a production-minded setup throughout.`,
+      title: 'Native build setup: EAS, Crashlytics, localized display names',
+      detail: `TypeScript, ESLint (Expo + TanStack Query rules), Prettier. <strong>EAS</strong>, <code>expo-dev-client</code>, <code>expo-build-properties</code>, <strong>Crashlytics</strong>, and localized display names (e.g., Korean <strong>한줄은행</strong>) are wired into the Expo config.`,
     },
     {
       tag: 'History',
@@ -117,7 +117,7 @@ OnelineBank is a **conversational banking demo**: the user describes a transfer 
     {
       src: '/images/oneline-bank/6.webp',
       alt: 'Account list',
-      caption: 'Firestore for accounts and transfer history in real time',
+      caption: 'Accounts and chat messages read from Firestore',
     },
   ]}
 />
