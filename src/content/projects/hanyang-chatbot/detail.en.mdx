@@ -20,9 +20,9 @@ techStack: ['TypeScript', 'React', 'styled-components', 'Webpack', 'GitHub Actio
 featuredSkills: ['TypeScript', 'React', 'styled-components', 'Webpack', 'GitHub Actions']
 summaryDetails:
   [
-    '**[Embeddable Widget Architecture]** Built a multi-tenant embed widget fully isolated from host pages via closed-mode Shadow DOM, self-configured by a single `orca.setup(websiteId)` call.',
+    '**[Embeddable Widget Architecture]** Built a multi-tenant embed widget on closed-mode Shadow DOM, pinning styled-components styles inside the shadow root via `StyleSheetManager` to cut CSS selector collisions with the host page, self-configured by a single `orca.setup(websiteId)` call.',
     '**[Server-Driven UI]** Implemented a rendering structure where name, logo, brand theme, FAB position, and device breakpoints are all driven by server settings, plus a responsive layout engine.',
-    '**[Real-Time LLM Streaming UX]** Rendered token-streamed answers with an incremental last-message merge and Korean IME-safe input.',
+    '**[Real-Time LLM Streaming UX]** Rendered streamed chunks with a last-message data swap, auto-scroll that only runs while the reader is near the bottom, and Korean IME-safe input.',
   ]
 ---
 
@@ -36,7 +36,7 @@ import ProjectTechStack from '@/components/portfolio/project-detail/ProjectTechS
 
 As the dedicated frontend engineer at Orca AI's SaaS chatbot platform, I built the embeddable chatbot widget for client websites, including the Hanyang University Startup Support Foundation. Clients install the widget with one `<script>` tag and a single `orca.setup(websiteId)` call, and branding, layout, and language apply automatically from server settings — a fully multi-tenant architecture.
 
-The hardest problem in third-party widgets — "never break, no matter which site it's embedded in" — was solved structurally with Shadow DOM style isolation, along with token-level LLM streaming and Korean IME-safe input.
+The hardest problem in third-party widgets, "never break, no matter which site it's embedded in", was reduced with a closed shadow root and StyleSheetManager-driven style injection that cut CSS selector collisions with the host page, along with streamed LLM rendering and Korean IME-safe input.
 
 > This service has since been discontinued.
 
@@ -49,24 +49,24 @@ The hardest problem in third-party widgets — "never break, no matter which sit
     {
       tag: 'Architecture',
       accent: true,
-      title: 'Shadow DOM Embed Widget — Complete Style Isolation from the Host Page',
-      detail: `Rendered the entire widget inside an <code>attachShadow({ mode: 'closed' })</code> Shadow Root and injected styled-components style tags into the Shadow Root via <code>StyleSheetManager</code>. Fonts and UI libraries also load inside the Shadow Root, giving <strong>bidirectional isolation</strong> from host page CSS — the widget UI never breaks regardless of the embedding site. Designed a global <code>window.orca.setup(websiteId)</code> SDK so the widget self-configures from a website ID alone.`,
+      title: 'Shadow DOM Embed Widget — Style Isolation from the Host Page',
+      detail: `Rendered the entire widget inside an <code>attachShadow({ mode: 'closed' })</code> Shadow Root and injected styled-components style tags into the Shadow Root via <code>StyleSheetManager</code>. Fonts and UI libraries also load inside the Shadow Root, reducing CSS selector collisions between host page styles and the widget UI. Designed a global <code>window.orca.setup(websiteId)</code> SDK so the widget self-configures from a website ID alone.`,
     },
     {
       tag: 'Server-Driven',
       title: 'Server-Driven UI — Per-Client Rendering and Branding Without Code Changes',
-      detail: `Almost every visual aspect — name, logo, disclaimer, placeholder, FAB position, and device breakpoints — is driven by server settings. Light/dark themes computed from a client brand color or logo image are applied as CSS Custom Properties, so <strong>a single setting rebrands the entire UI</strong>. Rebuilt <code>useMediaQuery</code> queries dynamically from the server-provided <code>minWidthOfDeviceInPixels</code>, and implemented a <strong>responsive layout engine</strong> that computes FAB size, offsets, and alignment from server values. On mobile, the 400px panel transitions to <code>100dvh</code> fullscreen with body scroll locking to prevent host page scroll interference.`,
+      detail: `Almost every visual aspect — name, logo, disclaimer, placeholder, FAB position, and device breakpoints — is driven by server settings. Light/dark themes computed from a client brand color or logo image are applied as CSS Custom Properties, so <strong>a single setting rebrands the entire UI</strong>. Rebuilt <code>useMediaQuery</code> queries dynamically from the server-provided <code>minWidthOfDeviceInPixels</code>, and implemented a <strong>responsive layout engine</strong> that computes FAB size, offsets, and alignment from server values. Device classification (mobile, tablet, desktop) follows those server breakpoints, while the 400px panel switching to <code>100dvh</code> fullscreen follows a fixed 768px CSS media query. Body scroll locking prevents host page scroll interference.`,
     },
     {
       tag: 'Streaming',
       accent: true,
-      title: 'Token-Level Streaming Chat UI — Incremental Rendering and Multi-Turn Context',
-      detail: `Rendered arriving tokens incrementally into the bubble via <code>onStreamStart</code>/<code>onStreamChunk</code> callbacks. Instead of redrawing the whole list per chunk, a <code>groupMessages</code> merge replaces <strong>only the last message of the last date group</strong>, minimizing re-renders while keeping date separators (today/yesterday) stable during streaming. Updated RuntimeContext each turn from the <code>scenarioClient.run()</code> return value to thread multi-turn context between server and client. Prevented Korean IME composition from triggering sends with an <code>isComposing</code> guard.`,
+      title: 'Streaming Chat UI — Last-Message Data Swap and Multi-Turn Context',
+      detail: `Reflected arriving stream chunks into the bubble via <code>onStreamStart</code>/<code>onStreamChunk</code> callbacks. <code>groupMessages</code> compares the last message ID and <strong>replaces only the message data of the last message in the last date group</strong>, while memoized <code>ChatBubble</code>/<code>Day</code> components cut unneeded re-renders. Date separators (today/yesterday) stay stable during streaming. Updated RuntimeContext each turn from the <code>scenarioClient.run()</code> return value to thread multi-turn context between server and client. Auto-scroll runs only when the reader is near the bottom, Enter is blocked during Korean IME composition with Shift+Enter for a newline, the input height re-fits its content, and sending is guarded while the input is empty or a message is in flight.`,
     },
     {
       tag: 'DevOps',
       title: 'Single-Bundle Build Pipeline for Embedding',
-      detail: `Rebundled CRA build output (JS/CSS) with a custom webpack config into a single <code>bundle.min.js</code> via a <strong>two-stage build pipeline</strong>. Managed embed script size with a 512KB bundle cap, and operated GitHub Actions deployments across 3 environments (dev/staging/prod) with <code>REACT_APP_ENV</code>-based endpoint separation.`,
+      detail: `Rebundled CRA build output (JS/CSS) with a custom webpack config into a single JS entry, <code>bundle.min.js</code>, via a <strong>two-stage build pipeline</strong>. Fonts and external CSS load from the CDN rather than the bundle, and a 512,000-byte webpack performance budget warns when the embed script grows past that size. GitHub Actions deployments run across 3 environments (dev/staging/prod) with <code>REACT_APP_ENV</code>-based endpoint separation.`,
     },
   ]}
 />

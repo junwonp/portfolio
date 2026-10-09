@@ -20,9 +20,9 @@ techStack: ['TypeScript', 'React', 'styled-components', 'Webpack', 'GitHub Actio
 featuredSkills: ['TypeScript', 'React', 'styled-components', 'Webpack', 'GitHub Actions']
 summaryDetails:
   [
-    '**[임베더블 위젯 아키텍처]** Shadow DOM(closed mode)으로 호스트 페이지와 스타일·DOM을 격리하고, `orca.setup(websiteId)` 한 번의 호출로 자가 구성되는 멀티테넌트 임베드 위젯을 구축했습니다.',
+    '**[임베더블 위젯 아키텍처]** Shadow DOM(closed mode)으로 호스트 페이지와 DOM을 격리하고, `StyleSheetManager`로 스타일 주입 위치를 Shadow Root 안에 고정해 호스트와의 CSS 선택자 충돌을 줄인 뒤, `orca.setup(websiteId)` 한 번의 호출로 자가 구성되는 멀티테넌트 임베드 위젯을 구축했습니다.',
     '**[서버 주도 UI]** 이름·로고·브랜드 테마·FAB 위치·디바이스 브레이크포인트까지 서버 설정만으로 결정되는 렌더링 구조와 반응형 레이아웃 엔진을 구현했습니다.',
-    '**[실시간 LLM 스트리밍 UX]** 토큰 단위로 도착하는 답변을 마지막 메시지만 증분 렌더링하는 병합 로직과 한글 IME 안전 입력을 구현했습니다.',
+    '**[실시간 LLM 스트리밍 UX]** 스트리밍 청크로 도착하는 답변을 마지막 메시지 데이터만 교체하는 병합 로직과, 사용자가 하단 근처에 있을 때만 동작하는 자동 스크롤, 한글 IME 안전 입력을 구현했습니다.',
   ]
 ---
 
@@ -36,7 +36,7 @@ import ProjectTechStack from '@/components/portfolio/project-detail/ProjectTechS
 
 Orca AI의 SaaS형 AI 챗봇 플랫폼에서 한양대학교 창업지원단을 비롯한 여러 고객사 웹사이트에 임베드되는 챗봇 위젯의 프론트엔드를 전담 개발했습니다. 고객사는 `<script>` 태그 한 줄과 `orca.setup(websiteId)` 호출만으로 위젯을 설치할 수 있고, 서버 설정만으로 브랜딩·레이아웃·언어가 자동 적용되는 멀티테넌트 구조입니다.
 
-임베드 위젯의 최대 난제인 "호스트 사이트에 영향을 주지 않는 UI"를 Shadow DOM 기반 스타일 격리로 해결했고, LLM 답변의 토큰 단위 스트리밍 렌더링과 한글 IME 안전 입력까지 구현했습니다.
+임베드 위젯의 최대 난제인 "호스트 사이트에 영향을 주지 않는 UI"는 closed Shadow DOM과 StyleSheetManager로 호스트와의 CSS 선택자 충돌을 줄이는 방향으로 풀었고, LLM 답변의 스트리밍 렌더링과 한글 IME 안전 입력까지 구현했습니다.
 
 > 이 서비스는 현재 운영이 종료된 상태입니다.
 
@@ -50,23 +50,23 @@ Orca AI의 SaaS형 AI 챗봇 플랫폼에서 한양대학교 창업지원단을 
       tag: 'Architecture',
       accent: true,
       title: 'Shadow DOM 기반 임베드 위젯 — 호스트 페이지와의 스타일 격리',
-      detail: `위젯 전체를 <code>attachShadow({ mode: 'closed' })</code> Shadow Root 안에 렌더링하고, styled-components의 <code>StyleSheetManager</code>로 스타일 태그를 Shadow Root 내부에 주입했습니다. 폰트·UI 라이브러리까지 Shadow Root 안에서 로드해 호스트 사이트 CSS가 위젯 UI에 영향을 주지 않도록 분리했습니다. <code>window.orca.setup(websiteId)</code> 글로벌 SDK 인터페이스를 설계해 웹사이트 ID만으로 위젯이 자가 구성되도록 했습니다.`,
+      detail: `위젯 전체를 <code>attachShadow({ mode: 'closed' })</code> Shadow Root 안에 렌더링하고, styled-components의 <code>StyleSheetManager</code>로 스타일 태그를 Shadow Root 내부에 주입했습니다. 폰트·UI 라이브러리까지 Shadow Root 안에서 로드해 호스트 사이트 CSS와의 선택자 충돌을 줄였습니다. <code>window.orca.setup(websiteId)</code> 글로벌 SDK 인터페이스를 설계해 웹사이트 ID만으로 위젯이 자가 구성되도록 했습니다.`,
     },
     {
       tag: 'Server-Driven',
       title: '서버 주도 UI — 코드 수정 없는 고객사별 렌더링과 브랜딩',
-      detail: `이름·로고·고지문·placeholder·FAB 위치·디바이스 브레이크포인트까지 위젯의 거의 모든 외형이 서버 설정으로 결정됩니다. 고객사 대표 색상이나 로고 이미지에서 계산한 라이트·다크 테마가 CSS Custom Properties로 자동 적용되어 <strong>설정 하나로 전 UI가 리브랜딩</strong>됩니다. 서버가 보낸 <code>minWidthOfDeviceInPixels</code>로 <code>useMediaQuery</code> 쿼리를 동적으로 재구성하고, FAB의 크기·오프셋·정렬을 서버 값으로 계산해 배치하는 <strong>반응형 레이아웃 엔진</strong>을 구현했습니다. 모바일에서는 400px 패널이 <code>100dvh</code> 풀스크린으로 전환되며, body 스크롤 잠금으로 호스트 페이지 스크롤 간섭을 차단합니다.`,
+      detail: `이름·로고·고지문·placeholder·FAB 위치·디바이스 브레이크포인트까지 위젯의 거의 모든 외형이 서버 설정으로 결정됩니다. 고객사 대표 색상이나 로고 이미지에서 계산한 라이트·다크 테마가 CSS Custom Properties로 자동 적용되어 <strong>설정 하나로 전 UI가 리브랜딩</strong>됩니다. 서버가 보낸 <code>minWidthOfDeviceInPixels</code>로 <code>useMediaQuery</code> 쿼리를 동적으로 재구성하고, FAB의 크기·오프셋·정렬을 서버 값으로 계산해 배치하는 <strong>반응형 레이아웃 엔진</strong>을 구현했습니다. 디바이스 분류(모바일·태블릿·데스크톱)는 이 기준값으로 동작하고, 400px 패널이 <code>100dvh</code> 풀스크린으로 바뀌는 전환은 CSS 미디어쿼리 768px 고정값에 맞춰 동작합니다. body 스크롤 잠금으로 호스트 페이지 스크롤 간섭을 차단합니다.`,
     },
     {
       tag: 'Streaming',
       accent: true,
-      title: '토큰 단위 스트리밍 채팅 UI — 증분 렌더링과 멀티턴 문맥 유지',
-      detail: `<code>onStreamStart</code>/<code>onStreamChunk</code> 콜백으로 도착하는 토큰을 버블에 증분 렌더링했습니다. 청크마다 전체 리스트를 다시 그리지 않고 <strong>마지막 날짜 그룹의 마지막 메시지만 교체</strong>하는 <code>groupMessages</code> 병합 로직으로 리렌더 범위를 최소화했고, 날짜 구분선(오늘/어제)은 스트리밍 중에도 유지됩니다. 매 턴 <code>scenarioClient.run()</code> 반환값으로 RuntimeContext를 갱신해 멀티턴 문맥을 서버-클라이언트 간 스레딩했습니다. 한글 IME 조합 중 Enter로 메시지가 잘리는 문제를 <code>isComposing</code> 검사로 해결했습니다.`,
+      title: '스트리밍 채팅 UI — 마지막 메시지 데이터 교체와 멀티턴 문맥 유지',
+      detail: `<code>onStreamStart</code>/<code>onStreamChunk</code> 콜백으로 도착하는 스트리밍 청크를 버블에 반영했습니다. <code>groupMessages</code>는 마지막 메시지 ID를 비교해 <strong>마지막 날짜 그룹의 마지막 메시지 데이터만 교체</strong>하고, memoized <code>ChatBubble</code>/<code>Day</code> 컴포넌트가 불필요한 리렌더를 줄입니다. 날짜 구분선(오늘/어제)은 스트리밍 중에도 유지됩니다. 매 턴 <code>scenarioClient.run()</code> 반환값으로 RuntimeContext를 갱신해 멀티턴 문맥을 서버-클라이언트 간 스레딩했습니다. 사용자가 대화 하단 근처에 있을 때만 자동 스크롤하고, 한글 IME 조합 중 Enter는 전송을 막으며 Shift+Enter로 줄바꿈하고, 입력 높이는 내용에 따라 다시 잡으며, 빈 입력·전송 중에는 전송이 막힙니다.`,
     },
     {
       tag: 'DevOps',
       title: '임베드용 단일 번들 빌드 파이프라인',
-      detail: `CRA 빌드 산출물(JS/CSS)을 커스텀 webpack 설정으로 재번들해 단일 <code>bundle.min.js</code>를 자동 생성하는 <strong>2단계 빌드 파이프라인</strong>을 구축했습니다. 512KB 번들 상한으로 임베드 스크립트 크기를 관리하고, GitHub Actions 3환경(dev/staging/prod) 배포와 <code>REACT_APP_ENV</code> 기반 엔드포인트 분리로 운영했습니다.`,
+      detail: `CRA 빌드 산출물(JS/CSS)을 커스텀 webpack 설정으로 재번들해 단일 JS 엔트리 <code>bundle.min.js</code>를 자동 생성하는 <strong>2단계 빌드 파이프라인</strong>을 구축했습니다. 폰트와 외부 CSS는 CDN에서 불러오고, 512,000바이트 webpack performance budget가 크기 초과를 경고하는 수준에서 임베드 스크립트 크기를 관리하며, GitHub Actions 3환경(dev/staging/prod) 배포와 <code>REACT_APP_ENV</code> 기반 엔드포인트 분리로 운영했습니다.`,
     },
   ]}
 />
