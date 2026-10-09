@@ -1,16 +1,17 @@
 ---
 paradigm: agentic
 title: Regression Prevention & Automated Verification Workflow
-description: A development workflow focused on regression prevention and code integrity through scoped context, automated testing, lint checks, and browser rendering validation.
-date: '2026-04'
+description: A workflow that shares a committed agent harness (opencode + oh-my-openagent) and blocks regressions with hook and CI gates.
+date: '2026-04 ~ 2026-09'
 role: 'Workflow Design & Verification'
 techStack: ['TypeScript', 'Vitest', 'Cloudflare']
 featuredSkills: ['TypeScript', 'Vitest', 'Cloudflare']
 summaryDetails:
   [
-    '**[Sustainable Guardrails]** Enforced static type checking (tsc), lint checks, and vitest runs on every change to block regression bugs.',
-    '**[Context Isolation]** Removed irrelevant global rules and loaded only scoped context, minimizing uncertainty in code edits.',
-    '**[Design Authority]** Retained full ownership of architectural modeling, business trade-offs, and final diff reviews while automating boilerplates.',
+    '**[Sustainable Guardrails]** Enforced tsc, Biome, and vitest on every change to block regressions.',
+    '**[Context Isolation]** Loaded only narrowly scoped context, dropping irrelevant global rules.',
+    '**[Design Authority]** Kept ownership of architecture, trade-offs, and final diff review while automating repetitive work.',
+    '**[Shared Harness]** The committed harness runs the same hook and CI gates on every machine.',
   ]
 ---
 
@@ -28,16 +29,18 @@ export const workflowChart = `flowchart TD
 
 **"Designing structured regression prevention to guarantee code stability in the age of rapid implementation."**
 
-This workflow is a strict verification system built to maintain **"type integrity, test stability, and browser rendering precision"** in an environment where fast code generation is common. Every change must pass through automated static checks, lint inspections, unit tests, browser UI rendering validation, and a final logical diff review to prevent regression bugs from entering production.
+This workflow is a strict verification system built to maintain **"type integrity, test stability, and browser rendering precision"** where fast code generation is common. Every change passes static checks, lint, unit tests, browser rendering validation, and a final diff review to keep regression bugs out.
 
-The developer remains the director—focusing on architectural modeling, domain requirements, and business trade-offs—while controlling the verification of mechanical implementations under automated guardrails.
+The developer focuses on architectural modeling, domain requirements, and business trade-offs while automated guardrails verify mechanical implementation.
+
+The workflow runs on an opencode + oh-my-openagent harness committed to the repo, so every machine shares the same gates.
 
 ### Core Concepts
 
 - **Conductor Authority:** Architectural modeling, data schemas, exception strategies, and final code approval remain strictly owned and verified by the engineer.
-- **Strict Regression Prevention:** Seamlessly connects static analysis (`tsc`), quality checks (`eslint`), unit testing (`vitest`), and browser UI validation to guarantee code integrity at the point of change.
+- **Strict Regression Prevention:** Connects static analysis (`tsc`), quality checks (`Biome`), unit testing (`vitest`), and browser UI validation so code integrity is checked at the point of change.
 - **Context Budgeting:** Decouples global rules from task-specific directives, loading only scoped context to eliminate noise and ensure highly accurate edits.
-- **High-Value Redirection:** Reclaims hours spent on repetitive implementation to invest in rendering optimization, security audits, and advanced type safety.
+- **High-Value Redirection:** Saves the resources spent on repetitive implementation to invest in rendering optimization, security audits, and advanced type safety.
 
 ## Key work
 
@@ -64,7 +67,7 @@ The developer remains the director—focusing on architectural modeling, domain 
     {
       tag: 'Evidence',
       title: 'Automated Regression Prevention',
-      detail: `Accepts changes only after passing tsc, eslint, vitest, and browser rendering inspections, blocking unverified code from staging.`,
+      detail: `The agent harness config is committed (.omo/omo.jsonc, .claude/.mcp.json) while .gitignore keeps runtime state machine-local. Pre-commit hooks run the privacy gate, Biome, tsc, Vitest, and React Doctor (when installed); a commit-msg hook blocks agent traces; CI re-runs static checks, unit tests, and browser tests. Manual diff review still follows the automated checks.`,
     },
   ]}
 />
@@ -85,23 +88,23 @@ The developer remains the director—focusing on architectural modeling, domain 
 | Context budget | Split global and project skills so only necessary rules are loaded | Remove unrelated directives from the task context |
 | Scope control | Touch only files directly tied to the request | Split unrelated diffs before commit |
 | Static validation | Pass `pnpm check` and `pnpm lint` | Fix from logs, not blind retries |
-| Content validation | Keep localized detail, alt, caption, and links in sync | Block one-locale-only changes |
+| Content validation | Shared metadata, images, and role/period/link fields checked automatically | Body, alt, and caption translations reviewed by hand in both locales |
 | Browser validation | Verify the rendered local page | Rework from DOM/screenshot evidence |
 | Commit review | Separate logical diff groups | Split mixed concerns before commit |
 
 **Concrete examples**
 
-- **Complex Platform Migration (Next.js ➡️ Cloudflare Workers/vinext):** When migrating the codebase to vinext on Cloudflare Workers, we verified routing segments and layouts through `tsc` and integration test gates, ensuring a regression-free transition.
-- **Performance Tuning & Layout Regression Prevention (LCP/INP Optimization):** Verified that dynamic scroll animations and optimized image loading did not introduce Layout Shifts (CLS) using automated browser rendering checks, preserving Core Web Vitals.
+- **Complex Platform Migration (Next.js ➡️ Cloudflare Workers/vinext):** When moving the codebase to vinext on Cloudflare Workers, routing segments and layouts were cross-checked against `tsc` and integration test gates throughout the migration.
+- **Performance Tuning & Layout Regression Prevention (LCP/INP Optimization):** Changes adding scroll-driven motion and lazy image loading were verified through automated browser checks of viewport sizing and print-theme behavior, alongside manual visual review and in-app Web Vitals capture. Screenshots stay as recorded artifacts, not baseline comparisons.
 - **Database Schema Update Integrity (D1 SQLite Updates):** Guarded SQL schema migrations by automatically running the application integration test suite, preventing runtime crashes from schema mismatches before any commit.
 
 ### Self-Diagnosis & Auto-Recovery Loop
 
-Instead of manual debugging, raw logs from compilers or test runners (`vitest`) are fed back to the agent. The agent runs an autonomous loop—**[Analyze Logs ➡️ Formulate Hypothesis ➡️ Correct Code]**—until all gates pass.
+Instead of manual debugging, raw compiler and test-runner logs (`vitest`) are fed back to the agent, which runs an autonomous **[Analyze Logs ➡️ Formulate Hypothesis ➡️ Correct Code]** loop until all gates pass.
 
 ### Multi-Agent Orchestration & Task Isolation
 
-Instead of a single general-purpose prompt, complex tasks are delegated to specialized sub-agents—such as design (`tdd-guide`), quality review (`code-reviewer`), and security auditing (`security-reviewer`)—minimizing context noise.
+Complex tasks are split across specialized sub-agents on the opencode + oh-my-openagent harness instead of a single prompt. Parallel exploration agents (`explore`, `librarian`) gather context, a read-only high-reasoning consultant (`oracle`) reviews the hard problems, and a plan critic (`momus`) plus pre-planning analyst (`metis`) stress-test the plan. Dedicated implementation, review, and security agents cover build and audit, minimizing context noise. The harness assigns by task: lighter search and summarization to a cheaper family such as `deepseek`, harder design and review to a stronger family such as `gpt`, and heavy research in a separate context so the main conversation stays light.
 
 ## Retrospective
 
