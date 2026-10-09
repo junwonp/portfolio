@@ -24,7 +24,7 @@ summaryDetails:
     '**[Next.js 구축]** 2026년 4월부터 Next.js 16 App Router, vinext, Cloudflare Workers 구조로 사이트를 설계하여 운영하고 있습니다.',
     '**[Cloudflare 풀스택 바인딩]** D1은 분석과 직무 맞춤 지원 단축 URL에, R2는 미디어 에셋에, KV는 캐시에 사용하여 Workers 중심 런타임에서 운영합니다.',
     '**[직무 맞춤 지원 링크]** 기본 홈 대표 프로젝트는 유지하면서, 단축 URL로 들어온 방문자에게만 첫 노출 프로젝트와 요약 포지셔닝을 바꾸는 지원자용 뷰를 만들었습니다.',
-    '**[검증 중심 운영]** 과거 Lighthouse 숫자보다 현재 저장소의 `vinext check`, TypeScript, Vitest, 브라우저 확인 결과를 기준으로 최신 상태를 설명합니다.',
+    '**[검증 중심 운영]** 과거 Lighthouse 숫자 대신 저장소에 설정된 `vinext check`, TypeScript, Vitest, 브라우저 검증 게이트를 기준으로 최신 상태를 설명합니다.',
   ]
 ---
 
@@ -34,7 +34,7 @@ import ProjectTechStack from '@/components/portfolio/project-detail/ProjectTechS
 
 ## 프로젝트 소개
 
-**Next.js App Router** 프레임워크와 **Cloudflare Workers** 에지 환경을 결합하여 구축한 개인 포트폴리오 사이트입니다. 에지 런타임 호환을 위해 **Vinext** 툴체인을 도입했으며, 동적 라우팅과 **Cloudflare D1 (SQLite)**, **R2** 미디어 에셋 바인딩, **KV** 글로벌 캐싱이 유기적으로 맞물려 작동하여 에지 캐시 히트 시 빠른 응답으로 동적 서버 사이드 렌더링(SSR)을 제공합니다.
+**Next.js App Router** 프레임워크와 **Cloudflare Workers** 에지 환경을 결합하여 구축한 개인 포트폴리오 사이트입니다. 에지 런타임 호환을 위해 **Vinext** 툴체인을 도입했으며, 운영 배포 과정에서 공개 페이지를 사전 렌더링하도록 설정했습니다. 동적 라우팅과 함께 **Cloudflare D1 (SQLite)** 바인딩(방문 분석·지원 단축 URL), **R2** 에셋 읽기 엔드포인트, **KV** 데이터 캐시가 Workers 컨텍스트에 직접 붙어 하나의 워커 안에서 유기적으로 작동합니다.
 
 <ProjectTechStack techStack={props.metadata.techStack} locale={props.locale} />
 
@@ -46,34 +46,34 @@ import ProjectTechStack from '@/components/portfolio/project-detail/ProjectTechS
       tag: 'Architecture',
       accent: true,
       title: '이력서와 포트폴리오의 하이브리드 결합',
-      detail: `단순한 블로그 형식이나 무거운 단일 페이지 앱 대신, 홈 화면은 정보를 한눈에 전달하는 **Dense Résumé** 형식으로 설계하고 상세 정보는 동적으로 수정 가능한 프로젝트 회고록으로 구현했습니다. Next.js 에지 엔진이 첫 응답부터 올바른 로캘의 다국어 HTML을 렌더링하여 효율적인 정보 탐색을 돕습니다.`,
+      detail: `단순한 블로그 형식이나 무거운 단일 페이지 앱 대신, 홈 화면은 정보를 한눈에 전달하는 **Dense Résumé** 형식으로 설계하고 상세 정보는 저장소 MDX로 관리하는 프로젝트 회고록으로 구현했습니다. Next.js 에지 엔진이 첫 응답부터 올바른 로캘의 다국어 HTML을 렌더링하여 효율적인 정보 탐색을 돕습니다.`,
     },
     {
       tag: 'i18n & Performance',
       accent: true,
       title: '엣지 기반 다국어 대응 및 캐시 최적화',
-      detail: `다국어 제공 시 프론트엔드 단에서 발생하는 화면 깜빡임(Flicker)을 제거하기 위해, 엣지 미들웨어에서 쿠키와 <code>Accept-Language</code>를 분석하여 첫 응답부터 알맞은 언어로 완성된 Next.js HTML을 전송합니다. 단순히 과거의 특정 수치에 의존하기보다, 실시간으로 최신 배포의 성능을 검증하고 유지할 수 있는 측정 기반의 최적화 체계를 구축했습니다.`,
+      detail: `다국어 제공 시 프론트엔드 단에서 발생하는 화면 깜빡임(Flicker)을 제거하기 위해, 언어를 URL 경로로 결정하고 기본 로캘(\`ko\`)은 루트 경로에서 재작성하는 구조를 에지 프록시에 구현했습니다. 단순히 과거의 특정 수치를 인용하기보다, 저장소에 설정된 검증 게이트로 최신 배포를 판단하고 유지할 수 있는 측정 기반 최적화 체계를 구축했습니다.`,
     },
     {
       tag: 'Cloudflare Integration',
       title: '풀스택 서버리스 바인딩 (D1, R2, KV)',
-      detail: `관리자 페이지 데이터 및 콘텐츠 재정의를 위한 Cloudflare D1(SQLite), 프로젝트 스크린샷 저장을 위한 R2, 정적 에셋 라우팅을 위한 KV를 바인딩하여 복잡한 풀스택 Next.js 애플리케이션이 하나의 Workers 인프라에서 부드럽게 구동되도록 구현했습니다.`,
+      detail: `방문 분석과 직무 맞춤 지원 단축 URL의 생성·삭제를 위한 Cloudflare D1(SQLite), 미디어 읽기 전용 엔드포인트로 내놓는 R2, vinext 데이터 캐시로 동작하는 KV를 바인딩하여, 복잡한 풀스택 Next.js 애플리케이션이 하나의 Workers 인프라에서 안정적으로 구동되도록 구현했습니다.`,
     },
     {
       tag: 'RSC & Bundle Optimization',
       accent: true,
-      title: '동적 임포트 기반 JS 번들 경량화',
-      detail: `Mermaid.js 등 대용량 클라이언트 시각화 라이브러리를 동적 임포트(Dynamic Import)로 필요 시점에만 비동기 로딩하도록 설계했습니다. 첫 화면에서 필요하지 않은 시각화 런타임을 분리해 초기 로딩 경로를 가볍게 유지하고, 번들 변화는 빌드 결과를 기준으로 다시 검증할 수 있게 관리합니다.`,
+      title: '번들에서 분리한 시각화 런타임 및 JS 경량화',
+      detail: `Mermaid.js 등 대용량 시각화 라이브러리를 클라이언트 번들에 포함하지 않기 위해, 모든 다이어그램을 빌드 시점에 SVG 자산으로 미리 렌더링하여 첫 로딩 경로에서 시각화 런타임을 완전히 분리했습니다. 번들 변화는 빌드 결과를 기준으로 다시 검증할 수 있게 관리합니다.`,
     },
     {
-      tag: 'Security & Admin CMS',
-      title: 'Cloudflare Access 연동 및 실시간 콘텐츠 에디터',
-      detail: `Cloudflare Access 권한 제어 연동을 통해 브라우저에서 직접 데이터를 수정할 수 있는 관리자 웹 에디터를 구현했습니다. D1 데이터베이스 및 KV 캐시 무효화를 결합하여, 기존 마크다운 파일 수정-빌드-배포 흐름을 거치지 않고 런타임에서 콘텐츠를 반영하는 구조로 개편했습니다.`,
+      tag: 'Security & Admin Console',
+      title: 'Cloudflare Access 연동 관리자 콘솔',
+      detail: `Cloudflare Access 권한 제어로 보호한 관리자 페이지에 방문자 분석 대시보드와 직무 맞춤 지원 단축 URL의 생성·삭제 도구를 제공했습니다. 포트폴리오 콘텐츠는 저장소의 MDX와 타입스크립트 카탈로그에서 발행되므로, 런타임 에디터 대신 커밋과 배포 흐름으로 변경이 반영됩니다.`,
     },
     {
       tag: 'Workflow',
       title: '검증 중심 개발 워크플로우',
-      detail: `프로젝트 규칙, 콘텐츠 SSOT, 타입 체크, Vitest, 브라우저 확인을 묶어 수정 후 회귀를 빠르게 확인하는 흐름을 만들었습니다. 특히 다국어 메타데이터와 상세 콘텐츠가 한쪽 언어만 어긋나지 않도록 테스트와 카탈로그 검증을 유지합니다.`,
+      detail: `프로젝트 규칙, 콘텐츠 SSOT, 타입 체크, Vitest, 브라우저 확인을 묶어 수정 후 회귀를 빠르게 확인하는 흐름을 만들었습니다. 구체적인 증거로, 다이어그램은 빌드 시점에 라이트/다크 SVG와 치수 매니페스트로 생성됩니다. A4 문서는 인쇄 높이 예산과 미리보기 대 PDF 페이지 수, 프로젝트의 역할·기간·링크를 detail 페이지와 두 언어에서 대조하는 게이트가 지키고, 다국어 메타데이터는 테스트와 카탈로그 검증으로 정합을 유지합니다.`,
     },
   ]}
 />
