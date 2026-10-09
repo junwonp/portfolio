@@ -33,9 +33,9 @@ featuredSkills: ['TypeScript', 'Next.js', 'TanStack Query', 'Upstash', 'Vitest']
 summaryDetails:
   [
     '**[Edge-Optimized Cache]** Built a structure combining Vercel icn1 (Seoul) region pinning and **Upstash Redis TTL caching** to reduce duplicate upstream calls for identical coordinates and time windows.',
-    '**[Advanced Native Integration]** Developed an **iOS Native Widget using Swift and @bacons/apple-targets**, achieving real-time data sync between the web app and home screen widget.',
+    '**[Advanced Native Integration]** Developed an **iOS Native Widget using Swift and @bacons/apple-targets**. The app writes recommendations as JSON into the App Group container for the widget, and wired an additional direct-fetch path for `/api/weather` and `/api/dust` using saved coordinates.',
     '**[Latest Stack]** Proactively adopted **Next.js 16 (App Router) and React 19**, leveraging **React Compiler** for optimal performance without manual memoization.',
-    '**[Rationale & Technology Trade-offs]** Selected **Supabase** for the auth/DB layer because SQL naturally fits time-series and aggregation queries, while pairing it with Edge Functions reduces network hops and request costs within the region. Chosen **Upstash Redis** as a lightweight TTL cache to intercept repetitive calls before hitting Supabase, lowering query costs and ensuring fast response times via its geo-distributed nature.',
+    '**[Rationale & Technology Trade-offs]** Selected **Supabase** for the auth/DB layer because SQL naturally fits time-series and aggregation queries, while pairing it with Edge Functions reduces network hops and request costs within the region. Chosen **Upstash Redis** as a lightweight TTL cache designed to intercept repetitive public API calls before they reach upstream.',
     '**[Verification Evidence]** Confirmed **15 test files / 216 passing tests** via `pnpm test` across web/shared/mobile, with clean `pnpm typecheck` runs.',
   ]
 ---
@@ -59,19 +59,19 @@ Weather apps have three common frustrations: global data sources that miss Korea
     {
       tag: 'Architecture',
       accent: true,
-      title: 'pnpm Monorepo — 100% shared business logic',
-      detail: `Designed a monorepo with three workspaces: <code>apps/web</code> (Next.js 16 App Router), <code>apps/mobile</code> (Expo / React Native, with Expo Router for file-based routing), and <code>packages/shared</code> (common logic and TypeScript types). The weather recommendation algorithm, outfit-calculation logic, and all TypeScript type definitions live in <code>packages/shared</code> and are consumed identically by both apps and by iOS widgets — zero duplication across platforms. Enabled the <strong>React Compiler</strong> in the Next.js app to eliminate manual <code>useMemo</code> / <code>useCallback</code> declarations.`,
+      title: 'pnpm Monorepo — shared business logic across web and mobile',
+      detail: `Designed a monorepo organized around the web app, Expo app, and shared package: <code>apps/web</code> (Next.js 16 App Router), <code>apps/mobile</code> (Expo / React Native, with Expo Router for file-based routing), and <code>packages/shared</code> (common logic and TypeScript types). The weather recommendation algorithm, outfit-calculation logic, and all TypeScript type definitions live in <code>packages/shared</code> and are consumed identically by both apps. The iOS widget instead uses a separate Swift calculator (<code>RecommendationCalculator</code>) that mirrors the same rules. Enabled the <strong>React Compiler</strong> in the Next.js app to eliminate manual <code>useMemo</code> / <code>useCallback</code> declarations.`,
     },
     {
       tag: 'Performance',
       accent: true,
       title: 'Edge-optimized backend + Upstash Redis TTL caching',
-      detail: `Korean public APIs (KMA, Air Korea) block requests from non-Korean IP addresses. Fixed the Vercel serverless execution region to <strong>icn1 (Seoul)</strong> to resolve this at the infrastructure level. Added <strong>Upstash Redis</strong> TTL caches in front of the API routes so repeated requests for the same coordinate and time window do not always hit upstream public APIs. The architecture and test coverage serve as primary validation, and the actual API call reduction rate will be measured using production traffic metrics once deployed.`,
+      detail: `Korean public APIs (KMA, Air Korea) may block requests from non-Korean IP addresses. Each API route declares <code>preferredRegion = "icn1"</code> so handlers <strong>prefer the Seoul region</strong> to meet that condition. Added <strong>Upstash Redis</strong> TTL caches in front of the API routes so repeated requests for the same coordinate and time window are not forwarded to the public APIs again during the TTL. The architecture and test coverage serve as primary validation, and the actual API call reduction rate will be measured using production traffic metrics once deployed.`,
     },
     {
       tag: 'Platform',
       title: 'iOS Home Screen widget via @bacons/apple-targets',
-      detail: `Implemented a <strong>Swift-based iOS Home Screen widget</strong> inside the Expo project using <code>@bacons/apple-targets</code>. The widget reads weather data from the same Supabase backend as the app, keeping the widget display synchronized in real time without a separate data pipeline. Combined <strong>Anonymous Auth</strong> with Supabase Edge Functions to deliver personalized weather alerts as push notifications in a fully serverless environment.`,
+      detail: `Implemented a <strong>Swift-based iOS Home Screen widget</strong> inside the Expo project using <code>@bacons/apple-targets</code>. The app writes recommendations as JSON into the App Group container for the widget, and wired an additional direct-fetch path calling <code>/api/weather</code> and <code>/api/dust</code> with the saved <code>apiBaseUrl</code> and coordinates. Personalized weather alert push using <strong>Anonymous Auth</strong> and Supabase Edge Functions remains at the architecture design stage.`,
     },
     {
       tag: 'Quality',
@@ -92,11 +92,13 @@ Weather apps have three common frustrations: global data sources that miss Korea
 Today's Weather is not just a public API client. It is a data pipeline designed around the latency, regional blocking, and rate-limit constraints of Korean public APIs.
 
 1. The app normalizes the user's GPS or IP-based location into coordinates.
-2. Next.js Route Handlers run in Vercel's `icn1` region so Korean public APIs can be called from a Korean IP region.
-3. Each API route checks Upstash Redis first and returns `fromCache: true` immediately on a cache hit.
+2. Next.js Route Handlers declare `preferredRegion` to prefer Vercel's `icn1` region when calling Korean public APIs that may require a Korean IP.
+3. Data-serving API routes (weather, dust, UV, alerts, pollen, address) check Upstash Redis first and return `fromCache: true` immediately on a cache hit. Routes without upstream calls, such as `/api/location`, skip the cache step.
 4. Only cache misses call KMA, Air Korea, or Kakao, then store the result in Redis with a route-specific TTL.
 5. The web and Expo apps consume the same `packages/shared` API client and TanStack Query key factory.
-6. The iOS widget calls the same `/api/weather` and `/api/dust` endpoints using the persisted `apiBaseUrl`, `lat`, and `lon`, and skips network refreshes when data was updated within the last 5 minutes.
+6. The iOS widget reads the recommendation JSON the app writes into App Group, and wired an additional direct-fetch path calling `/api/weather` and `/api/dust` with the persisted `apiBaseUrl`, `lat`, and `lon`.
+
+On a cache miss, `/api/weather` fetches the current observation, the short-range forecast, and the ultra-short forecast in parallel via `Promise.all` and normalizes them into a single response. Ultra-short forecast slots have no precipitation probability, so POP from the short-range forecast is filled in hour by hour; overlapping slots are deduplicated, sorted by time, and trimmed to 24 hours. The merged result is cached again under the KMA grid `nx`, `ny` key.
 
 | Data             | Cache key basis              | TTL        | Why                                                                          |
 | ---------------- | ---------------------------- | ---------- | ---------------------------------------------------------------------------- |
@@ -109,14 +111,17 @@ Today's Weather is not just a public API client. It is a data pipeline designed 
 
 On the client, TanStack Query uses a 5-minute default `staleTime`, and only successful queries are persisted for up to 24 hours in IndexedDB on web and AsyncStorage on Expo. Returning users see the last successful data immediately while the app revalidates only the queries that need fresh data.
 
-### Current product status
+### Current product status (development paused)
 
-- The web app is running on Next.js App Router and reads live KMA and Air Korea data.
+I started this project to answer a simple morning question right away: "Do I need an umbrella or a mask today?" I ultimately wanted alerts when rain looked likely, but the public APIs don't provide data suited to real-time notifications, so the direction became unclear and development is currently paused.
+
+- The web app runs on Next.js App Router and reads live KMA and Air Korea data.
 - The Expo app uses the same shared package and revalidates forecast queries when the app returns to the foreground.
 - The iOS Home Screen widget is implemented as a Swift target inside the Expo project via `@bacons/apple-targets`.
-- Outfit, umbrella, and mask recommendations are calculated by the same shared logic across surfaces.
+- Outfit, umbrella, and mask recommendations are calculated by the same rules across surfaces, with the widget mirroring them in Swift.
 - Local verification passes for web/shared/mobile tests and typecheck.
-- Remaining evidence to add: real-device mobile/widget screenshots and deployment-status proof.
+- I planned and built the project end to end with an AI assistant (Claude Code), adopting unfamiliar pieces like the Redis cache purely for caching purposes.
+- It's a project I'd like to revisit by finding ways around the limits of the public APIs.
 
 ## Screenshots
 
@@ -136,8 +141,8 @@ On the client, TanStack Query uses a 5-minute default `staleTime`, and only succ
 
 **Latest tech in production:** Navigating the breaking changes in Next.js 16 and React 19 gave me a hands-on understanding of the modern React ecosystem — including where the React Compiler genuinely reduces boilerplate and where it still requires manual guidance.
 
-**Infrastructure constraints:** IP blocking and rate limiting are real problems that documentation rarely prepares you for. Region-pinning serverless functions and Redis caching were structurally the right fixes, and the exact traffic-reduction percentage will be measured and validated once production traffic data is available.
+**Infrastructure constraints:** IP blocking and rate limiting are real problems that documentation rarely prepares you for. Pinning route handlers to a Seoul region and putting Redis in front of them was the structural approach I chose, and the exact traffic-reduction percentage will be measured and validated once production traffic data is available.
 
 **Evolution into a Monorepo (Key Takeaway):** Starting with separate web and mobile repositories initially led to frequent bugs and high synchronization costs when manually copy-pasting recommendation logic across codebases. To resolve this, I extracted core business logic and types into `packages/shared` via a pnpm workspace. This single source of truth dramatically reduced cross-platform bugs and accelerated new feature additions, reinforcing that a 'Single Source of Truth for shared logic' is essential for multi-platform applications.
 
-**Cross-platform abstraction:** Sharing business logic across a web app, a mobile app, and an iOS widget without duplication validated the monorepo design. The shared package pattern is now a default in how I structure multi-platform projects.
+**Cross-platform abstraction:** Sharing business logic between a web app and a mobile app from a single package validated the monorepo design, while the widget showed the limit of that sharing: surfaces written in another language still need the same rules ported over by hand. The shared package pattern is now a default in how I structure multi-platform projects.
