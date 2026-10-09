@@ -1,6 +1,6 @@
 ---
 title: Day Planner — Cross-platform Scheduler for Time Management
-description: A cross-platform (iOS/macOS) scheduler app developed as a first Swift project. Features timetable management, auto-focus mode transition, Mac menu bar integration, and CloudKit-based synchronization.
+description: A cross-platform (iOS/macOS) scheduler app developed as a first Swift project. Features timetable management, Apple Shortcuts focus workflow integration, Mac menu bar integration, and CloudKit-based synchronization.
 dateFrom: '2026-04'
 dateTo: '2026-05'
 date: '2026-04 ~ 2026-05'
@@ -8,7 +8,7 @@ icon: /images/day-planner/icon.webp
 paradigm: agentic
 metrics:
   [
-    { value: '79', label: 'macOS Tests Passed' },
+    { value: '103', label: 'Test Methods in 17 Files' },
     { value: '600ms', label: 'CloudKit Debounce' },
     { value: '5', label: 'Native Surfaces' },
   ]
@@ -17,7 +17,7 @@ featuredSkills: ['Swift', 'SwiftUI']
 summaryDetails:
   [
     '**[Platform-Native Experience]** Built iOS day views, a macOS Menu Bar surface, Live Activity state, and shared SwiftUI schedule views around one schedule-resolution model.',
-    '**[Automation Integration]** Integrated **Apple Shortcuts** via deep links for Focus Mode workflows, while documenting the boundary between app-running automation and OS/device-only behavior.',
-    '**[Sync & Verification]** Implemented **CloudKit private-database sync** with a 600ms push debounce and verified archive merge, notification planning, overlap rules, Live Activity snapshots, and menu bar label logic with **79 macOS tests**.',
+    '**[Automation Integration]** While the app is running, it detects schedule start and end times, requests the user-configured Apple shortcut to run, and integrates Focus Mode workflows.',
+    '**[Sync & Verification]** **CloudKit private-database sync** with a 600ms push debounce, comparing deletion and modification timestamps so an older replica does not resurrect a deleted item, and merging edits made while waiting with the latest local state. Wrote **103 test methods across 17 files** covering sync, notifications, overlap rules, Live Activity, and menu bar label logic.',
   ]
 ---
