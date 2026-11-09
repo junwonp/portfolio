@@ -10,6 +10,8 @@ function formatTime(time?: string) {
 }
 
 export default function Period({ dateFrom, dateTo }: Props) {
+  if (!dateFrom) return null;
+
   const showTilde = dateFrom.includes('-') && (!dateTo || dateTo !== dateFrom);
   const showDateTo = dateTo && dateTo !== dateFrom;
 
