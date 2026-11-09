@@ -140,6 +140,27 @@ describe('resume data for web frontend applications', () => {
     expect(featured[1].project[0].detailLink).toBe('/en/projects/admin-dashboard');
   });
 
+  it('lists Whochu under projects above KFTC with the contract period', () => {
+    for (const [locale, detailLink] of [
+      ['ko', '/projects/whochu'],
+      ['en', '/en/projects/whochu'],
+    ] as const) {
+      const projects = getResumeData(locale).otherExperiences.map((entry) => entry.project[0]);
+      const whochu = projects.find((project) => project.id === 'whochu');
+
+      expect(whochu?.dateFrom).toBe('2026-08-26');
+      expect(whochu?.dateTo).toBe('2026-10-23');
+      expect(whochu?.detailLink).toBe(detailLink);
+      expect(whochu?.thumbnail).toMatchObject({
+        kind: 'icon',
+        src: '/images/whochu/icon.png',
+      });
+      expect(projects.findIndex((project) => project.id === 'whochu')).toBeLessThan(
+        projects.findIndex((project) => project.id === 'kftc_platform'),
+      );
+    }
+  });
+
   it('keeps the defense resource dashboard as an inline-only career project', () => {
     const featured = getResumeData('ko')
       .workExperiences.flatMap((experience) => experience.project)

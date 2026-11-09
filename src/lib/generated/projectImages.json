@@ -19,5 +19,10 @@
     "/images/oneline-bank/2.webp",
     "/images/oneline-bank/3.webp"
   ],
-  "today-weather": ["/images/today-weather/web-home.png"]
+  "today-weather": ["/images/today-weather/web-home.png"],
+  "whochu": [
+    "/images/whochu/01-home.png",
+    "/images/whochu/02-explore.png",
+    "/images/whochu/03-character-detail.png"
+  ]
 }

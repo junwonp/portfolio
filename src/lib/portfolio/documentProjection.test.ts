@@ -168,16 +168,25 @@ describe('buildPortfolioDocument', () => {
     },
   );
 
-  it.each(locales)('renders every project period in the shared scheme in %s', (lang) => {
-    const { present } = getLabels(lang);
-    // A project without a canonical date used to fall back to a dotted en-dash style; this locks
-    // one scheme for the whole document, with the ongoing word localized.
-    const shared = new RegExp(`^\\d{4}(?:-\\d{2})?(?: ~ (?:\\d{4}(?:-\\d{2})?|${present}))?$`);
+  it.each(locales)(
+    'renders dated periods in the shared scheme, with Whochu exact dates, in %s',
+    (lang) => {
+      const { present } = getLabels(lang);
+      // A project without a canonical date used to fall back to a dotted en-dash style; this locks
+      // one scheme for the whole document, with the ongoing word localized.
+      const shared = new RegExp(
+        `^\\d{4}(?:-\\d{2}(?:-\\d{2})?)?(?: ~ (?:\\d{4}(?:-\\d{2}(?:-\\d{2})?)?|${present}))?$`,
+      );
 
-    for (const block of collectBlocks(buildPortfolioDocument(lang))) {
-      expect(block.period, block.id).toMatch(shared);
-    }
-  });
+      for (const block of collectBlocks(buildPortfolioDocument(lang))) {
+        if (block.id === PROJECT_ID.whochu) {
+          expect(block.period).toBe('2026-08-26 ~ 2026-10-23');
+          continue;
+        }
+        expect(block.period, block.id).toMatch(shared);
+      }
+    },
+  );
 
   it.each([
     // Frontmatter carries the canonical `date`, but the projection still needs a fallback for a

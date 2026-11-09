@@ -6,6 +6,7 @@ import {
   printableResume,
   resolveResumeVariant,
 } from '@/content/printableResume';
+import { getProjectsBySection } from '@/lib/portfolio/catalog';
 
 describe('printableResume', () => {
   it('does not expose a phone number in public resume contact content', () => {
@@ -69,6 +70,33 @@ describe('printableResume', () => {
       expect(firstPageWork.entries[1]?.projects[0]?.title).toBe(
         'CameraFi Studio - 웹 오버레이 스코어보드',
       );
+    }
+  });
+
+  it('lists Whochu in Awards & Projects above KFTC with the contract period', () => {
+    const source = getProjectsBySection('other').find((project) => project.slug === 'whochu')
+      ?.content.ko;
+
+    for (const variant of ['web', 'web-rn', 'ops-data'] as const) {
+      const awards = getPrintableResume(variant)
+        .pages.flatMap((page) => page.sections)
+        .find((section) => section.type === 'simple-list' && section.title === 'Awards & Projects');
+      if (awards?.type !== 'simple-list') throw new Error('missing awards section');
+
+      const titles = awards.items.map((item) => item.title);
+      expect(titles.indexOf(source?.title ?? '')).toBeLessThan(
+        titles.findIndex((title) => title.includes('금융결제원')),
+      );
+
+      const whochu = awards.items.find((item) => item.title === source?.title);
+      expect(whochu?.period).toBe(source?.detailMetadata?.date);
+      expect(whochu?.bullets).toHaveLength(2);
+      expect(
+        whochu?.bullets
+          .flat()
+          .map((part) => (typeof part === 'string' ? part : part.text))
+          .join(''),
+      ).not.toContain('**');
     }
   });
 

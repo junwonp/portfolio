@@ -79,6 +79,8 @@ import TodayWeatherEn, {
 import TodayWeatherKo, {
   frontmatter as todayWeatherKoMetadata,
 } from '@/content/projects/today-weather/detail.ko.mdx';
+import WhochuEn, { frontmatter as whochuEnMetadata } from '@/content/projects/whochu/detail.en.mdx';
+import WhochuKo, { frontmatter as whochuKoMetadata } from '@/content/projects/whochu/detail.ko.mdx';
 import type { ProjectDetailMdxComponent } from '@/lib/portfolio/projectDetailMdx';
 import type { PostMetadata } from '@/lib/portfolio/projectTypes';
 import { isRegisteredSkillName } from '@/lib/portfolio/skills';
@@ -193,6 +195,16 @@ const projectDefinitions = [
     id: PROJECT_ID.nextjsPortfolio,
     section: 'other',
     slug: 'nextjs-portfolio',
+  },
+  {
+    content: {
+      en: { Component: WhochuEn, frontmatter: whochuEnMetadata },
+      ko: { Component: WhochuKo, frontmatter: whochuKoMetadata },
+    },
+    detailPath: '/projects/whochu',
+    id: PROJECT_ID.whochu,
+    section: 'other',
+    slug: 'whochu',
   },
   {
     content: {

@@ -1,3 +1,6 @@
+import { getProjectsBySection } from '@/lib/portfolio/catalog';
+import { parseMarkdown } from '@/lib/utils/markdown';
+
 interface ResumeTextStrongPart {
   strong: true;
   text: string;
@@ -521,6 +524,31 @@ const skillsSection: ResumePageSection = {
   ],
 };
 
+const whochuProjectItem: ResumeSimpleItem = (() => {
+  const content = getProjectsBySection('other').find((project) => project.slug === 'whochu')
+    ?.content.ko;
+  if (!content) throw new TypeError('Whochu project content is missing');
+
+  const bullets: ResumeTextPart[][] = content.summaryDetails.slice(0, 2).map((detail) =>
+    parseMarkdown(detail).map((part): ResumeTextPart => {
+      switch (part.type) {
+        case 'bold':
+          return strong(part.text);
+        case 'code':
+          return { code: true, text: part.text };
+        default:
+          return part.text;
+      }
+    }),
+  );
+
+  return {
+    title: content.title,
+    period: content.detailMetadata?.date ?? '',
+    bullets,
+  };
+})();
+
 const awardsSection: ResumePageSection = {
   type: 'simple-list',
   title: 'Awards & Projects',
@@ -534,6 +562,7 @@ const awardsSection: ResumePageSection = {
         ],
       ],
     },
+    whochuProjectItem,
     kftcProjectItem,
     {
       title: '서울 캠퍼스타운 사업 선정 (Orca AI)',
@@ -591,8 +620,6 @@ const certificatesSection: ResumePageSection = {
 };
 
 // ---------------------------------------------------------------------------
-// Page layouts — strictly reverse-chronological (Orca AI -> Vault Micro -> MND)
-// while adapting project bullets and summaries to the target variant
 // ---------------------------------------------------------------------------
 
 const buildPages = (variant: ResumeVariantId): PrintableResumeData['pages'] => {

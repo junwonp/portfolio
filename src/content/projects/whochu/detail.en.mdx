@@ -1,0 +1,80 @@
+---
+title: Whochu
+description: Freelance contribution to the iOS/Android development and build/deployment workflow of an AI character chat app.
+role: 'Freelance · Mobile app development & build/deployment'
+dateFrom: '2026-08-26'
+dateTo: '2026-10-23'
+date: '2026-08-26 ~ 2026-10-23'
+icon: '/images/whochu/icon.png'
+image: '/images/whochu/01-home.png'
+platforms: ['iOS', 'Android']
+techStack: ['TypeScript', 'React Native', 'Expo', 'EAS', 'Firebase', 'TanStack Query', 'Reanimated']
+summaryDetails:
+  [
+    '**[Release environments]** Set up EAS build, store submission, and update profiles alongside dynamic Firebase dev/prod selection and release-target validation.',
+    '**[Purchase recovery]** Added retry and pending-transaction recovery to OpenIAP top-up, subscription, and restore flows, with backend Apple/Google subscription notification handling.',
+    '**[Accounts & native UX]** Worked on social sign-up, native Apple sign-in, account-cache isolation tests, the Reanimated home carousel, and native navigation.',
+    '**[Operational diagnostics]** Added Expo push-token setup/sync and Firebase Crashlytics screen/flow error reporting.',
+  ]
+---
+
+import ProjectAchievements from '@/components/portfolio/project-detail/ProjectAchievements';
+import ProjectLightbox from '@/components/portfolio/project-detail/ProjectLightbox';
+import ProjectTechStack from '@/components/portfolio/project-detail/ProjectTechStack';
+
+## Project overview
+
+Whochu is a React Native and Expo app for chatting with AI characters. In this freelance engagement, I initially handled EAS build and deployment preparation and later contributed to native app development. The work covered iOS/Android release setup, purchase recovery, account switching, native usability, and error diagnostics.
+
+<ProjectTechStack techStack={props.metadata.techStack} locale={props.locale} />
+
+## Selected contributions
+
+<ProjectAchievements
+  achievements={[
+    {
+      tag: 'Release',
+      accent: true,
+      title: 'Separate build, submission, and update targets',
+      detail: 'Organized EAS build, store submission, and update scripts and profiles. Selected Firebase dev/prod configuration dynamically by target and validated release targets to reduce cross-environment mistakes.',
+    },
+    {
+      tag: 'Payments',
+      title: 'Recover retries and pending purchases',
+      detail: 'Added retry and pending-purchase recovery to OpenIAP top-up, subscription, and restore flows. Connected backend handling of Apple/Google subscription status notifications.',
+    },
+    {
+      tag: 'Auth',
+      title: 'Social sign-up with account-scoped caches',
+      detail: 'Worked on social sign-up and native Apple sign-in, then added regression tests to guard against cache data crossing account boundaries.',
+    },
+    {
+      tag: 'Native UX',
+      title: 'Home carousel, navigation, and push tokens',
+      detail: 'Refined the Reanimated gesture-driven home carousel and native headers, back navigation, keyboard handling, and safe areas. Added Expo push-token setup and synchronization.',
+    },
+    {
+      tag: 'Reliability',
+      title: 'Screen and flow error diagnostics',
+      detail: 'Connected Firebase Crashlytics screen- and flow-level error reporting to help identify where failures occurred.',
+    },
+  ]}
+/>
+
+## Screenshots
+
+<ProjectLightbox
+  variant="phone"
+  images={[
+    { src: '/images/whochu/01-home.png', alt: 'Whochu home screen' },
+    { src: '/images/whochu/02-explore.png', alt: 'Whochu Huchu search results screen' },
+    { src: '/images/whochu/03-character-detail.png', alt: 'Whochu Huchu character details screen' },
+    { src: '/images/whochu/04-world-detail.png', alt: 'Whochu Myohallyang world details screen' },
+    { src: '/images/whochu/05-world-friends.png', alt: 'Whochu Huchu and Friends world details screen' },
+    { src: '/images/whochu/06-chat.png', alt: 'Whochu chat screen' },
+  ]}
+/>
+
+## Retrospective
+
+This was largely about **re-applying the deployment setup, in-app purchases, and push notifications I had handled on the Aira project** in a different codebase. It was closer to a deliberate review than to learning something new, and it made the per-project differences in those same setups much clearer.

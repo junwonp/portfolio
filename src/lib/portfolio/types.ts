@@ -26,6 +26,7 @@ export const PROJECT_ID = {
   onelineBank: 'onelinebank_rebuild',
   todayWeather: 'today_weather',
   webViewer: 'web_viewer',
+  whochu: 'whochu',
 } as const;
 
 export type ProjectId = (typeof PROJECT_ID)[keyof typeof PROJECT_ID];

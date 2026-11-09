@@ -1206,5 +1206,189 @@
         "width": 430
       }
     ]
+  },
+  "/images/whochu/01-home.png": {
+    "width": 1170,
+    "height": 2532,
+    "variants": [
+      {
+        "src": "/images/generated/6458c5e6ff75db44-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/images/generated/6458c5e6ff75db44-768.webp",
+        "width": 768
+      },
+      {
+        "src": "/images/generated/6458c5e6ff75db44-960.webp",
+        "width": 960
+      },
+      {
+        "src": "/images/generated/6458c5e6ff75db44-1170.webp",
+        "width": 1170
+      }
+    ],
+    "printVariants": [
+      {
+        "src": "/images/generated/2139b06ff1cb2627-480.jpg",
+        "width": 480
+      },
+      {
+        "src": "/images/generated/2139b06ff1cb2627-768.jpg",
+        "width": 768
+      }
+    ]
+  },
+  "/images/whochu/02-explore.png": {
+    "width": 1170,
+    "height": 2532,
+    "variants": [
+      {
+        "src": "/images/generated/b659d476ae8f053d-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/images/generated/b659d476ae8f053d-768.webp",
+        "width": 768
+      },
+      {
+        "src": "/images/generated/b659d476ae8f053d-960.webp",
+        "width": 960
+      },
+      {
+        "src": "/images/generated/b659d476ae8f053d-1170.webp",
+        "width": 1170
+      }
+    ],
+    "printVariants": [
+      {
+        "src": "/images/generated/5180efea759403fa-480.jpg",
+        "width": 480
+      },
+      {
+        "src": "/images/generated/5180efea759403fa-768.jpg",
+        "width": 768
+      }
+    ]
+  },
+  "/images/whochu/03-character-detail.png": {
+    "width": 1170,
+    "height": 2532,
+    "variants": [
+      {
+        "src": "/images/generated/a4be72b7bee97053-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/images/generated/a4be72b7bee97053-768.webp",
+        "width": 768
+      },
+      {
+        "src": "/images/generated/a4be72b7bee97053-960.webp",
+        "width": 960
+      },
+      {
+        "src": "/images/generated/a4be72b7bee97053-1170.webp",
+        "width": 1170
+      }
+    ],
+    "printVariants": [
+      {
+        "src": "/images/generated/27ff237b31c13d84-480.jpg",
+        "width": 480
+      },
+      {
+        "src": "/images/generated/27ff237b31c13d84-768.jpg",
+        "width": 768
+      }
+    ]
+  },
+  "/images/whochu/04-world-detail.png": {
+    "width": 1170,
+    "height": 2532,
+    "variants": [
+      {
+        "src": "/images/generated/0ef4366551b896d1-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/images/generated/0ef4366551b896d1-768.webp",
+        "width": 768
+      },
+      {
+        "src": "/images/generated/0ef4366551b896d1-960.webp",
+        "width": 960
+      },
+      {
+        "src": "/images/generated/0ef4366551b896d1-1170.webp",
+        "width": 1170
+      }
+    ]
+  },
+  "/images/whochu/05-world-friends.png": {
+    "width": 1170,
+    "height": 2532,
+    "variants": [
+      {
+        "src": "/images/generated/0d3c818b2348ff62-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/images/generated/0d3c818b2348ff62-768.webp",
+        "width": 768
+      },
+      {
+        "src": "/images/generated/0d3c818b2348ff62-960.webp",
+        "width": 960
+      },
+      {
+        "src": "/images/generated/0d3c818b2348ff62-1170.webp",
+        "width": 1170
+      }
+    ]
+  },
+  "/images/whochu/06-chat.png": {
+    "width": 1170,
+    "height": 2532,
+    "variants": [
+      {
+        "src": "/images/generated/b755fe63dc3cd3bf-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/images/generated/b755fe63dc3cd3bf-768.webp",
+        "width": 768
+      },
+      {
+        "src": "/images/generated/b755fe63dc3cd3bf-960.webp",
+        "width": 960
+      },
+      {
+        "src": "/images/generated/b755fe63dc3cd3bf-1170.webp",
+        "width": 1170
+      }
+    ]
+  },
+  "/images/whochu/icon.png": {
+    "width": 1024,
+    "height": 1024,
+    "variants": [
+      {
+        "src": "/images/generated/d9545276bc4bbd72-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/images/generated/d9545276bc4bbd72-768.webp",
+        "width": 768
+      },
+      {
+        "src": "/images/generated/d9545276bc4bbd72-960.webp",
+        "width": 960
+      },
+      {
+        "src": "/images/generated/d9545276bc4bbd72-1024.webp",
+        "width": 1024
+      }
+    ]
   }
 }

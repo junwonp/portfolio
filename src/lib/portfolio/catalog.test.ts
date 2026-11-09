@@ -30,6 +30,7 @@ describe('portfolio catalog', () => {
       onelineBank: 'onelinebank_rebuild',
       todayWeather: 'today_weather',
       webViewer: 'web_viewer',
+      whochu: 'whochu',
     });
   });
 
@@ -50,6 +51,7 @@ describe('portfolio catalog', () => {
       PROJECT_ID.webViewer,
       PROJECT_ID.mndDashboard,
       PROJECT_ID.nextjsPortfolio,
+      PROJECT_ID.whochu,
       PROJECT_ID.kftcPlatform,
       PROJECT_ID.todayWeather,
       PROJECT_ID.dayPlanner,
@@ -140,6 +142,13 @@ describe('portfolio catalog', () => {
       },
       {
         careerId: undefined,
+        detailPath: '/projects/whochu',
+        id: PROJECT_ID.whochu,
+        section: 'other',
+        slug: 'whochu',
+      },
+      {
+        careerId: undefined,
         detailPath: '/projects/kftc-platform',
         id: PROJECT_ID.kftcPlatform,
         section: 'other',
@@ -200,6 +209,18 @@ describe('portfolio catalog', () => {
     expect(getProjectDetailComponent('aira', 'ko')).toBeDefined();
     expect(getProjectDetailComponent('aira', 'en')).toBeDefined();
     expect(getProjectDetailComponent('mnd-dashboard', 'ko')).toBeUndefined();
+  });
+
+  it('serves localized Whochu details with its contract period', () => {
+    const whochu = projectCatalog.find((project) => project.id === PROJECT_ID.whochu);
+
+    expect(getProjectDetailComponent('whochu', 'ko')).toBeDefined();
+    expect(getProjectDetailComponent('whochu', 'en')).toBeDefined();
+    for (const locale of ['ko', 'en'] as const) {
+      expect(whochu?.content[locale].detailMetadata?.date).toBe('2026-08-26 ~ 2026-10-23');
+    }
+    expect(whochu?.dateFrom).toBe('2026-08-26');
+    expect(whochu?.dateTo).toBe('2026-10-23');
   });
 
   it('assigns every work project to one registered career', () => {

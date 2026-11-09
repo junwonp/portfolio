@@ -93,6 +93,17 @@ describe('PortfolioDocument', () => {
     expect(html).toContain('href="https://github.com/junwonp/OnelineBank"');
   });
 
+  it.each(locales)('renders the Whochu contract period once in %s', (locale) => {
+    const block = projectBlocks(buildPortfolioDocument(locale)).find(
+      (project) => project.id === 'whochu',
+    );
+    const html = renderDocument(locale);
+
+    expect(block?.period).toBe('2026-08-26 ~ 2026-10-23');
+    expect(html).toContain('data-project-field="period">2026-08-26 ~ 2026-10-23');
+    expect(textOf(html)).not.toContain('2026-11-04');
+  });
+
   it.each(locales)('renders no raw markdown markers in the %s document', (locale) => {
     const text = textOf(renderDocument(locale));
 
