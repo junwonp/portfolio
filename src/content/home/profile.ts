@@ -103,30 +103,30 @@ export const profilePresets: Record<Language, Record<string, ProfilePresetData>>
   en: {
     'ops-data': {
       tagline:
-        'Frontend Engineer focused on data-heavy web systems, operational UX, and product reliability',
+        'Frontend Engineer who builds large-data screens and operations tools that stay fast and accurate',
       metrics: [
-        { value: '100k+', label: 'Rows & Logs' },
-        { value: '15%', label: 'Bundle Saved' },
-        { value: 'TTL', label: 'API Cache' },
+        { value: '1K+ rows', label: 'Virtualized grid' },
+        { value: '15%', label: 'Bundle cut (324→277KB)' },
+        { value: '23,000', label: 'MAU (Peak)' },
       ],
       pillars: [
         {
           index: '01',
-          title: 'Operational Web Systems',
+          title: 'Large-Data Views',
           description:
-            'Building data lookup, table, dashboard, and workflow interfaces for internal users who need speed and accuracy.',
+            'Built a virtualized spreadsheet grid and text viewer with 2D range selection for an intranet document viewer.',
         },
         {
           index: '02',
-          title: 'Performance & Reliability',
+          title: 'Operations Tools & Server State',
           description:
-            'Improving large-data rendering, loading paths, caching, and bundle size so web products stay responsive in real use.',
+            'Standardized list, filter, detail, and form patterns for B2B admin screens, with TanStack Query key contracts and targeted invalidation.',
         },
         {
           index: '03',
-          title: 'Platform Delivery Ownership',
+          title: 'Data Integrity & Performance',
           description:
-            'Owning frontend architecture, release pipelines, monitoring, and cross-platform delivery from zero to operation.',
+            'Moved chat data from Realm to the server with resumable retries, kept sensitive roots out of persisted cache, and cut the main bundle by 15%.',
         },
       ],
     },
@@ -233,30 +233,30 @@ export const profilePresets: Record<Language, Record<string, ProfilePresetData>>
   },
   ko: {
     'ops-data': {
-      tagline: '데이터 중심 웹 시스템, 운영 UX, 제품 안정성을 설계하는 프론트엔드 엔지니어',
+      tagline: '대량 데이터 화면과 운영 도구를 빠르고 정확하게 만드는 프론트엔드 엔지니어',
       metrics: [
-        { value: '1K+ 행', label: '가상화 처리' },
-        { value: '15%', label: '번들 절감' },
-        { value: 'TTL', label: 'API 캐시' },
+        { value: '1K+ 행', label: '가상화 그리드' },
+        { value: '15%', label: '번들 감량 (324→277KB)' },
+        { value: '23,000', label: 'MAU (최대)' },
       ],
       pillars: [
         {
           index: '01',
-          title: '운영 웹 시스템',
+          title: '대용량 데이터 뷰',
           description:
-            '내부 사용자가 빠르고 정확하게 일해야 하는 데이터 조회, 테이블, 대시보드, 워크플로우 UI를 설계합니다.',
+            '인트라넷 문서 뷰어에서 가상화 엑셀형 그리드와 텍스트 뷰어, 2D 영역 선택을 구현했습니다.',
         },
         {
           index: '02',
-          title: '성능과 안정성',
+          title: '운영 도구와 서버 상태',
           description:
-            '대량 데이터 렌더링, 로딩 경로, 캐싱, 번들 사이즈를 개선해 실제 사용 환경에서도 반응성을 유지합니다.',
+            'B2B 관리자 화면의 목록·필터·상세·폼 패턴을 표준화하고, TanStack Query query key 계약과 선택적 무효화로 데이터를 관리했습니다.',
         },
         {
           index: '03',
-          title: '플랫폼 출시 오너십',
+          title: '데이터 무결성과 성능',
           description:
-            '프론트엔드 아키텍처부터 배포 파이프라인, 모니터링, 크로스플랫폼 운영까지 출시 이후를 고려해 책임집니다.',
+            '재시도 가능한 구조로 대화 데이터를 Realm에서 서버로 이전하고, 민감 데이터는 영속 캐시에서 제외했으며, 메인 번들을 15% 줄였습니다.',
         },
       ],
     },

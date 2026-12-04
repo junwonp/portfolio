@@ -37,10 +37,10 @@ describe('resume data for web frontend applications', () => {
     const summary = getSummaryIntroduction('ko', 'ops-data');
     const metricLabels = summary.metrics?.map((metric) => metric.label) ?? [];
 
-    expect(summary.tagline).toContain('데이터 중심 웹 시스템');
-    expect(metricLabels).toContain('가상화 처리');
-    expect(metricLabels).toContain('번들 절감');
-    expect(metricLabels).toContain('API 캐시');
+    expect(summary.tagline).toContain('대량 데이터 화면과 운영 도구');
+    expect(metricLabels).toContain('가상화 그리드');
+    expect(metricLabels).toContain('번들 감량 (324→277KB)');
+    expect(metricLabels).toContain('MAU (최대)');
   });
 
   it('maps every visible localized summary preset to its frontmatter', () => {
@@ -236,7 +236,7 @@ describe('resume data for web frontend applications', () => {
     expect(defaultMetricLabels).toContain('MAU (최대)');
     expect(defaultMetricLabels).toContain('평균 세션 길이');
     expect(defaultMetricLabels).toContain('구글 플레이 엔터테인먼트');
-    expect(getSummaryIntroduction('ko', 'ops-data').pillars?.[0].title).toBe('운영 웹 시스템');
+    expect(getSummaryIntroduction('ko', 'ops-data').pillars?.[0].title).toBe('대용량 데이터 뷰');
     expect(getSummaryIntroduction('ko', 'web').pillars?.[0].title).toBe('제품형 UI 시스템');
     expect(getSummaryIntroduction('en', 'rn').pillars?.[0].title).toBe('Cross-Platform Mobile');
     expect(getSummaryIntroduction('en', 'web-rn').pillars?.[0].title).toBe(

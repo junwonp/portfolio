@@ -453,9 +453,9 @@ const heroMetricsByVariant: Record<ResumeVariantId, ResumeHeroMetric[]> = {
   ],
   'ops-data': [
     { value: '1K+ 행', label: '가상화 그리드' },
-    { value: 'Mock', label: '오프라인 검증' },
-    { value: 'CRUD', label: '재사용 패턴' },
+    { value: '15%', label: '번들 감량' },
     { value: '2.3만', label: '최고 MAU' },
+    { value: '$3,000', label: '월 매출' },
   ],
 };
 
