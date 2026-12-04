@@ -1,18 +1,19 @@
 ---
 dateFrom: '2026-03'
-dateTo: '2026-06'
+dateTo: '2026-10'
 icon: null
 image: null
 paradigm: assisted
-title: KFTC FinCert Marketing Platform
+title: KFTC FinCert Benefit Lounge
 titleBadge: 'Freelance Frontend'
 description: Frontend contract project for a FinCert-based promotion platform covering signup, consent, events, challenges, rewards, notifications, and account flows.
 role: 'Frontend Engineer (Freelance)'
-date: '2026-03 ~ 2026-06'
+date: '2026-03 ~ 2026-10'
+productLink: 'https://game.yeskey.or.kr'
 platforms: ['Web']
 metrics:
   [
-    { value: '1 mo', label: 'Build period' },
+    { value: '~1.5 mo', label: 'Solo build period' },
     { value: '167', label: 'Test declarations' },
     { value: '62', label: 'Test files' },
   ]
@@ -82,7 +83,7 @@ Being a finance-related service, high reliability and robust data consistency we
 
 **Frontend reliability for a finance-adjacent domain:** The public claim here is intentionally scoped to frontend responsibility. Rather than claiming to own full financial security, I focus on the parts I implemented directly: TypeScript contracts, Zod validation, query-key policy, the explicit cache exclusion list, and user-facing error handling. Documenting the query key contract and cache policy ensured the codebase itself acted as clear documentation during handover.
 
-**Principles under outsourcing constraints:** Established clear principles to maintain technical consistency under tight timelines and limited permissions: (1) Establishing a fast feedback loop and DX-first environment, (2) Introducing a Mock server for API contract validation, (3) Documenting query key policies and excluding chosen roots from persistence, and (4) Establishing test/type/lint gates. Leaving these principles as code and documentation enabled QA and handover teams to understand system behavior quickly without extra explanation.
+**Principles under outsourcing constraints:** I joined in late March, built solo from April to mid-May, and kept shipping change requests in June and again in September–October (terms and consent copy, a simpler prize-issuance flow, older iOS support, FinCert SDK error handling); the service launched a few weeks after those changes landed. Established clear principles to maintain technical consistency under tight timelines and limited permissions: (1) Establishing a fast feedback loop and DX-first environment, (2) Introducing a Mock server for API contract validation, (3) Documenting query key policies and excluding chosen roots from persistence, and (4) Establishing test/type/lint gates. Leaving these principles as code and documentation enabled QA and handover teams to understand system behavior quickly without extra explanation.
 
 **AI-assisted development with direct verification:** This project was built with heavy use of Claude Code. While most code generation was delegated to the AI assistant, I personally reviewed its output, checked test results, and decided on changes to critical logic. I also handled QA, spotting gaps the AI missed and directing the fixes.
 

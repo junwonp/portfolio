@@ -1,12 +1,11 @@
 ---
 dateFrom: '2026-04'
-dateTo: '2026-05'
 icon: /images/today-weather/icon.webp
 paradigm: agentic
 title: 오늘날씨 (Today’s Weather) — 맞춤형 날씨 및 생활 가이드
 description: 기상청 및 에어코리아 데이터를 활용하여 사용자에게 최적의 복장과 준비물을 제안하는 개인화 서비스.
 role: '1인 개발'
-date: '2026-04 ~ 2026-05'
+date: '2026-04 ~ 현재'
 image: '/images/today-weather/web-home.png'
 platforms: ['Web', 'iOS', 'Android']
 metrics:
@@ -111,9 +110,9 @@ import ProjectTechStack from '@/components/portfolio/project-detail/ProjectTechS
 
 클라이언트는 TanStack Query의 기본 `staleTime`을 5분으로 두고, 성공한 쿼리만 IndexedDB(웹)와 AsyncStorage(Expo)에 최대 24시간 보존합니다. 그래서 앱 재진입 시에는 이전 성공 데이터를 먼저 보여주고, 백그라운드에서 필요한 쿼리만 다시 검증합니다.
 
-### 현재 제품 상태 (개발 중단)
+### 현재 제품 상태 (개발 재개)
 
-아침마다 "오늘 우산·마스크를 챙겨야 하나?"를 바로 알고 싶어 시작한 프로젝트입니다. 궁극적으로는 비가 올 것 같을 때 알림을 보내는 것까지 원했지만, 공공 API가 실시간 알림용 데이터를 제공하지 않아 방향이 애매해졌고, 현재는 개발을 중단한 상태입니다.
+아침마다 "오늘 우산·마스크를 챙겨야 하나?"를 바로 알고 싶어 시작한 프로젝트입니다. 궁극적으로는 비가 올 것 같을 때 알림을 보내는 것까지 원했지만, 공공 API가 실시간 알림용 데이터를 제공하지 않아 방향이 애매해져 한동안 개발을 멈췄다가, 지금은 다시 이어서 개발하고 있습니다.
 
 - 웹 앱은 Next.js App Router 기반으로 실제 기상청·에어코리아 데이터를 조회하는 상태입니다.
 - Expo 앱은 웹과 동일한 공유 패키지를 사용하며, 앱 활성화 시 주요 예보 쿼리를 다시 검증합니다.

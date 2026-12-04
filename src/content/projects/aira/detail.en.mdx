@@ -54,6 +54,8 @@ import ImageGallery from '@/components/portfolio/project-detail/ImageGallery';
 
 ## Project overview
 
+> This service was discontinued in December 2025.
+
 **"AI Character Chat Service used by 23k people"**
 
 aira is a chat application that allows users to converse freely with various AI characters.
@@ -90,7 +92,7 @@ My ownership covered product planning, frontend architecture, streaming chat UX,
     {
       tag: 'Architecture',
       title: 'Cross-platform: single codebase for Android, iOS, and Web',
-      detail: `Built on <strong>Expo Router</strong>, sharing all business logic while using <code>*.ios.ts</code> / <code>*.web.ts</code> extensions for platform-specific UI. Applied a <code>.web.tsx</code> Context separation pattern so native-only packages (<code>expo-iap</code>, <code>google-mobile-ads</code>) are excluded from the web bundle via Metro's file extension resolution — blocking both bundle bloat and runtime errors at the build level.`,
+      detail: `Built on <strong>Expo Router</strong>, sharing all business logic while using <code>*.ios.ts</code> / <code>*.web.ts</code> extensions for platform-specific UI. Applied a <code>.web.tsx</code> Context separation pattern so native-only packages (<code>react-native-purchases</code>, <code>react-native-google-mobile-ads</code>) are excluded from the web bundle via Metro's file extension resolution — blocking both bundle bloat and runtime errors at the build level.`,
     },
     {
       tag: 'Migration',
@@ -211,7 +213,7 @@ Initially, I tried accumulating stream chunks in local `useState` and refetching
 
 ### 2. Platform-Specific Bundle Separation Should Be Designed Early
 
-When adding web support later, native-only packages (`expo-in-app-purchases`, `react-native-google-mobile-ads`) leaked into the web bundle causing runtime errors. I resolved this with platform-specific Context separation using Metro's file extension resolution rules (`.web.tsx` priority), but knowing this pattern from the project's inception would have eliminated refactoring costs entirely.
+When adding web support later, native-only packages (the in-app purchase SDK, `react-native-google-mobile-ads`) leaked into the web bundle causing runtime errors. I resolved this with platform-specific Context separation using Metro's file extension resolution rules (`.web.tsx` priority), but knowing this pattern from the project's inception would have eliminated refactoring costs entirely.
 
 ### 3. The MMKV + PersistQueryClientProvider `buster` Combination
 

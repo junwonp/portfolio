@@ -1,12 +1,11 @@
 ---
 dateFrom: '2026-04'
-dateTo: '2026-05'
 icon: /images/today-weather/icon.webp
 paradigm: agentic
 title: Today's Weather — Personalized Weather & Lifestyle Guide
 description: A service providing personalized 'action plans' such as what to wear or whether to bring an umbrella, using high-precision data from the Korea Meteorological Administration and Air Korea.
 role: 'Solo developer'
-date: '2026-04 ~ 2026-05'
+date: '2026-04 ~ Present'
 image: '/images/today-weather/web-home.png'
 platforms: ['Web', 'iOS', 'Android']
 metrics:
@@ -111,9 +110,9 @@ On a cache miss, `/api/weather` fetches the current observation, the short-range
 
 On the client, TanStack Query uses a 5-minute default `staleTime`, and only successful queries are persisted for up to 24 hours in IndexedDB on web and AsyncStorage on Expo. Returning users see the last successful data immediately while the app revalidates only the queries that need fresh data.
 
-### Current product status (development paused)
+### Current product status (development resumed)
 
-I started this project to answer a simple morning question right away: "Do I need an umbrella or a mask today?" I ultimately wanted alerts when rain looked likely, but the public APIs don't provide data suited to real-time notifications, so the direction became unclear and development is currently paused.
+I started this project to answer a simple morning question right away: "Do I need an umbrella or a mask today?" I ultimately wanted alerts when rain looked likely, but the public APIs don't provide data suited to real-time notifications, so the direction became unclear and I paused development for a while; I have since resumed it.
 
 - The web app runs on Next.js App Router and reads live KMA and Air Korea data.
 - The Expo app uses the same shared package and revalidates forecast queries when the app returns to the foreground.

@@ -249,8 +249,8 @@ const hanyangChatbotBlock: ResumeProjectBlock = {
 };
 
 const kftcProjectItem: ResumeSimpleItem = {
-  title: '금융결제원 금융인증서 이벤트 페이지',
-  period: '2026.04 – 2026.05',
+  title: '금융결제원 금융인증서 혜택라운지',
+  period: '2026.03 – 2026.10',
   bullets: [
     [
       '단기간 대규모 트래픽이 유입되는 프로모션 환경에서 무결성을 보장하기 위해 금융결제원의 엄격한 클라이언트 QA 기준을 통과하는 이벤트 웹 페이지를 전담 개발했습니다.',
@@ -565,11 +565,11 @@ const awardsSection: ResumePageSection = {
     whochuProjectItem,
     kftcProjectItem,
     {
-      title: '서울 캠퍼스타운 사업 선정 (Orca AI)',
+      title: '한양대학교 캠퍼스타운 창업팀 선정 (Orca AI)',
       period: '2024',
       bullets: [
         [
-          '서울 캠퍼스타운 창업 지원 사업에 선정되어 AI 캐릭터 채팅 사업의 시장성·사업화 가능성을 외부 기관으로부터 검증받고 사무 공간과 사업화 지원을 확보했습니다.',
+          '한양대학교 캠퍼스타운 창업팀으로 선정되어 AI 캐릭터 채팅 사업의 시장성·사업화 가능성을 인정받고, 2024년 한 해 동안 사업화 지원금과 창업 기숙사를 지원받았습니다.',
         ],
       ],
     },

@@ -54,6 +54,8 @@ import ImageGallery from '@/components/portfolio/project-detail/ImageGallery';
 
 ## 프로젝트 소개
 
+> 이 서비스는 2025년 12월에 운영을 종료했습니다.
+
 **"2.3만 명이 사용한 AI 캐릭터 채팅 서비스"**
 
 아이라는 사용자가 다양한 AI 캐릭터와 자유롭게 대화할 수 있는 채팅 앱입니다.
@@ -90,7 +92,7 @@ import ImageGallery from '@/components/portfolio/project-detail/ImageGallery';
     {
       tag: 'Architecture',
       title: '단일 코드베이스로 Android, iOS, Web 동시 지원',
-      detail: `<strong>Expo Router</strong> 기반으로 비즈니스 로직을 완전히 공유하며, <code>*.ios.ts</code> / <code>*.web.ts</code> 확장자로 플랫폼별 UI만 분리했습니다. <code>.web.tsx</code> Context 분리 패턴을 적용해 네이티브 전용 패키지(<code>expo-iap</code>, <code>google-mobile-ads</code>)가 웹 번들에 포함되지 않도록 Metro 빌드 단계에서 차단 — 번들 크기 증가와 런타임 오류를 동시에 방지합니다.`,
+      detail: `<strong>Expo Router</strong> 기반으로 비즈니스 로직을 완전히 공유하며, <code>*.ios.ts</code> / <code>*.web.ts</code> 확장자로 플랫폼별 UI만 분리했습니다. <code>.web.tsx</code> Context 분리 패턴을 적용해 네이티브 전용 패키지(<code>react-native-purchases</code>, <code>react-native-google-mobile-ads</code>)가 웹 번들에 포함되지 않도록 Metro 빌드 단계에서 차단 — 번들 크기 증가와 런타임 오류를 동시에 방지합니다.`,
     },
     {
       tag: 'Migration',
@@ -211,7 +213,7 @@ import ImageGallery from '@/components/portfolio/project-detail/ImageGallery';
 
 ### 2. 플랫폼별 번들 분리는 초기에 설계해야 한다
 
-웹을 나중에 추가하면서 네이티브 전용 패키지(`expo-in-app-purchases`, `react-native-google-mobile-ads`)가 웹 번들에 포함되어 런타임 에러가 발생했습니다. Metro의 파일 확장자 해석 규칙(`.web.tsx` 우선)을 활용한 플랫폼별 Context 분리로 해결했는데, 이 패턴을 프로젝트 초기부터 알았다면 리팩터링 비용이 없었을 것입니다.
+웹을 나중에 추가하면서 네이티브 전용 패키지(인앱 결제 SDK, `react-native-google-mobile-ads`)가 웹 번들에 포함되어 런타임 에러가 발생했습니다. Metro의 파일 확장자 해석 규칙(`.web.tsx` 우선)을 활용한 플랫폼별 Context 분리로 해결했는데, 이 패턴을 프로젝트 초기부터 알았다면 리팩터링 비용이 없었을 것입니다.
 
 ### 3. MMKV + PersistQueryClientProvider `buster`의 조합
 
