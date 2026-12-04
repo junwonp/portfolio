@@ -35,7 +35,7 @@ summaryDetails:
     '**[고도화된 네이티브 연동]** **Swift와 @bacons/apple-targets를 활용해 iOS 네이티브 위젯**을 개발했습니다. 앱은 추천 결과를 JSON으로 App Group에 기록해 위젯에 전달하고, 저장된 좌표로 `/api/weather`·`/api/dust`를 직접 조회하는 추가 조회 경로를 구성했습니다.',
     '**[최신 스택 도입]** **Next.js 16 (App Router) 및 React 19**를 선제적으로 도입하고 **React Compiler**를 활용해 수동 메모이제이션 없이 코드를 단순화했습니다.',
     '**[기술 선택 근거]** **Supabase**를 인증·DB 레이어로 선택한 이유는 SQL 기반으로 시계열·집계 쿼리가 자연스럽고, Edge Functions와 결합했을 때 리전 내에서 호출 비용과 네트워크 홉을 줄일 수 있기 때문입니다. **Upstash Redis**는 경량 TTL 캐시로서 반복되는 공공 API 호출을 앞단에서 걸러내는 데 적합하게 설계했습니다.',
-    '**[검증 근거]** `pnpm test`로 web/shared/mobile 합산 **15개 테스트 파일 / 216개 테스트 통과**, `pnpm typecheck` 통과를 확인했습니다.',
+    '**[검증 게이트]** web/shared/mobile 전체 **15개 테스트 파일 / 216개 테스트**와 `pnpm typecheck`를 게이트로 운영했습니다.',
   ]
 ---
 

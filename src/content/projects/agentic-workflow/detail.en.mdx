@@ -69,7 +69,7 @@ The workflow runs on an opencode + oh-my-openagent harness committed to the repo
     {
       tag: 'Evidence',
       title: 'Automated Regression Prevention',
-      detail: `The agent harness config is committed (.omo/omo.jsonc, .claude/.mcp.json) while .gitignore keeps runtime state machine-local. Pre-commit hooks run the privacy gate, Biome, tsc, Vitest, and React Doctor (when installed); a commit-msg hook blocks agent traces; CI re-runs static checks, unit tests, and browser tests. Manual diff review still follows the automated checks.`,
+      detail: `The agent harness config is committed (.omo/omo.jsonc, .claude/.mcp.json) while .gitignore keeps runtime state machine-local. Pre-commit hooks run the privacy gate, Biome, tsc, Vitest, and React Doctor (when installed); CI re-runs static checks, unit tests, and browser tests. Manual diff review still follows the automated checks.`,
     },
   ]}
 />
@@ -112,4 +112,4 @@ Complex tasks are split across specialized sub-agents on the opencode + oh-my-op
 
 **The main value is not raw speed.** The useful part is breaking repetitive work into reviewable units and leaving behind evidence that each change is safe.
 
-**AI does not replace engineering judgment.** The workflow works only when context, scope, and verification are explicit. That is the part I can defend in a code review or interview.
+**AI does not replace engineering judgment.** The workflow works only when context, scope, and verification are explicit.

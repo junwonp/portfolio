@@ -26,7 +26,7 @@ summaryDetails:
     '**[데이터 신뢰성]** **TanStack Query** 기반 query key 계약, 선택적 무효화, 세션·포인트·알림·경품 수령 루트의 영속화 제외, 회귀 테스트로 변경이 잦은 캠페인 데이터를 안정적으로 다뤘습니다.',
     '**[폼과 검증]** **React Hook Form**과 **Zod**를 적용해 가입·프로필 수정·바우처 수령 폼을 Type-Safe하고 사용자 친화적으로 구성했습니다.',
     '**[독립적 개발 환경]** **Express 기반 Mock API 서버**를 프론트엔드 개발용으로 운용하여 백엔드 구현 속도에 종속되지 않고 약속된 API 스펙 기반으로 프론트엔드 비즈니스 로직과 예외 상황을 선제적으로 완결했습니다.',
-    '**[검증 근거]** `yarn lint`·`yarn typecheck`·`yarn test`를 게이트로 두고, 소스 정적 집계로 **62개 테스트 파일 / 167개 테스트 선언**을 확인했습니다.',
+    '**[검증 근거]** `yarn lint`·`yarn typecheck`·`yarn test`를 게이트로 두고, **62개 테스트 파일 / 167개 테스트**로 프로모션 플로우·알림·폼 필드를 검증했습니다.',
   ]
 ---
 
@@ -67,7 +67,7 @@ import ProjectTechStack from '@/components/portfolio/project-detail/ProjectTechS
       tag: 'Quality',
       accent: true,
       title: '테스트·타입·린트 게이트 운영',
-      detail: `로컬 프로젝트 기준 <code>yarn test</code>, <code>yarn typecheck</code>(tsc -b --noEmit), <code>yarn lint</code>(eslint .)를 게이트로 두고, 소스 정적 집계로 <strong>62개 테스트 파일 / 167개 테스트 선언</strong>을 확인했습니다. 테스트 범위에는 프로모션 상세 플로우, 알림, 폼 필드, 이미지 fallback, 접근성 속성, FinCert 사용자 취소 처리, queryClient 정책이 포함됩니다.`,
+      detail: `로컬 프로젝트 기준 <code>yarn test</code>, <code>yarn typecheck</code>(tsc -b --noEmit), <code>yarn lint</code>(eslint .)를 게이트로 두고, <strong>62개 테스트 파일 / 167개 테스트</strong>를 작성했습니다. 테스트 범위에는 프로모션 상세 플로우, 알림, 폼 필드, 이미지 fallback, 접근성 속성, FinCert 사용자 취소 처리, queryClient 정책이 포함됩니다.`,
     },
     {
       tag: 'UX',

@@ -418,7 +418,7 @@ const summaries: Record<ResumeVariantId, { bullets: ResumeTextPart[][]; title: s
     title: '크로스플랫폼 서비스의 아키텍처와 성능을 설계하는 5년 차 프론트엔드 엔지니어',
     bullets: [
       [strong('크로스플랫폼: '), 'Android·iOS·Web 단일 코드베이스, 플랫폼별 번들 격리'],
-      [strong('성능: '), '저사양 기기 60 FPS, 웹 빌드 번들 15% 감량'],
+      [strong('성능: '), 'FlashList·워크렛 기반 채팅 렌더링 최적화, 웹 빌드 번들 15% 감량'],
       [
         strong('실시간·보안: '),
         'SSE 스트리밍, HTTP-only Cookie 인증, 폐쇄망 개발+민감 데이터 캐시 설계',

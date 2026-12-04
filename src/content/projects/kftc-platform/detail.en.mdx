@@ -26,7 +26,7 @@ summaryDetails:
     '**[Data Reliability]** Handled changing campaign data using **TanStack Query** query key contracts, selective invalidation, cache exclusions for session/points/notification/redemption roots, and regression tests.',
     '**[Forms & Validation]** Used **React Hook Form** and **Zod** to build type-safe signup, profile, and voucher forms.',
     '**[Independent Development Environment]** Operated an **Express-based Mock API server** for frontend development to complete business logic and error states against agreed API specs without depending on backend progress.',
-    '**[Verification]** Kept `yarn lint`, `yarn typecheck`, `yarn test` as gates; static count: **62 test files / 167 test declarations**.',
+    '**[Verification]** Kept `yarn lint`, `yarn typecheck`, `yarn test` as gates, with **62 test files / 167 tests** covering promotion flows, notifications, and form fields.',
   ]
 ---
 
@@ -68,7 +68,7 @@ Being a finance-related service, high reliability and robust data consistency we
       tag: 'Quality',
       accent: true,
       title: 'Test, type, and lint gates in place',
-      detail: `Local gates are <code>yarn test</code>, <code>yarn typecheck</code> (tsc -b --noEmit), and <code>yarn lint</code> (eslint .); a static count of the source finds <strong>62 test files / 167 test declarations</strong>. Coverage includes promotion detail flows, notifications, form fields, image fallback, accessibility attributes, FinCert user-cancel handling, and queryClient policy.`,
+      detail: `Local gates are <code>yarn test</code>, <code>yarn typecheck</code> (tsc -b --noEmit), and <code>yarn lint</code> (eslint .), backed by <strong>62 test files / 167 tests</strong>. Coverage includes promotion detail flows, notifications, form fields, image fallback, accessibility attributes, FinCert user-cancel handling, and queryClient policy.`,
     },
     {
       tag: 'UX',
