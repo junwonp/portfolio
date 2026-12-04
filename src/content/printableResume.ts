@@ -1,4 +1,11 @@
-import { getProjectsBySection } from '@/lib/portfolio/catalog';
+import { credentials } from '@/content/home/credentials';
+import {
+  CAREER_ID,
+  type CareerId,
+  careerCatalog,
+  getProjectsBySection,
+  projectCatalog,
+} from '@/lib/portfolio/catalog';
 import { parseMarkdown } from '@/lib/utils/markdown';
 
 interface ResumeTextStrongPart {
@@ -90,13 +97,53 @@ export type ResumeVariantId = 'web' | 'web-rn' | 'ops-data';
 const strong = (text: string): ResumeTextStrongPart => ({ strong: true, text });
 
 // ---------------------------------------------------------------------------
+// Periods — projected from the catalog, careers and credentials, never retyped
+// ---------------------------------------------------------------------------
+
+const RESUME_PRESENT_LABEL = '현재';
+
+// Day-precision metadata ('2026-08-26') trims to the month the resume shows.
+const toResumeMonth = (value: string): string => value.split('-').slice(0, 2).join('.');
+
+export const toResumePeriod = (dateFrom: string | undefined, dateTo?: string): string => {
+  if (!dateFrom) throw new TypeError('A resume period needs a start date');
+
+  const start = toResumeMonth(dateFrom);
+  if (!dateTo) return `${start} – ${RESUME_PRESENT_LABEL}`;
+
+  const end = toResumeMonth(dateTo);
+  return end === start ? start : `${start} – ${end}`;
+};
+
+const projectPeriod = (slug: string): string => {
+  const project = projectCatalog.find((candidate) => candidate.slug === slug);
+  if (!project) throw new TypeError(`Resume references an unknown project: ${slug}`);
+
+  return toResumePeriod(project.dateFrom, project.dateTo);
+};
+
+const careerPeriod = (id: CareerId): string => {
+  const career = careerCatalog.find((candidate) => candidate.id === id);
+  if (!career) throw new TypeError(`Resume references an unknown career: ${id}`);
+
+  return toResumePeriod(career.content.ko.dateFrom, career.content.ko.dateTo);
+};
+
+const educationPeriod = (id: string): string => {
+  const entry = credentials.education.find((candidate) => candidate.id === id);
+  if (!entry) throw new TypeError(`Resume references unknown education: ${id}`);
+
+  return toResumePeriod(entry.dateFrom, entry.dateTo);
+};
+
+// ---------------------------------------------------------------------------
 // Company entry factories — shared across variants
 // ---------------------------------------------------------------------------
 
 const orcaEntry = (projects: ResumeProjectBlock[]): ResumeWorkEntry => ({
   companyName: '오르카에이아이 (Orca AI Inc.)',
   role: 'Frontend Lead (Co-Founder)',
-  period: '2024.01 - 2026.07',
+  period: careerPeriod(CAREER_ID.orcaAi),
   location: 'Seoul, Korea',
   projects,
 });
@@ -104,7 +151,7 @@ const orcaEntry = (projects: ResumeProjectBlock[]): ResumeWorkEntry => ({
 const vaultEntry = (projects: ResumeProjectBlock[]): ResumeWorkEntry => ({
   companyName: '볼트마이크로 (Vault Micro)',
   role: 'Frontend Developer',
-  period: '2022.01 - 2023.06',
+  period: careerPeriod(CAREER_ID.vaultMicro),
   location: 'Seoul, Korea',
   projects,
 });
@@ -112,7 +159,7 @@ const vaultEntry = (projects: ResumeProjectBlock[]): ResumeWorkEntry => ({
 const mndEntry = (projects: ResumeProjectBlock[]): ResumeWorkEntry => ({
   companyName: '대한민국 국방부 (Ministry of National Defense)',
   role: 'Software Developer (SW개발병 · 병장 만기전역)',
-  period: '2019.05 - 2020.12',
+  period: careerPeriod(CAREER_ID.mnd),
   location: 'Seoul, Korea',
   projects,
 });
@@ -133,7 +180,7 @@ const airaBlocks: Record<ResumeVariantId, ResumeProjectBlock> = {
   // 웹 포지션: 모바일 전용 어휘를 줄이고 웹 지원 구조와 데이터 계층 관점으로 서술
   web: {
     title: '아이라 - 글로벌 AI 캐릭터 채팅 플랫폼',
-    period: '2024.07 – 2025.12',
+    period: projectPeriod('aira'),
     summary: airaSummary,
     bullets: [
       [
@@ -162,7 +209,7 @@ const airaBlocks: Record<ResumeVariantId, ResumeProjectBlock> = {
   // 크로스플랫폼 포지션: 기존의 공유 구조 서사를 유지
   'web-rn': {
     title: '아이라 - 글로벌 AI 캐릭터 채팅 플랫폼',
-    period: '2024.07 – 2025.12',
+    period: projectPeriod('aira'),
     summary: airaSummary,
     bullets: [
       [
@@ -201,7 +248,7 @@ const airaBlocks: Record<ResumeVariantId, ResumeProjectBlock> = {
   // 운영/데이터 포지션: 데이터 무결성과 캐시 계층 관점으로 서술
   'ops-data': {
     title: '아이라 - 글로벌 AI 캐릭터 채팅 플랫폼',
-    period: '2024.07 – 2025.12',
+    period: projectPeriod('aira'),
     summary: airaSummary,
     bullets: [
       [
@@ -230,7 +277,7 @@ const airaBlocks: Record<ResumeVariantId, ResumeProjectBlock> = {
 
 const hanyangChatbotBlock: ResumeProjectBlock = {
   title: '한양대학교 창업지원단 AI 챗봇 위젯',
-  period: '2024.01 – 2024.03',
+  period: projectPeriod('hanyang-chatbot'),
   summary: [
     '스크립트 한 줄로 고객사 웹사이트에 임베드되는 AI 챗봇 위젯의 프론트엔드를 전담 개발했습니다.',
   ],
@@ -250,7 +297,7 @@ const hanyangChatbotBlock: ResumeProjectBlock = {
 
 const kftcProjectItem: ResumeSimpleItem = {
   title: '금융결제원 금융인증서 혜택라운지',
-  period: '2026.03 – 2026.10',
+  period: projectPeriod('kftc-platform'),
   bullets: [
     [
       '단기간 대규모 트래픽이 유입되는 프로모션 환경에서 무결성을 보장하기 위해 금융결제원의 엄격한 클라이언트 QA 기준을 통과하는 이벤트 웹 페이지를 전담 개발했습니다.',
@@ -269,7 +316,7 @@ const kftcProjectItem: ResumeSimpleItem = {
 
 const camerafiStudioMeta = {
   title: 'CameraFi Studio - 웹 오버레이 스코어보드',
-  period: '2022.02 – 2023.06',
+  period: projectPeriod('camerafi-studio'),
 };
 
 const camerafiStudioSummary: ResumeTextPart[] = [
@@ -279,7 +326,7 @@ const camerafiStudioSummary: ResumeTextPart[] = [
 
 const adminDashboardMeta = {
   title: 'Internal Admin Dashboard',
-  period: '2022.03 – 2023.06',
+  period: projectPeriod('admin-dashboard'),
 };
 
 const adminDashboardSummary: ResumeTextPart[] = [
@@ -373,7 +420,7 @@ const adminDashboardBlock: ResumeProjectBlock = {
 
 const mndViewerBlock: ResumeProjectBlock = {
   title: '웹 기반 문서 뷰어',
-  period: '2020.08 – 2020.10',
+  period: projectPeriod('mnd-excel-viewer'),
   summary: [
     '수천 행 규모의 엑셀·문서 데이터를 다루는 폐쇄망 웹 뷰어의 프론트엔드를 단독 개발했습니다.',
   ],
@@ -544,7 +591,7 @@ const whochuProjectItem: ResumeSimpleItem = (() => {
 
   return {
     title: content.title,
-    period: content.detailMetadata?.date ?? '',
+    period: projectPeriod('whochu'),
     bullets,
   };
 })();
@@ -555,7 +602,7 @@ const awardsSection: ResumePageSection = {
   items: [
     {
       title: 'Next.js & Cloudflare 포트폴리오',
-      period: '2026',
+      period: projectPeriod('nextjs-portfolio'),
       bullets: [
         [
           '글로벌 엣지 환경에서 빠른 응답 속도와 서버 비용 0원을 달성하기 위해 Next.js 16과 vinext를 Cloudflare Workers에 배포하고, D1/R2/KV 기반 경량 관리자 인프라를 구축했습니다.',
@@ -566,7 +613,7 @@ const awardsSection: ResumePageSection = {
     kftcProjectItem,
     {
       title: '한양대학교 캠퍼스타운 창업팀 선정 (Orca AI)',
-      period: '2024',
+      period: projectPeriod('campus-town'),
       bullets: [
         [
           '한양대학교 캠퍼스타운 창업팀으로 선정되어 AI 캐릭터 채팅 사업의 시장성·사업화 가능성을 인정받고, 2024년 한 해 동안 사업화 지원금과 창업 기숙사를 지원받았습니다.',
@@ -575,7 +622,7 @@ const awardsSection: ResumePageSection = {
     },
     {
       title: '2021 우리은행 해커톤 본선 진출 / OnelineBank 리빌드',
-      period: '2021.04',
+      period: projectPeriod('oneline-bank'),
       bullets: [
         [
           'React Native 기반 핀테크 MVP로 본선에 진출했으며, 이후 기존 JavaScript 코드를 TypeScript로 전환하고 Expo Router, TanStack Query, Zustand, EAS 기반으로 리빌드했습니다.',
@@ -596,12 +643,12 @@ const educationSection: ResumePageSection = {
   items: [
     {
       title: '한양대학교 (Hanyang University) | 컴퓨터소프트웨어학부 학사',
-      period: '2017.03 - 2024.02',
+      period: educationPeriod('hanyang'),
       bullets: [],
     },
     {
       title: '세종과학고등학교 (Sejong Science High School)',
-      period: '2014.03 - 2017.02',
+      period: educationPeriod('sejong'),
       bullets: [],
     },
   ],

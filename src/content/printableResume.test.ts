@@ -5,8 +5,9 @@ import {
   parseResumeVariant,
   printableResume,
   resolveResumeVariant,
+  toResumePeriod,
 } from '@/content/printableResume';
-import { getProjectsBySection } from '@/lib/portfolio/catalog';
+import { careerCatalog, getProjectsBySection } from '@/lib/portfolio/catalog';
 
 describe('printableResume', () => {
   it('does not expose a phone number in public resume contact content', () => {
@@ -74,8 +75,8 @@ describe('printableResume', () => {
   });
 
   it('lists Whochu in Awards & Projects above KFTC with the contract period', () => {
-    const source = getProjectsBySection('other').find((project) => project.slug === 'whochu')
-      ?.content.ko;
+    const entry = getProjectsBySection('other').find((project) => project.slug === 'whochu');
+    const source = entry?.content.ko;
 
     for (const variant of ['web', 'web-rn', 'ops-data'] as const) {
       const awards = getPrintableResume(variant)
@@ -89,7 +90,7 @@ describe('printableResume', () => {
       );
 
       const whochu = awards.items.find((item) => item.title === source?.title);
-      expect(whochu?.period).toBe(source?.detailMetadata?.date);
+      expect(whochu?.period).toBe(toResumePeriod(entry?.dateFrom, entry?.dateTo));
       expect(whochu?.bullets).toHaveLength(2);
       expect(
         whochu?.bullets
@@ -145,5 +146,25 @@ describe('printableResume', () => {
     const codeParts = allParts.flat().filter((part) => typeof part !== 'string' && 'code' in part);
 
     expect(codeParts).toEqual([{ code: true, text: 'orca.setup(websiteId)' }]);
+  });
+
+  it('formats projected periods at month precision with a present label', () => {
+    expect(toResumePeriod('2026-08-26', '2026-10-23')).toBe('2026.08 – 2026.10');
+    expect(toResumePeriod('2026-04')).toBe('2026.04 – 현재');
+    expect(toResumePeriod('2024', '2024')).toBe('2024');
+    expect(() => toResumePeriod(undefined)).toThrow(TypeError);
+  });
+
+  it('projects company periods from the career catalog instead of retyping them', () => {
+    const work = getPrintableResume('web')
+      .pages.flatMap((page) => page.sections)
+      .flatMap((section) => (section.type === 'work' ? section.entries : []));
+    const expected = careerCatalog.map(({ content }) =>
+      toResumePeriod(content.ko.dateFrom, content.ko.dateTo),
+    );
+
+    for (const entry of work) {
+      expect(expected, `${entry.companyName} period`).toContain(entry.period);
+    }
   });
 });
