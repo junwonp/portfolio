@@ -22,7 +22,16 @@ const sharedMetadataFields = [
   'paradigm',
   'featuredSkills',
   'techStack',
+  'image',
+  'platforms',
 ] as const;
+
+const presentLabels = { en: 'Present', ko: '현재' } as const;
+
+const toDisplayPeriod = (dateFrom: string, dateTo: string | undefined, present: string) => {
+  if (!dateTo) return `${dateFrom} ~ ${present}`;
+  return dateTo === dateFrom ? dateFrom : `${dateFrom} ~ ${dateTo}`;
+};
 
 describe('project detail catalog integrity', () => {
   it('keeps resolved project identifiers narrowed to the catalog union', () => {
@@ -42,6 +51,32 @@ describe('project detail catalog integrity', () => {
       for (const field of sharedMetadataFields) {
         expect(englishMetadata?.[field], `${project.slug} has matching ${field}`).toEqual(
           koreanMetadata?.[field],
+        );
+      }
+    }
+  });
+
+  it('keeps localized metric and summary counts aligned', () => {
+    for (const project of projectCatalog) {
+      const { en, ko } = project.content;
+
+      expect(en.metrics?.length ?? 0, `${project.slug} metric count`).toBe(ko.metrics?.length ?? 0);
+      expect(en.summaryDetails.length, `${project.slug} summary count`).toBe(
+        ko.summaryDetails.length,
+      );
+    }
+  });
+
+  it('derives every display period from dateFrom and dateTo', () => {
+    for (const project of projectCatalog) {
+      for (const locale of ['en', 'ko'] as const) {
+        const metadata = project.content[locale].detailMetadata;
+        const label = `${project.slug}/${locale}`;
+
+        if (!metadata?.date) continue;
+        expect(metadata.dateFrom, `${label} has dateFrom alongside date`).toBeDefined();
+        expect(metadata.date, `${label} date matches dateFrom/dateTo`).toBe(
+          toDisplayPeriod(metadata.dateFrom ?? '', metadata.dateTo, presentLabels[locale]),
         );
       }
     }
