@@ -68,7 +68,7 @@ Being a finance-related service, high reliability and robust data consistency we
       tag: 'Reliability',
       accent: true,
       title: 'Separating FinCert SDK failures from user cancellation',
-      detail: `SDK load (10 s timeout), init, and signing run as one sequence through <code>loadAndSign</code>. A user closing the auth window ends quietly instead of counting as an error, while load and init failures throw a distinct <code>FinCertSetupError</code> so the caller can show guidance. The cloud-account name and phone lookup is wrapped in a 3 s timeout and a settle guard, so signup does not hang when the SDK never calls its failure callback.`,
+      detail: `In some environments the FinCert SDK never called its failure callback, which left signup hanging. The cloud-account name and phone lookup is now wrapped in a 3 s timeout and a settle guard so the result resolves exactly once. A user closing the auth window ends quietly instead of counting as an error, and SDK load or init failures throw a distinct <code>FinCertSetupError</code> so the caller can show guidance.`,
     },
     {
       tag: 'UX',

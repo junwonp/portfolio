@@ -67,7 +67,7 @@ import ProjectTechStack from '@/components/portfolio/project-detail/ProjectTechS
       tag: 'Reliability',
       accent: true,
       title: '금융인증서 SDK 실패와 사용자 취소를 구분해 처리',
-      detail: `SDK 로드(10초 타임아웃)·초기화·전자서명을 <code>loadAndSign</code> 한 흐름으로 묶었습니다. 사용자가 인증 창을 닫은 경우는 오류로 보지 않고 조용히 끝내고, 로드·초기화 실패는 <code>FinCertSetupError</code>로 따로 구분해 호출부가 안내를 띄울 수 있게 했습니다. 클라우드 계정 이름·휴대폰 조회는 3초 타임아웃과 settle 가드로 감싸, SDK가 실패 콜백을 보내지 않는 환경에서도 가입이 멈추지 않습니다.`,
+      detail: `일부 환경에서 금융인증서 SDK가 실패 콜백을 보내지 않아 가입 화면이 멈추는 문제가 있었습니다. 클라우드 계정 이름·휴대폰 조회를 3초 타임아웃과 settle 가드로 감싸 응답이 한 번만 확정되게 했습니다. 사용자가 인증 창을 닫은 경우는 오류로 보지 않고 조용히 끝내고, SDK 로드·초기화 실패는 <code>FinCertSetupError</code>로 따로 구분해 호출부가 안내를 띄울 수 있게 했습니다.`,
     },
     {
       tag: 'UX',
