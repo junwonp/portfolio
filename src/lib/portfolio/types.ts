@@ -51,7 +51,8 @@ export interface ProjectContentEntry {
   icon?: string;
   id: ProjectId;
   careerId?: CareerId;
-  paradigm?: 'agentic' | 'assisted';
+  // classic: written by hand before AI coding tools; assisted: AI as a lookup aid; agentic: work delegated to agents.
+  paradigm?: 'agentic' | 'assisted' | 'classic';
   section: ProjectContentSection;
   skills?: SkillName[];
   slug: string;

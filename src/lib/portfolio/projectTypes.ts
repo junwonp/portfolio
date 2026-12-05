@@ -20,7 +20,7 @@ export type PostMetadata = {
   linkedinLink?: string;
   metrics?: MetricItem[];
   name?: string;
-  paradigm?: 'assisted' | 'agentic';
+  paradigm?: 'agentic' | 'assisted' | 'classic';
   parentId?: string;
   pillars?: PillarItem[];
   platforms?: string[];
