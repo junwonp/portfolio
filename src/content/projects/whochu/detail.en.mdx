@@ -11,9 +11,9 @@ platforms: ['iOS', 'Android']
 techStack: ['TypeScript', 'React Native', 'Expo', 'EAS', 'Firebase', 'TanStack Query', 'Reanimated']
 summaryDetails:
   [
-    '**[Release environments]** Set up EAS build, store submission, and update profiles alongside dynamic Firebase dev/prod selection and release-target validation.',
-    '**[Purchase recovery]** Added retry and pending-transaction recovery to OpenIAP top-up, subscription, and restore flows, with backend Apple/Google subscription notification handling.',
-    '**[Accounts & native UX]** Worked on social sign-up, native Apple sign-in, account-cache isolation tests, the Reanimated home carousel, and native navigation.',
+    '**[Release environments]** Set up EAS build, store submission, and update profiles, plus a release guard that fails before store submission if the production profile points at a staging or dev backend.',
+    '**[Purchase recovery]** Added retry and pending-transaction recovery to OpenIAP top-up, subscription, and restore flows, and made the backend verify the auth token on Google subscription notifications (RTDN).',
+    '**[Accounts & native UX]** Worked on social sign-up, native Apple sign-in, account isolation that clears the previous account cache on sign-in and logout, and native navigation.',
     '**[Operational diagnostics]** Added Expo push-token setup/sync and Firebase Crashlytics screen/flow error reporting.',
   ]
 ---
@@ -36,22 +36,22 @@ Whochu is a React Native and Expo app for chatting with AI characters. In this f
       tag: 'Release',
       accent: true,
       title: 'Separate build, submission, and update targets',
-      detail: 'Organized EAS build, store submission, and update scripts and profiles. Selected Firebase dev/prod configuration dynamically by target and validated release targets to reduce cross-environment mistakes.',
+      detail: 'Organized EAS build, store submission, and update scripts and profiles. Added a release guard that fails before store submission if the production profile points at a staging or dev backend, so an app wired to a test server cannot reach the stores.',
     },
     {
       tag: 'Payments',
       title: 'Recover retries and pending purchases',
-      detail: 'Added retry and pending-purchase recovery to OpenIAP top-up, subscription, and restore flows. Connected backend handling of Apple/Google subscription status notifications.',
+      detail: 'Added retry and pending-purchase recovery to OpenIAP top-up, subscription, and restore flows. On the backend, added token verification so unauthenticated Google subscription notifications (RTDN) are rejected.',
     },
     {
       tag: 'Auth',
       title: 'Social sign-up with account-scoped caches',
-      detail: 'Worked on social sign-up and native Apple sign-in, then added regression tests to guard against cache data crossing account boundaries.',
+      detail: 'Worked on social sign-up and native Apple sign-in, and cleared the previous account cache and account state on sign-in and logout so no user data carries into the next session.',
     },
     {
       tag: 'Native UX',
-      title: 'Home carousel, navigation, and push tokens',
-      detail: 'Refined the Reanimated gesture-driven home carousel and native headers, back navigation, keyboard handling, and safe areas. Added Expo push-token setup and synchronization.',
+      title: 'Native navigation and push tokens',
+      detail: 'Improved native headers, back navigation, keyboard handling, and safe areas. Added Expo push-token setup and synchronization.',
     },
     {
       tag: 'Reliability',

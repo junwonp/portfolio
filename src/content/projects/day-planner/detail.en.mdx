@@ -1,6 +1,6 @@
 ---
 title: Day Planner — Cross-platform Scheduler for Time Management
-description: A cross-platform (iOS/macOS) scheduler app developed as a first Swift project. Features timetable management, Apple Shortcuts focus workflow integration, Mac menu bar integration, and CloudKit-based synchronization.
+description: A cross-platform (iOS/macOS) scheduler app developed as a first Swift project. Features timetable management, Apple Shortcuts focus workflow integration, Mac menu bar integration, and CloudKit-based synchronization. Built for personal use and never released to the App Store.
 dateFrom: '2026-04'
 dateTo: '2026-11'
 date: '2026-04 ~ 2026-11'
@@ -9,7 +9,6 @@ paradigm: agentic
 metrics:
   [
     { value: '4', label: 'Native surfaces (iOS, widget, macOS, menu bar)' },
-    { value: '180 days', label: 'Retention without sync resurrection' },
   ]
 techStack: ['Swift', 'SwiftUI']
 featuredSkills: ['Swift', 'SwiftUI']
@@ -17,6 +16,6 @@ summaryDetails:
   [
     '**[Platform-Native Experience]** Built iOS day views, a macOS Menu Bar surface, Live Activity state, and shared SwiftUI schedule views around one schedule-resolution model.',
     '**[Automation Integration]** While the app is running, it detects schedule start and end times, requests the user-configured Apple shortcut to run, and integrates Focus Mode workflows.',
-    '**[Sync & Data Safety]** **CloudKit private-database sync** with a 600ms push debounce, comparing deletion and modification timestamps so an older replica does not resurrect a deleted item, and merging edits made while waiting with the latest local state. Serialized payloads over 900 KB, leaving headroom under the 1 MB CloudKit record limit, are rejected with an explicit error before upload.',
+    '**[Sync & Data Safety]** **CloudKit private-database sync** compares deletion and modification timestamps so an older replica does not resurrect a deleted item, and merges edits made while waiting with the latest local state. Data over the CloudKit record size limit is rejected with an explicit error before upload.',
   ]
 ---

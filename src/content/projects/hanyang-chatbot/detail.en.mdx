@@ -65,7 +65,7 @@ The hardest problem in third-party widgets, "never break, no matter which site i
     {
       tag: 'DevOps',
       title: 'Single-Bundle Build Pipeline for Embedding',
-      detail: `Rebundled CRA build output (JS/CSS) with a custom webpack config into a single JS entry, <code>bundle.min.js</code>, via a <strong>two-stage build pipeline</strong>. Fonts and external CSS load from the CDN rather than the bundle, and a 512,000-byte webpack performance budget warns when the embed script grows past that size. GitHub Actions deployments run across 3 environments (dev/staging/prod) with <code>REACT_APP_ENV</code>-based endpoint separation.`,
+      detail: `Rebundled CRA build output (JS/CSS) with a custom webpack config into a single JS entry, <code>bundle.min.js</code>, via a <strong>two-stage build pipeline</strong>. Fonts and external CSS load from the CDN rather than the bundle, and a 512,000-byte webpack performance budget warns when the embed script grows past that size. Three GitHub Actions deploy workflows (dev/staging/prod) run alongside <code>REACT_APP_ENV</code>-based endpoint separation.`,
     },
   ]}
 />
