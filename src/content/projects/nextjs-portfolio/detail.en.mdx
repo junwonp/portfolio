@@ -20,10 +20,10 @@ techStack: ['Next.js', 'TypeScript', 'Cloudflare', 'Vitest']
 featuredSkills: ['TypeScript', 'Next.js', 'Cloudflare', 'Vitest']
 summaryDetails:
   [
-    '**[Next.js Build]** Built the portfolio website with Next.js 16 App Router, vinext, and Cloudflare Workers starting from April 2026.',
+    '**[Next.js Build]** Built the portfolio website with Next.js 16 App Router, vinext, and Cloudflare Workers.',
     '**[Cloudflare Full-Stack Bindings]** Uses D1 for analytics and role-fit application short URLs, R2 for media assets, and KV for caching in a Workers-oriented runtime.',
     '**[Role-Fit Application Links]** Keeps the default homepage representative projects intact, while short URLs can change the first-exposure project set and summary positioning for a specific hiring context.',
-    '**[Verification-First Operation]** Changes land only after Biome, TypeScript, Vitest, and Playwright (including axe accessibility) checks pass in pre-commit hooks and CI.',
+    '**[Verification-First Operation]** Changes land only after Biome, TypeScript, and Vitest pass in pre-commit hooks and Playwright (including axe accessibility) passes in CI.',
   ]
 ---
 
@@ -51,7 +51,7 @@ A personal portfolio website built by combining the **Next.js App Router** frame
       tag: 'i18n & Performance',
       accent: true,
       title: 'Edge-Based i18n & Cache Optimization',
-      detail: `To prevent wrong-language flashes and layout shifts in the frontend, the edge proxy resolves the locale from the URL path and rewrites the default locale (\`ko\`) at the root, so the first response is already complete localized Next.js HTML. Instead of quoting one-off baseline numbers, performance is judged through the verification gates configured in the repository, which keeps the measurement basis current.`,
+      detail: `To prevent wrong-language flashes and layout shifts in the frontend, the edge proxy resolves the locale from the URL path and rewrites the default locale (\`ko\`) at the root, so the first response is already complete localized Next.js HTML.`,
     },
     {
       tag: 'Cloudflare Integration',
@@ -72,7 +72,7 @@ A personal portfolio website built by combining the **Next.js App Router** frame
     {
       tag: 'Workflow',
       title: 'Verification-first development workflow',
-      detail: `Tied project rules, content SSOT, type checks, Vitest, and browser inspection into a repeatable workflow for catching regressions after content or infrastructure changes. The evidence is concrete: diagrams render to light/dark SVGs at build time with dimensions recorded in a manifest, and the A4 document is held by a gate that checks the printable height budget, preview-versus-PDF page counts, and each project's role, period, and links against its detail page in both locales. Localized metadata stays aligned through tests and catalog validation.`,
+      detail: `Tied project rules, content SSOT, type checks, Vitest, and browser inspection into a repeatable workflow for catching regressions after content or infrastructure changes. The evidence is concrete: diagrams render to light/dark SVGs at build time with dimensions recorded in a manifest, and the A4 document is checked by a script (run manually, not in CI) that compares the printable height budget, preview-versus-PDF page counts, and each project's role, period, and links against its detail page in both locales. Localized metadata stays aligned through tests and catalog validation.`,
     },
   ]}
 />
@@ -96,6 +96,6 @@ A personal portfolio website built by combining the **Next.js App Router** frame
 
 ## Retrospective
 
-**Why Next.js on Cloudflare Workers?** The App Router provides a clean, folder-based layout system that scales well, but standard Next.js deployments can be heavy. By using Vinext, we recompile the React server component layer to run directly on V8 isolates. The result is a fast, global startup with dynamic routing and sub-second rendering times.
+**Why Next.js on Cloudflare Workers?** The App Router provides a clean, folder-based layout system that scales well, but standard Next.js deployments can be heavy. Vinext compiles the React server component layer to run directly on Cloudflare Workers, so no separate Node server is needed.
 
 **Full-Stack Edge Architecture:** By integrating D1, R2, and KV, we bypassed traditional DB network hops. Database writes are enabled for administration, while cache hits remain close to the edge, making full-stack Next.js development lightweight and cost-effective.

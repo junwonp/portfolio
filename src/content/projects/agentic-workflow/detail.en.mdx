@@ -10,10 +10,10 @@ techStack: ['TypeScript', 'Vitest', 'Cloudflare']
 featuredSkills: ['TypeScript', 'Vitest', 'Cloudflare']
 summaryDetails:
   [
-    '**[Sustainable Guardrails]** Enforced tsc, Biome, and vitest on every change to block regressions.',
-    '**[Context Isolation]** Loaded only narrowly scoped context, dropping irrelevant global rules.',
-    '**[Design Authority]** Kept ownership of architecture, trade-offs, and final diff review while automating repetitive work.',
-    '**[Shared Harness]** The committed harness runs the same hook and CI gates on every machine.',
+    '**[Single Config Source]** Agent rules, skills, and MCP settings live in one place in my dotfiles, and a sync script generates or links the same rules into four tools: Claude Code, Codex, OpenCode, and Antigravity.',
+    '**[Blocking Irreversible Commands]** Hooks stop an agent before it skips hooks with `--no-verify`, force-pushes to main, or commits a secret.',
+    '**[Pre-commit Gate]** A commit lands only after the privacy gate, Biome, tsc, and Vitest pass; browser tests run again in CI.',
+    '**[Split Roles and Models]** Design and review go to stronger models, exploration and summaries to cheaper ones; architecture, data models, and final diff approval stay with me.',
   ]
 ---
 
@@ -37,39 +37,38 @@ The developer focuses on architectural modeling, domain requirements, and busine
 
 The workflow runs on an opencode + oh-my-openagent harness committed to the repo, so every machine shares the same gates.
 
-### Core Concepts
+### Principles
 
-- **Conductor Authority:** Architectural modeling, data schemas, exception strategies, and final code approval remain strictly owned and verified by the engineer.
-- **Strict Regression Prevention:** Connects static analysis (`tsc`), quality checks (`Biome`), unit testing (`vitest`), and browser UI validation so code integrity is checked at the point of change.
-- **Context Budgeting:** Decouples global rules from task-specific directives, loading only scoped context to eliminate noise and ensure highly accurate edits.
-- **High-Value Redirection:** Saves the resources spent on repetitive implementation to invest in rendering optimization, security audits, and advanced type safety.
+- **People judge, agents repeat:** Architecture, data models, error-handling direction, and final diff approval stay with me; repetitive implementation and exploration go to agents.
+- **Mechanisms over rules:** Instead of writing "do not do this", hooks and gates block it. A written rule can be missed; a hook that runs before the command cannot.
+- **Load only the rules that matter:** Only common rules ride on every request; language rules are read only when working in that language, which shrinks the instructions sent each turn.
 
 ## Key work
 
 <ProjectAchievements
   achievements={[
     {
-      tag: 'Scope',
+      tag: 'Config',
       accent: true,
-      title: 'Strict Scope Limitation',
-      detail: `Each task begins with clear intent and the smallest possible change to prevent side effects and unintended modifications.`,
+      title: 'Agent configuration managed in one place',
+      detail: `Agent rules, skills, and MCP settings live in a single <code>ai/</code> directory in my dotfiles, and <code>sync-ai-agents.sh</code> generates or links them in the shape each tool expects: Claude Code, Codex, OpenCode, and Antigravity. Switching tools or setting up a new machine keeps the same rules. Common rules ride on every request, while language rules are read only when that language is in play, keeping per-request instructions small.`,
     },
     {
-      tag: 'Context',
+      tag: 'Guard',
       accent: true,
-      title: 'Focused Context Budgeting',
-      detail: `Isolates rules to eliminate noise and build highly targeted feedback loops, closely aligning manual reviews with automated checks.`,
+      title: 'Hooks enforce the lines an agent must not cross',
+      detail: `Hooks inspect every command an agent tries to run. Skipping commit hooks with <code>--no-verify</code>, force-pushing to main, and commits containing secrets are blocked before they execute. The commit skill also keeps agent traces (such as Co-Authored-By lines) out of commit messages and code.`,
     },
     {
-      tag: 'Review',
+      tag: 'Gate',
       accent: true,
-      title: 'Design & Quality Ownership',
-      detail: `The engineer owns architectural design, data flows, and final diff reviews, keeping code patterns consistent even when leveraging fast generation.`,
+      title: 'Pre-commit gate with a privacy check',
+      detail: `Every commit in this repository runs the privacy gate (<code>scripts/privacy-gate.mjs</code>), Biome, tsc, Vitest, and a conditional React Doctor pass, and CI reruns static checks, unit tests, and browser tests. Even after the checks pass, I review the diff myself and split commits by logical unit.`,
     },
     {
-      tag: 'Evidence',
-      title: 'Automated Regression Prevention',
-      detail: `The agent harness config is committed (.omo/omo.jsonc, .claude/.mcp.json) while .gitignore keeps runtime state machine-local. Pre-commit hooks run the privacy gate, Biome, tsc, Vitest, and React Doctor (when installed); CI re-runs static checks, unit tests, and browser tests. Manual diff review still follows the automated checks.`,
+      tag: 'Roles',
+      title: 'Agents and models split by role',
+      detail: `On an opencode + oh-my-openagent harness, roles are split: exploration (<code>explore</code>, <code>librarian</code>), plan critique (<code>momus</code>, <code>metis</code>), hard-problem consulting (<code>oracle</code>), and implementation. Judgment-heavy work like design and review goes to Claude Opus and Fable; exploration and summaries go to cheaper models such as deepseek, balancing cost and quality.`,
     },
   ]}
 />
@@ -79,34 +78,25 @@ The workflow runs on an opencode + oh-my-openagent harness committed to the repo
 <MermaidDiagram
   chart={workflowChart}
   eyebrow="Verification flow"
-  title="Verified AI-assisted engineering workflow"
+  title="Verification-driven AI engineering workflow"
 />
 
 **Verification guardrails**
 
-| Step | Standard | If it fails |
+| Step | Standard | On failure |
 | --- | --- | --- |
-| Context gathering | Read relevant files and existing patterns first | Stop guessing and inspect the source |
-| Context budget | Split global and project skills so only necessary rules are loaded | Remove unrelated directives from the task context |
-| Scope control | Touch only files directly tied to the request | Split unrelated diffs before commit |
-| Static validation | Pass `pnpm check` and `pnpm lint` | Fix from logs, not blind retries |
-| Content validation | Shared metadata, images, and role/period/link fields checked automatically | Body, alt, and caption translations reviewed by hand in both locales |
-| Browser validation | Verify the rendered local page | Rework from DOM/screenshot evidence |
-| Commit review | Separate logical diff groups | Split mixed concerns before commit |
+| Context check | Read related files and existing patterns first | No guessed implementation; re-read files |
+| Change scope | Touch only files tied to the request | Split unrelated diffs |
+| Static checks | tsc and Biome pass | Fix from the failure log |
+| Content checks | Shared metadata, roles, periods, and links checked automatically | Body translations reviewed by a person with both locales side by side |
+| Browser check | Inspect actual rendering on a local page | Fix again against DOM/screenshots |
+| Commit review | Split the diff into logical units | Separate mixed changes before committing |
 
-**Concrete examples**
+**Problems the checks actually caught**
 
-- **Complex Platform Migration (Next.js ➡️ Cloudflare Workers/vinext):** When moving the codebase to vinext on Cloudflare Workers, routing segments and layouts were cross-checked against `tsc` and integration test gates throughout the migration.
-- **Performance Tuning & Layout Regression Prevention (LCP/INP Optimization):** Changes adding scroll-driven motion and lazy image loading were verified through automated browser checks of viewport sizing and print-theme behavior, alongside manual visual review and in-app Web Vitals capture. Screenshots stay as recorded artifacts, not baseline comparisons.
-- **Database Schema Update Integrity (D1 SQLite Updates):** Guarded SQL schema migrations by automatically running the application integration test suite, preventing runtime crashes from schema mismatches before any commit.
-
-### Self-Diagnosis & Auto-Recovery Loop
-
-Instead of manual debugging, raw compiler and test-runner logs (`vitest`) are fed back to the agent, which runs an autonomous **[Analyze Logs ➡️ Formulate Hypothesis ➡️ Correct Code]** loop until all gates pass.
-
-### Multi-Agent Orchestration & Task Isolation
-
-Complex tasks are split across specialized sub-agents on the opencode + oh-my-openagent harness instead of a single prompt. Parallel exploration agents (`explore`, `librarian`) gather context, a read-only high-reasoning consultant (`oracle`) reviews the hard problems, and a plan critic (`momus`) plus pre-planning analyst (`metis`) stress-test the plan. Dedicated implementation, review, and security agents cover build and audit, minimizing context noise. The harness assigns by task: lighter search and summarization to a cheaper family such as `deepseek`, harder design and review to a stronger family such as `gpt`, and heavy research in a separate context so the main conversation stays light.
+- **An invisible analytics outage:** The CSP blocked the Cloudflare Web Analytics beacon, so visits were recorded as zero with no error. After allowing it, I locked the fix in with a test so it cannot break silently again.
+- **Tests that only passed:** Coverage was high, yet some tests did not fail when the source changed. Mutation testing found the weak assertions and they were strengthened. It confirmed that for AI-written tests, passing is not the same as verifying.
+- **One line of content breaking the whole site:** An apostrophe in an MDX frontmatter sentence broke the YAML so the entire project catalog failed to load, and the pre-commit tests caught it.
 
 ## Retrospective
 
