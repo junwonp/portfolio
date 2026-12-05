@@ -35,7 +35,7 @@ summaryDetails:
     '**[Advanced Native Integration]** Developed an **iOS Native Widget using Swift and @bacons/apple-targets**. The app writes recommendations as JSON into the App Group container for the widget, and wired an additional direct-fetch path for `/api/weather` and `/api/dust` using saved coordinates.',
     '**[Latest Stack]** Proactively adopted **Next.js 16 (App Router) and React 19**, leveraging **React Compiler** for optimal performance without manual memoization.',
     '**[Rationale & Technology Trade-offs]** Selected **Supabase** for the auth/DB layer because SQL naturally fits time-series and aggregation queries, while pairing it with Edge Functions reduces network hops and request costs within the region. Chosen **Upstash Redis** as a lightweight TTL cache designed to intercept repetitive public API calls before they reach upstream.',
-    '**[Verification Gates]** Ran **15 test files / 216 tests** across web/shared/mobile plus `pnpm typecheck` as gates.',
+    '**[Release-Schedule Awareness]** **Derived request base times from the publication schedule of each KMA product** (observations after :10, ultra-short forecasts after :45, eight short-term issues a day) so requests never target data that is not published yet.',
   ]
 ---
 
@@ -73,10 +73,10 @@ Weather apps have three common frustrations: global data sources that miss Korea
       detail: `Implemented a <strong>Swift-based iOS Home Screen widget</strong> inside the Expo project using <code>@bacons/apple-targets</code>. The app writes recommendations as JSON into the App Group container for the widget, and wired an additional direct-fetch path calling <code>/api/weather</code> and <code>/api/dust</code> with the saved <code>apiBaseUrl</code> and coordinates. Personalized weather alert push using <strong>Anonymous Auth</strong> and Supabase Edge Functions remains at the architecture design stage.`,
     },
     {
-      tag: 'Quality',
+      tag: 'API',
       accent: true,
-      title: 'Shared domain tests and typecheck passed',
-      detail: `<code>pnpm test</code> passes <strong>15 test files / 216 tests</strong>. That includes 127 shared-package tests for weather decisions, outfit recommendation, and notification rules, 49 mobile tests for location and notification storage, and 40 web tests for storage and weather-scene logic. <code>pnpm typecheck</code> also passes across web, mobile, and shared packages.`,
+      title: 'KMA release-schedule base times and grid projection',
+      detail: `KMA products publish on different schedules with different delays, so a request stamped with the current time often comes back empty. Observations roll back an hour before :10 and ultra-short forecasts before :45, each in its own function, and short-term forecasts pick the latest of eight daily issues that is already out. The LCC projection from lat/lon to the KMA grid (nx, ny) lives in <code>packages/shared</code>, so the web API and mobile notification settings use the same calculation.`,
     },
     {
       tag: 'Data',

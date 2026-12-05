@@ -8,7 +8,6 @@ icon: /images/day-planner/icon.webp
 paradigm: agentic
 metrics:
   [
-    { value: '140', label: 'Test methods in 21 files' },
     { value: '4', label: 'Native surfaces (iOS, widget, macOS, menu bar)' },
     { value: '180 days', label: 'Retention without sync resurrection' },
   ]
@@ -18,6 +17,6 @@ summaryDetails:
   [
     '**[Platform-Native Experience]** Built iOS day views, a macOS Menu Bar surface, Live Activity state, and shared SwiftUI schedule views around one schedule-resolution model.',
     '**[Automation Integration]** While the app is running, it detects schedule start and end times, requests the user-configured Apple shortcut to run, and integrates Focus Mode workflows.',
-    '**[Sync & Verification]** **CloudKit private-database sync** with a 600ms push debounce, comparing deletion and modification timestamps so an older replica does not resurrect a deleted item, and merging edits made while waiting with the latest local state. Wrote **140 test methods across 21 files** covering sync, notifications, overlap rules, Live Activity, and menu bar label logic.',
+    '**[Sync & Data Safety]** **CloudKit private-database sync** with a 600ms push debounce, comparing deletion and modification timestamps so an older replica does not resurrect a deleted item, and merging edits made while waiting with the latest local state. Serialized payloads over 900 KB, leaving headroom under the 1 MB CloudKit record limit, are rejected with an explicit error before upload.',
   ]
 ---

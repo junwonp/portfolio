@@ -15,7 +15,7 @@ metrics:
   [
     { value: '~1.5 mo', label: 'Solo build period' },
     { value: '167', label: 'Test declarations' },
-    { value: '62', label: 'Test files' },
+    { value: '28', label: 'API error codes mapped to user copy' },
   ]
 techStack: ['TypeScript', 'React', 'Tailwind CSS', 'TanStack Query', 'Zod', 'Vitest']
 featuredSkills: ['TypeScript', 'React', 'TanStack Query', 'Zod', 'Vitest']
@@ -26,7 +26,7 @@ summaryDetails:
     '**[Data Reliability]** Handled changing campaign data using **TanStack Query** query key contracts, selective invalidation, cache exclusions for session/points/notification/redemption roots, and regression tests.',
     '**[Forms & Validation]** Used **React Hook Form** and **Zod** to build type-safe signup, profile, and voucher forms.',
     '**[Independent Development Environment]** Operated an **Express-based Mock API server** for frontend development to complete business logic and error states against agreed API specs without depending on backend progress.',
-    '**[Verification]** Kept `yarn lint`, `yarn typecheck`, `yarn test` as gates, with **62 test files / 167 tests** covering promotion flows, notifications, and form fields.',
+    '**[Error Handling]** A global Query/Mutation cache handler **maps 28 API error codes to user copy**, shows an identical error toast at most once per 2 seconds, and lets only the 5 mutations that need custom handling opt out via `skipGlobalError`.',
   ]
 ---
 
@@ -65,10 +65,10 @@ Being a finance-related service, high reliability and robust data consistency we
       detail: `Built a custom Express Mock server for frontend development, simulating session cookies, auth state, pagination, and artificial network delay controlled by the <code>MOCK_DELAY_MS</code> env var. It is a dev stand-in for the API contract rather than a production banking backend, and it let frontend flows and error states be validated before the backend was complete, helping catch query-key or UI-state mismatches when API specs changed.`,
     },
     {
-      tag: 'Quality',
+      tag: 'Reliability',
       accent: true,
-      title: 'Test, type, and lint gates in place',
-      detail: `Local gates are <code>yarn test</code>, <code>yarn typecheck</code> (tsc -b --noEmit), and <code>yarn lint</code> (eslint .), backed by <strong>62 test files / 167 tests</strong>. Coverage includes promotion detail flows, notifications, form fields, image fallback, accessibility attributes, FinCert user-cancel handling, and queryClient policy.`,
+      title: 'Separating FinCert SDK failures from user cancellation',
+      detail: `SDK load (10 s timeout), init, and signing run as one sequence through <code>loadAndSign</code>. A user closing the auth window ends quietly instead of counting as an error, while load and init failures throw a distinct <code>FinCertSetupError</code> so the caller can show guidance. The cloud-account name and phone lookup is wrapped in a 3 s timeout and a settle guard, so signup does not hang when the SDK never calls its failure callback.`,
     },
     {
       tag: 'UX',

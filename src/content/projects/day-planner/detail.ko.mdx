@@ -8,7 +8,6 @@ icon: /images/day-planner/icon.webp
 paradigm: agentic
 metrics:
   [
-    { value: '140', label: '테스트 메서드 · 21개 파일' },
     { value: '4', label: '네이티브 표면 (iOS·위젯·macOS·메뉴바)' },
     { value: '180일', label: '기록 보존 · 동기화 부활 방지' },
   ]
@@ -18,6 +17,6 @@ summaryDetails:
   [
     '**[네이티브 경험]** iOS day view, macOS Menu Bar, Live Activity 상태, 공통 SwiftUI 일정 뷰를 하나의 일정 해석 모델 위에 구축했습니다.',
     '**[시스템 자동화]** 앱 실행 중 일정 시작·종료를 감지해 사용자가 설정한 Apple 단축어 실행을 요청하고 집중 모드 워크플로우를 연동했습니다.',
-    '**[동기화와 검증]** **CloudKit private database 동기화**에 600ms push debounce를 두고, 삭제·수정 시각을 비교해 오래된 복사본이 삭제한 일정을 되살리지 않도록 하며, 동기화 대기 중 편집 내용도 최신 로컬 상태와 병합합니다. 동기화·알림·겹침 규칙·Live Activity·메뉴바 라벨 로직에 **21개 파일 140개 테스트 메서드**를 작성했습니다.',
+    '**[동기화와 데이터 보호]** **CloudKit private database 동기화**에 600ms push debounce를 두고, 삭제·수정 시각을 비교해 오래된 복사본이 삭제한 일정을 되살리지 않도록 하며, 동기화 대기 중 편집 내용도 최신 로컬 상태와 병합합니다. CloudKit 레코드 1 MB 한도에 여유를 두고, 직렬화한 페이로드가 900 KB를 넘으면 업로드 전에 명시적 오류로 거부합니다.',
   ]
 ---
