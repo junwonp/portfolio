@@ -41,7 +41,7 @@ summaryDetails:
     '**[Design Token System]** Implemented numeric-scale color palettes and dark/light/auto themes with **Unistyles**. An MMKV synchronous read grabs the theme value before the first render, reducing restart flicker. Applied fontScale clamping (1–1.2) for accessibility-safe layouts.',
     '**[Type-Safe i18n]** Enforced compile-time translation key validation with **typesafe-i18n**. Intl polyfills are statically loaded, and rendering waits until translation files finish loading to prevent locale glitches. A language switch changes the in-app language setting only, never the device-wide OS language.',
     '**[UX-Centric Monetization]** Designed **Native Ads** UI to prevent CLS and monitored drop-off rates to achieve revenue growth without compromising the user experience.',
-    '**[Service Stability]** Built a precise error tracking environment by integrating Sentry and dSYM, and prevented user churn with a rapid rollback process when Android-specific issues arose.',
+    '**[Service Stability]** Built a precise error tracking environment by integrating Sentry and dSYM, and rolled back to the previous Expo SDK release whenever an SDK upgrade caused problems in production.',
     '**[Operational Efficiency]** Built CI/CD pipelines using **EAS** and **GitHub Actions** (automated Android closed-track deployment, iOS TestFlight) and established a device compatibility testing process via **Samsung Test Lab**.',
   ]
 ---
@@ -96,8 +96,8 @@ My ownership covered product planning, frontend architecture, streaming chat UX,
     },
     {
       tag: 'Migration',
-      title: 'Loss-minimizing data migration: Realm → Firestore',
-      detail: `When a privacy policy change forced a shift from local-first to server storage, built a <strong>Retry Logic + Transaction Flag</strong> mechanism: even if the app is killed or loses network mid-migration, it resumes from the exact checkpoint on the next launch. This structure minimized data loss while transferring tens of thousands of users' conversation records.`,
+      title: 'Data migration without loss: Realm → server',
+      detail: `When a privacy policy change forced a shift from local-first to server storage, uploaded each session in parallel and set the <strong>completion flag only after every upload succeeded</strong>. Local Realm data stays untouched until then, so if the app is killed or loses network midway, the next launch uploads everything again. A progress overlay showed the wait while the migration ran.`,
     },
     {
       tag: 'Dx',
@@ -108,11 +108,6 @@ My ownership covered product planning, frontend architecture, streaming chat UX,
       tag: 'Dx',
       title: 'Adopted React Compiler — most manual memoization removed',
       detail: `Most <code>useMemo</code> / <code>useCallback</code> scattered across the complex chat UI were removed by introducing <strong>React Compiler</strong>. Where memoization must be kept intentionally, a <code>"use no memo"</code> directive marks it, and some manual memoization was retained where the compiler struggles. Result: noticeably cleaner code with the existing behavior intact.`,
-    },
-    {
-      tag: 'Form',
-      title: 'Declarative Form Validation with Zod Integration',
-      detail: `Implemented schema-based validation for complex input fields such as character creation and user profiles. Handled submission status and disabled states declaratively in the component tree to maintain consistent error handling and user feedback.`,
     },
     {
       tag: 'Dx',
@@ -227,7 +222,7 @@ Directly calling `FlashList.scrollToEnd()` inside a `useAnimatedReaction` callba
 
 Ideally, I thought writing perfect code was always best. However, running a startup taught me that **"excessive technical investment in unverified features can be a business risk."**
 
-For example, initially I attempted to validate every API response at runtime using Zod, but realized that TypeScript compile-time checking was sufficient for internal, well-controlled API boundaries. Thus, I restricted Zod validation exclusively to external boundaries (third-party APIs, public endpoints, and user inputs). This eliminated unnecessary runtime overhead while preserving security and correctness at system perimeters.
+For example, I did not add runtime validation to every API response. Zod went only on streaming chunks, where a malformed chunk breaks the screen immediately; TypeScript types were enough for the remaining internal API boundaries.
 
 I acquired a **flexible engineering mindset**, not giving up on code quality, but **strategically deciding the allowable range of technical debt according to the service's growth stage (MVP vs. Scale-up)** and focusing on verifying core values.
 

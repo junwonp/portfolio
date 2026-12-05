@@ -197,7 +197,7 @@ const airaBlocks: Record<ResumeVariantId, ResumeProjectBlock> = {
       ],
       [
         strong('React Compiler'),
-        ' 도입으로 수동 메모이제이션을 전면 제거하고, 2.3만 사용자 생성(UGC) 캐릭터 검수를 위한 내부 심사 도구 기능을 지원해 운영 효율을 개선했습니다.',
+        ' 도입으로 수동 메모이제이션을 대부분 제거하고, 2.3만 사용자 생성(UGC) 캐릭터 검수를 위한 내부 심사 도구 기능을 지원해 운영 효율을 개선했습니다.',
       ],
       [
         '사용자 경험을 해치지 않는 ',
@@ -218,7 +218,7 @@ const airaBlocks: Record<ResumeVariantId, ResumeProjectBlock> = {
         '로 Android, iOS, Web을 지원하되, 웹 빌드 시 모바일 앱 전용 라이브러리가 섞여 들어가지 않도록 플랫폼별 코드를 분리하여 빌드 안정성을 확보했습니다.',
       ],
       [
-        'Realm -> 서버 DB 마이그레이션 과정에서 재시도 가능한 작업 단위와 상태 플래그를 설계해 ',
+        'Realm -> 서버 DB 이전에서 모든 업로드가 성공한 뒤에만 완료 플래그를 세우고 그 전까지 로컬 데이터를 보존해 ',
         strong('대화 데이터 유실을 방지'),
         '했습니다.',
       ],
@@ -252,7 +252,7 @@ const airaBlocks: Record<ResumeVariantId, ResumeProjectBlock> = {
     summary: airaSummary,
     bullets: [
       [
-        'Realm -> Firestore 마이그레이션에서 재시도 가능한 작업 단위와 상태 플래그를 설계해 ',
+        'Realm -> 서버 DB 이전에서 모든 업로드가 성공한 뒤에만 완료 플래그를 세우고 그 전까지 로컬 데이터를 보존해 ',
         strong('대화 데이터 유실을 방지'),
         '했습니다.',
       ],
@@ -262,9 +262,9 @@ const airaBlocks: Record<ResumeVariantId, ResumeProjectBlock> = {
         '로 서버 데이터 접근을 단일 계층으로 정리했습니다.',
       ],
       [
-        '캐릭터 생성 등 복잡한 다중 필드 입력에서 클라이언트-서버 간 유효성 불일치를 방지하기 위해 ',
-        strong('Zod 스키마 기반 선언적 폼'),
-        '을 구축하고 검증 로직 중복을 제거했습니다.',
+        '로그인 사용자가 바뀌면 uid가 다른 영속 캐시를 폐기하고 로그아웃 시 저장·메모리 캐시를 모두 비워 ',
+        strong('계정 간 데이터 노출'),
+        '을 막았습니다.',
       ],
       [
         '비즈니스 로직 변경 시 UI 사이드 이펙트를 최소화하고 테스트 용이성을 확보하기 위해 ',
@@ -476,7 +476,7 @@ const summaries: Record<ResumeVariantId, { bullets: ResumeTextPart[][]; title: s
     title: '운영 데이터와 대규모 데이터 UI를 설계하는 5년 차 웹 프론트엔드 엔지니어',
     bullets: [
       [strong('대규모 데이터 UI: '), '1K+ 행 가상화, CRUD/Table 재사용 패턴 구축'],
-      [strong('데이터 무결성: '), '재시도 가능한 작업 단위로 마이그레이션 유실 방지'],
+      [strong('데이터 무결성: '), '전체 업로드 성공 전까지 로컬 데이터를 보존해 이전 유실 방지'],
       [
         strong('실시간·보안: '),
         'SSE 스트리밍, HTTP-only Cookie 인증, 폐쇄망 개발+민감 데이터 캐시 설계',

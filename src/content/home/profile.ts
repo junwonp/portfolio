@@ -126,7 +126,7 @@ export const profilePresets: Record<Language, Record<string, ProfilePresetData>>
           index: '03',
           title: 'Data Integrity & Performance',
           description:
-            'Moved chat data from Realm to the server with resumable retries, kept sensitive roots out of persisted cache, and cut the main bundle by 15%.',
+            'Moved chat data from Realm to the server without loss, kept sensitive roots out of persisted cache, and cut the main bundle by 15%.',
         },
       ],
     },
@@ -256,7 +256,7 @@ export const profilePresets: Record<Language, Record<string, ProfilePresetData>>
           index: '03',
           title: '데이터 무결성과 성능',
           description:
-            '재시도 가능한 구조로 대화 데이터를 Realm에서 서버로 이전하고, 민감 데이터는 영속 캐시에서 제외했으며, 메인 번들을 15% 줄였습니다.',
+            '대화 데이터를 유실 없이 Realm에서 서버로 이전하고, 민감 데이터는 영속 캐시에서 제외했으며, 메인 번들을 15% 줄였습니다.',
         },
       ],
     },
