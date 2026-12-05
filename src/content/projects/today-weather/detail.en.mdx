@@ -10,9 +10,8 @@ image: '/images/today-weather/web-home.png'
 platforms: ['Web', 'iOS', 'Android']
 metrics:
   [
-    { value: '6', label: 'External API proxies (KMA, AirKorea, Kakao)' },
-    { value: '5 tiers', label: 'Response cache TTL (10 min–24 h)' },
-    { value: '6 + 5', label: 'iOS widgets + watchOS complications' },
+    { value: '3', label: 'Morning decisions (outfit, umbrella, mask)' },
+    { value: '4', label: 'Forecast-change alert conditions vs. the morning forecast' },
   ]
 techStack:
   [
@@ -28,14 +27,14 @@ techStack:
     'Swift',
     'Vitest',
   ]
-featuredSkills: ['TypeScript', 'Next.js', 'TanStack Query', 'Upstash', 'Vitest']
+featuredSkills: ['TypeScript', 'Next.js', 'Expo', 'TanStack Query']
 summaryDetails:
   [
-    '**[Edge-Optimized Cache]** Built a structure combining Vercel icn1 (Seoul) region pinning and **Upstash Redis TTL caching** to reduce duplicate upstream calls for identical coordinates and time windows.',
-    '**[Advanced Native Integration]** Developed an **iOS Native Widget using Swift and @bacons/apple-targets**. The app writes recommendations as JSON into the App Group container for the widget, and wired an additional direct-fetch path for `/api/weather` and `/api/dust` using saved coordinates.',
-    '**[Latest Stack]** Proactively adopted **Next.js 16 (App Router) and React 19**, leveraging **React Compiler** for optimal performance without manual memoization.',
-    '**[Rationale & Technology Trade-offs]** Selected **Supabase** for the auth/DB layer because SQL naturally fits time-series and aggregation queries, while pairing it with Edge Functions reduces network hops and request costs within the region. Chosen **Upstash Redis** as a lightweight TTL cache designed to intercept repetitive public API calls before they reach upstream.',
-    '**[Release-Schedule Awareness]** **Derived request base times from the publication schedule of each KMA product** (observations after :10, ultra-short forecasts after :45, eight short-term issues a day) so requests never target data that is not published yet.',
+    '**[Problem Definition]** Instead of showing weather numbers, the service answers three questions right away: **what to wear, and whether to take an umbrella or a mask**.',
+    '**[Pivot]** Public APIs offer no real-time data for alerts, so development stalled. It resumed after a change of approach: **store the morning forecast and alert when later forecasts diverge sharply**, which made notifications possible.',
+    '**[Notification Design]** Per-channel toggles, quiet hours, deduplication of the same condition, and a daily summary, applied with the same rules on web and mobile.',
+    '**[Shared Web/Mobile Logic]** Recommendation rules and types live in `packages/shared`, so the web and Expo apps reach the same decision; the iOS widget ports the same rules to Swift.',
+    '**[Release-Schedule Awareness]** Each KMA product publishes at a different time, so a request stamped with the current time can come back empty; **base times derived from the publication schedule** fixed this.',
   ]
 ---
 
@@ -56,71 +55,38 @@ Weather apps have three common frustrations: global data sources that miss Korea
 <ProjectAchievements
   achievements={[
     {
-      tag: 'Architecture',
+      tag: 'Product',
       accent: true,
-      title: 'pnpm Monorepo — shared business logic across web and mobile',
-      detail: `Designed a monorepo organized around the web app, Expo app, and shared package: <code>apps/web</code> (Next.js 16 App Router), <code>apps/mobile</code> (Expo / React Native, with Expo Router for file-based routing), and <code>packages/shared</code> (common logic and TypeScript types). The weather recommendation algorithm, outfit-calculation logic, and all TypeScript type definitions live in <code>packages/shared</code> and are consumed identically by both apps. The iOS widget instead uses a separate Swift calculator (<code>RecommendationCalculator</code>) that mirrors the same rules. Enabled the <strong>React Compiler</strong> in the Next.js app to eliminate manual <code>useMemo</code> / <code>useCallback</code> declarations.`,
-    },
-    {
-      tag: 'Performance',
-      accent: true,
-      title: 'Edge-optimized backend + Upstash Redis TTL caching',
-      detail: `Korean public APIs (KMA, Air Korea) may block requests from non-Korean IP addresses. Each API route declares <code>preferredRegion = "icn1"</code> so handlers <strong>prefer the Seoul region</strong> to meet that condition. Added <strong>Upstash Redis</strong> TTL caches in front of the API routes so repeated requests for the same coordinate and time window are not forwarded to the public APIs again during the TTL. The architecture and test coverage serve as primary validation, and the actual API call reduction rate will be measured using production traffic metrics once deployed.`,
-    },
-    {
-      tag: 'Platform',
-      title: 'iOS Home Screen widget via @bacons/apple-targets',
-      detail: `Implemented a <strong>Swift-based iOS Home Screen widget</strong> inside the Expo project using <code>@bacons/apple-targets</code>. The app writes recommendations as JSON into the App Group container for the widget, and wired an additional direct-fetch path calling <code>/api/weather</code> and <code>/api/dust</code> with the saved <code>apiBaseUrl</code> and coordinates. Personalized weather alert push using <strong>Anonymous Auth</strong> and Supabase Edge Functions remains at the architecture design stage.`,
-    },
-    {
-      tag: 'API',
-      accent: true,
-      title: 'KMA release-schedule base times and grid projection',
-      detail: `KMA products publish on different schedules with different delays, so a request stamped with the current time often comes back empty. Observations roll back an hour before :10 and ultra-short forecasts before :45, each in its own function, and short-term forecasts pick the latest of eight daily issues that is already out. The LCC projection from lat/lon to the KMA grid (nx, ny) lives in <code>packages/shared</code>, so the web API and mobile notification settings use the same calculation.`,
+      title: 'From real-time data to forecast-change alerts',
+      detail: `The original goal was a warning right before rain, but public APIs provide no such real-time data. So the question changed: "tell me when the forecast I saw this morning turns out wrong." The app stores a morning forecast snapshot (expected precipitation, temperature range, wind) and compares later forecasts against it, alerting on <strong>sudden rain or snow, a jump in precipitation probability, temperatures outside the range, and strong wind</strong>. The focus is the user who decided in the morning that no umbrella was needed and would otherwise be caught out in the afternoon.`,
     },
     {
       tag: 'Data',
-      title: 'Multi-factor recommendation engine',
-      detail: `The recommendation engine synthesizes temperature, wind speed, precipitation probability (POP), precipitation type (PTY), and fine dust concentrations into three daily verdicts:<ul><li><strong>Outfit:</strong> 6-level clothing recommendation based on apparent temperature, with a wind-chill correction that adjusts the category when wind speed is high.</li><li><strong>Umbrella:</strong> Triggered when POP ≥ 60% or when active precipitation is detected (PTY ≠ 0).</li><li><strong>Mask:</strong> Graded against the worse of PM2.5 or PM10 — so a good PM2.5 reading doesn't mask a bad PM10 day.</li></ul>`,
+      accent: true,
+      title: 'Multi-factor recommendation engine (outfit / umbrella / mask)',
+      detail: `The engine combines temperature, wind speed, precipitation probability (POP), precipitation type (PTY), and particulate levels into three daily decisions:<ul><li><strong>Outfit:</strong> six levels based on apparent temperature, bumped one level warmer in strong wind.</li><li><strong>Umbrella:</strong> alerts when POP ≥ 60% or when rain or snow is falling now (PTY ≠ 0).</li><li><strong>Mask:</strong> judged by the worse of PM2.5 and PM10, so a good PM2.5 reading does not hide bad PM10.</li></ul>`,
+    },
+    {
+      tag: 'Architecture',
+      title: 'A shared package so web and mobile reach the same decision',
+      detail: `Recommendation rules, outfit calculation, and TypeScript types live in <code>packages/shared</code>, used by both the web app (<code>apps/web</code>, Next.js) and the Expo app (<code>apps/mobile</code>). The latitude/longitude to KMA grid conversion lives there too, so the web API and mobile notification settings see the same grid. The Swift iOS widget still has to port the same rules, which remains the limit of sharing.`,
+    },
+    {
+      tag: 'Platform',
+      title: 'An iOS widget that refreshes without opening the app',
+      detail: `Attached a <strong>Swift iOS Home Screen widget</strong> inside the Expo project with <code>@bacons/apple-targets</code>. The app writes its recommendations to an App Group for the widget, and the widget calls the weather and dust APIs with the saved coordinates, so it refreshes without the app being opened.`,
     },
   ]}
 />
 
-### Cache and data flow
+### Current product status
 
-Today's Weather is not just a public API client. It is a data pipeline designed around the latency, regional blocking, and rate-limit constraints of Korean public APIs.
+I started this project because every morning I wanted to know at a glance whether to take an umbrella or a mask. I also wanted a warning before rain, but public APIs offer no real-time alert data, so development stalled for a while; it resumed after the switch to forecast-change alerts.
 
-1. The app normalizes the user's GPS or IP-based location into coordinates.
-2. Next.js Route Handlers declare `preferredRegion` to prefer Vercel's `icn1` region when calling Korean public APIs that may require a Korean IP.
-3. Data-serving API routes (weather, dust, UV, alerts, pollen, address) check Upstash Redis first and return `fromCache: true` immediately on a cache hit. Routes without upstream calls, such as `/api/location`, skip the cache step.
-4. Only cache misses call KMA, Air Korea, or Kakao, then store the result in Redis with a route-specific TTL.
-5. The web and Expo apps consume the same `packages/shared` API client and TanStack Query key factory.
-6. The iOS widget reads the recommendation JSON the app writes into App Group, and wired an additional direct-fetch path calling `/api/weather` and `/api/dust` with the persisted `apiBaseUrl`, `lat`, and `lon`.
-
-On a cache miss, `/api/weather` fetches the current observation, the short-range forecast, and the ultra-short forecast in parallel via `Promise.all` and normalizes them into a single response. Ultra-short forecast slots have no precipitation probability, so POP from the short-range forecast is filled in hour by hour; overlapping slots are deduplicated, sorted by time, and trimmed to 24 hours. The merged result is cached again under the KMA grid `nx`, `ny` key.
-
-| Data             | Cache key basis              | TTL        | Why                                                                          |
-| ---------------- | ---------------------------- | ---------- | ---------------------------------------------------------------------------- |
-| Weather forecast | KMA grid `nx`, `ny`          | 30 minutes | Short-term weather changes often, but this still batches rapid user requests |
-| Fine dust        | Coordinates rounded to 0.1°  | 30 minutes | Users in the same area share the same regional air-quality reading           |
-| Weather alerts   | Coordinates rounded to 0.1°  | 10 minutes | Alerts can change quickly, so the TTL is shorter                             |
-| UV index         | Coordinates rounded to 0.1°  | 1 hour     | UV changes more slowly than current weather                                  |
-| Pollen           | Coordinates rounded to 0.1°  | 6 hours    | Published on a slower daily cadence                                          |
-| Address label    | Coordinates rounded to 0.01° | 24 hours   | Administrative address labels rarely change                                  |
-
-On the client, TanStack Query uses a 5-minute default `staleTime`, and only successful queries are persisted for up to 24 hours in IndexedDB on web and AsyncStorage on Expo. Returning users see the last successful data immediately while the app revalidates only the queries that need fresh data.
-
-### Current product status (development resumed)
-
-I started this project to answer a simple morning question right away: "Do I need an umbrella or a mask today?" I ultimately wanted alerts when rain looked likely, but the public APIs don't provide data suited to real-time notifications, so the direction became unclear and I paused development for a while; I have since resumed it.
-
-- The web app runs on Next.js App Router and reads live KMA and Air Korea data.
-- The Expo app uses the same shared package and revalidates forecast queries when the app returns to the foreground.
-- The iOS Home Screen widget is implemented as a Swift target inside the Expo project via `@bacons/apple-targets`.
-- Outfit, umbrella, and mask recommendations are calculated by the same rules across surfaces, with the widget mirroring them in Swift.
-- Local verification passes for web/shared/mobile tests and typecheck.
-- I planned and built the project end to end with an AI assistant (Claude Code), adopting unfamiliar pieces like the Redis cache purely for caching purposes.
-- It's a project I'd like to revisit by finding ways around the limits of the public APIs.
+- The web app queries live KMA and Air Korea data.
+- The Expo app shares the same package with the web app, and push notifications (daily summary, forecast changes, weather warnings, and more) work.
+- Provides iOS Home Screen widgets and watchOS complications.
+- Built with heavy use of an AI assistant (Claude Code) from planning to implementation; what to alert on and which thresholds to use were my decisions.
 
 ## Screenshots
 
@@ -138,10 +104,6 @@ I started this project to answer a simple morning question right away: "Do I nee
 
 ## Retrospective
 
-**Latest tech in production:** Navigating the breaking changes in Next.js 16 and React 19 gave me a hands-on understanding of the modern React ecosystem — including where the React Compiler genuinely reduces boilerplate and where it still requires manual guidance.
+**When the data blocks you, change the question:** "Alert right before rain" was impossible with public APIs. Instead of hunting for a technical workaround, I redefined the problem as "the moment the morning decision becomes wrong", which produced a useful alert from the data that was available.
 
-**Infrastructure constraints:** IP blocking and rate limiting are real problems that documentation rarely prepares you for. Pinning route handlers to a Seoul region and putting Redis in front of them was the structural approach I chose, and the exact traffic-reduction percentage will be measured and validated once production traffic data is available.
-
-**Evolution into a Monorepo (Key Takeaway):** Starting with separate web and mobile repositories initially led to frequent bugs and high synchronization costs when manually copy-pasting recommendation logic across codebases. To resolve this, I extracted core business logic and types into `packages/shared` via a pnpm workspace. This single source of truth dramatically reduced cross-platform bugs and accelerated new feature additions, reinforcing that a 'Single Source of Truth for shared logic' is essential for multi-platform applications.
-
-**Cross-platform abstraction:** Sharing business logic between a web app and a mobile app from a single package validated the monorepo design, while the widget showed the limit of that sharing: surfaces written in another language still need the same rules ported over by hand. The shared package pattern is now a default in how I structure multi-platform projects.
+**The limits of sharing:** When web and mobile use rules from one package, their decisions never drift. But a surface in another language, like the Swift widget, has to port the rules, and a threshold change means editing several places. A shared package is now my default for multi-platform projects, but I learned to decide up front how far sharing can reach.
