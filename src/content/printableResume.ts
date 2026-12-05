@@ -659,7 +659,9 @@ const certificatesSection: ResumePageSection = {
   title: 'Certificates',
   items: [
     {
-      title: 'TOPCIT 수준 3 · 리눅스마스터 2급',
+      title: credentials.certificates
+        .map((certificate) => certificate.content.ko.label)
+        .join(' · '),
       period: '',
       bullets: [],
     },

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { credentials } from '@/content/home/credentials';
 import {
   getPrintableResume,
   parseResumeVariant,
@@ -166,5 +167,15 @@ describe('printableResume', () => {
     for (const entry of work) {
       expect(expected, `${entry.companyName} period`).toContain(entry.period);
     }
+  });
+
+  it('lists certificates from the shared credentials instead of retyping them', () => {
+    const certificates = getPrintableResume('web')
+      .pages.flatMap((page) => page.sections)
+      .find((section) => section.title === 'Certificates');
+
+    expect(certificates?.type === 'simple-list' && certificates.items[0]?.title).toBe(
+      credentials.certificates.map(({ content }) => content.ko.label).join(' · '),
+    );
   });
 });

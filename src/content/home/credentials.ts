@@ -17,16 +17,8 @@ export const credentials = {
   certificates: [
     {
       content: {
-        en: { label: 'AWS training and certification' },
-        ko: { label: 'AWS training and certification' },
-      },
-      id: 'aws',
-      link: '/certificates/aws-training.pdf',
-    },
-    {
-      content: {
-        en: { label: 'TOPCIT' },
-        ko: { label: 'TOPCIT' },
+        en: { label: 'TOPCIT Level 3' },
+        ko: { label: 'TOPCIT 수준 3' },
       },
       id: 'topcit',
       link: '/certificates/topcit.pdf',
@@ -34,7 +26,7 @@ export const credentials = {
     {
       content: {
         en: { label: 'Linux Master Grade 2' },
-        ko: { label: '리눅스 마스터 2급' },
+        ko: { label: '리눅스마스터 2급' },
       },
       id: 'linux_master',
       link: '/certificates/linux-master-2.pdf',
