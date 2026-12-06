@@ -7,7 +7,7 @@ description: Next.js App Router와 Cloudflare Workers를 사용하여 개발한 
 role: '1인 개발'
 date: '2026-06 ~ 현재'
 image: '/images/nextjs-portfolio/1.webp'
-productLink: 'https://junwon.pages.dev'
+productLink: 'https://junwon.dev'
 githubLink: 'portfolio'
 platforms: ['Web']
 metrics:
@@ -23,7 +23,7 @@ summaryDetails:
     '**[Next.js 구축]** Next.js 16 App Router, vinext, Cloudflare Workers 구조로 사이트를 설계하여 운영하고 있습니다.',
     '**[Cloudflare 풀스택 바인딩]** D1은 분석과 직무 맞춤 지원 단축 URL에, R2는 미디어 에셋에, KV는 캐시에 사용하여 Workers 중심 런타임에서 운영합니다.',
     '**[직무 맞춤 지원 링크]** 기본 홈 대표 프로젝트는 유지하면서, 단축 URL로 들어온 방문자에게만 첫 노출 프로젝트와 요약 포지셔닝을 바꾸는 지원자용 뷰를 만들었습니다.',
-    '**[검증 중심 운영]** 커밋 전 훅에서 Biome·TypeScript·Vitest를, CI에서 Playwright(axe 접근성 검사 포함)까지 통과해야 변경이 반영되도록 운영합니다.',
+    '**[검증 중심 운영]** 커밋 전 훅에서 Biome·TypeScript·Vitest를 통과해야 커밋되고, CI는 이를 다시 돌리며 Playwright(axe 접근성 검사 포함)까지 실행합니다.',
   ]
 ---
 
@@ -50,7 +50,7 @@ import ProjectTechStack from '@/components/portfolio/project-detail/ProjectTechS
     {
       tag: 'i18n & Performance',
       accent: true,
-      title: '엣지 기반 다국어 대응 및 캐시 최적화',
+      title: '엣지 기반 다국어 대응',
       detail: `다국어 제공 시 프론트엔드 단에서 발생하는 화면 깜빡임(Flicker)을 제거하기 위해, 언어를 URL 경로로 결정하고 기본 로캘(\`ko\`)은 루트 경로에서 재작성하는 구조를 에지 프록시에 구현했습니다.`,
     },
     {
@@ -98,4 +98,4 @@ import ProjectTechStack from '@/components/portfolio/project-detail/ProjectTechS
 
 **왜 Cloudflare Workers 환경에서 Next.js인가?** Next.js의 App Router는 가독성 높은 폴더 기반 레이아웃과 높은 확장성을 제공하지만, 프로덕션 서버 환경은 다소 무거울 수 있습니다. Vinext 빌드를 통해 React 서버 컴포넌트 레이어를 Cloudflare Workers 위에서 직접 실행되도록 컴파일해, 별도 Node 서버 없이 운영합니다.
 
-**풀스택 에지 아키텍처의 이점:** D1 데이터베이스, R2 스토리지, KV 캐시를 Workers 컨텍스트에 직접 바인딩함으로써, 전통적인 웹서버가 가졌던 네트워크 홉 문제를 우회했습니다. 데이터 변경은 D1을 통해 안전하게 작성하되 캐시 히트는 에지 단에서 처리하여 풀스택 구성을 가볍고 저비용으로 구축할 수 있었습니다.
+**풀스택 에지 아키텍처의 이점:** D1 데이터베이스, R2 스토리지, KV 캐시를 Workers 컨텍스트에 직접 바인딩해, 별도 HTTP API나 자격 증명 관리 없이 워커 코드에서 바로 호출합니다. 쿼리는 여전히 데이터베이스까지 가지만 연결 구성이 단순해졌습니다. 데이터 변경은 D1을 통해 안전하게 작성하되 캐시 히트는 에지 단에서 처리하여 풀스택 구성을 가볍고 저비용으로 구축할 수 있었습니다.

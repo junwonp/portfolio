@@ -7,7 +7,7 @@ description: A high-performance portfolio website built with Next.js App Router 
 role: 'Solo developer'
 date: '2026-06 ~ Present'
 image: '/images/nextjs-portfolio/1.webp'
-productLink: 'https://junwon.pages.dev'
+productLink: 'https://junwon.dev'
 githubLink: 'portfolio'
 platforms: ['Web']
 metrics:
@@ -23,7 +23,7 @@ summaryDetails:
     '**[Next.js Build]** Built the portfolio website with Next.js 16 App Router, vinext, and Cloudflare Workers.',
     '**[Cloudflare Full-Stack Bindings]** Uses D1 for analytics and role-fit application short URLs, R2 for media assets, and KV for caching in a Workers-oriented runtime.',
     '**[Role-Fit Application Links]** Keeps the default homepage representative projects intact, while short URLs can change the first-exposure project set and summary positioning for a specific hiring context.',
-    '**[Verification-First Operation]** Changes land only after Biome, TypeScript, and Vitest pass in pre-commit hooks and Playwright (including axe accessibility) passes in CI.',
+    '**[Verification-First Operation]** A commit lands only after Biome, TypeScript, and Vitest pass in the pre-commit hook; CI reruns them and also runs Playwright (including axe accessibility).',
   ]
 ---
 
@@ -50,8 +50,8 @@ A personal portfolio website built by combining the **Next.js App Router** frame
     {
       tag: 'i18n & Performance',
       accent: true,
-      title: 'Edge-Based i18n & Cache Optimization',
-      detail: `To prevent wrong-language flashes and layout shifts in the frontend, the edge proxy resolves the locale from the URL path and rewrites the default locale (\`ko\`) at the root, so the first response is already complete localized Next.js HTML.`,
+      title: 'Edge-Based i18n',
+      detail: `To eliminate wrong-language flicker in the frontend, the edge proxy resolves the locale from the URL path and rewrites the default locale (\`ko\`) at the root.`,
     },
     {
       tag: 'Cloudflare Integration',
@@ -62,7 +62,7 @@ A personal portfolio website built by combining the **Next.js App Router** frame
       tag: 'RSC & Bundle Optimization',
       accent: true,
       title: 'Visualization Runtime Out of the Bundle & JS Size Reduction',
-      detail: `Kept heavy visualization dependencies such as Mermaid.js out of the client bundle by pre-rendering every diagram to an SVG asset at build time, fully separating the visualization runtime from the first-load path. Bundle changes are then re-verified against the current build output instead of reused as stale fixed numbers.`,
+      detail: `Kept heavy visualization dependencies such as Mermaid.js out of the client bundle by pre-rendering every diagram to an SVG asset at build time, fully separating the visualization runtime from the first-load path. Bundle changes are kept re-verifiable against the build output.`,
     },
     {
       tag: 'Security & Admin Console',
@@ -98,4 +98,4 @@ A personal portfolio website built by combining the **Next.js App Router** frame
 
 **Why Next.js on Cloudflare Workers?** The App Router provides a clean, folder-based layout system that scales well, but standard Next.js deployments can be heavy. Vinext compiles the React server component layer to run directly on Cloudflare Workers, so no separate Node server is needed.
 
-**Full-Stack Edge Architecture:** By integrating D1, R2, and KV, we bypassed traditional DB network hops. Database writes are enabled for administration, while cache hits remain close to the edge, making full-stack Next.js development lightweight and cost-effective.
+**Full-Stack Edge Architecture:** Binding D1, R2, and KV directly to the Workers context lets Worker code call them without a separate HTTP API or credentials to manage. Queries still travel to the database, but the wiring is simpler. Data changes are written safely through D1 while cache hits are served at the edge, making the full-stack setup lightweight and cost-effective.

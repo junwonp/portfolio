@@ -1,7 +1,7 @@
 ---
 paradigm: agentic
 title: Regression Prevention & Automated Verification Workflow
-description: A workflow that shares a committed agent harness (opencode + oh-my-openagent) and blocks regressions with hook and CI gates.
+description: A workflow that runs on an agent harness (opencode + oh-my-openagent) managed in my dotfiles and blocks regressions with the repository pre-commit hooks, CI checks, and scoped context.
 dateFrom: '2026-04'
 dateTo: '2026-09'
 date: '2026-04 ~ 2026-09'
@@ -11,7 +11,7 @@ featuredSkills: ['TypeScript', 'Vitest', 'Cloudflare']
 summaryDetails:
   [
     '**[Single Config Source]** Agent rules, skills, and MCP settings live in one place in my dotfiles, and a sync script generates or links the same rules into four tools: Claude Code, Codex, OpenCode, and Antigravity.',
-    '**[Blocking Irreversible Commands]** Hooks stop an agent before it skips hooks with `--no-verify`, force-pushes to main, or commits a secret.',
+    '**[Blocking Irreversible Commands]** Claude Code and Codex pre-execution hooks stop an agent from skipping hooks with `--no-verify` or force-pushing to main; secrets are caught by a file-write hook and the pre-commit privacy gate.',
     '**[Pre-commit Gate]** A commit lands only after the privacy gate, Biome, tsc, and Vitest pass; browser tests run again in CI.',
     '**[Split Roles and Models]** Design and review go to stronger models, exploration and summaries to cheaper ones; architecture, data models, and final diff approval stay with me.',
   ]
@@ -35,7 +35,7 @@ This workflow is a strict verification system built to maintain **"type integrit
 
 The developer focuses on architectural modeling, domain requirements, and business trade-offs while automated guardrails verify mechanical implementation.
 
-The workflow runs on an opencode + oh-my-openagent harness committed to the repo, so every machine shares the same gates.
+The workflow runs on an agent harness built on opencode + oh-my-openagent. The harness config lives in my dotfiles, while the gates are committed to this repository as git hooks and CI workflows, so every machine runs the same checks.
 
 ### Principles
 
@@ -57,7 +57,7 @@ The workflow runs on an opencode + oh-my-openagent harness committed to the repo
       tag: 'Guard',
       accent: true,
       title: 'Hooks enforce the lines an agent must not cross',
-      detail: `Hooks inspect every command an agent tries to run. Skipping commit hooks with <code>--no-verify</code>, force-pushing to main, and commits containing secrets are blocked before they execute. The commit skill also keeps agent traces (such as Co-Authored-By lines) out of commit messages and code.`,
+      detail: `In Claude Code and Codex, hooks inspect each shell command before the agent runs it, blocking commit-hook skips with <code>--no-verify</code> and force pushes to main. Secrets are caught by a hook that checks file writes and edits, and by this repository’s pre-commit privacy gate. Agent traces in commit messages (such as Co-Authored-By lines) are blocked by the repository <code>commit-msg</code> hook.`,
     },
     {
       tag: 'Gate',
@@ -92,7 +92,7 @@ The workflow runs on an opencode + oh-my-openagent harness committed to the repo
 | Browser check | Inspect actual rendering on a local page | Fix again against DOM/screenshots |
 | Commit review | Split the diff into logical units | Separate mixed changes before committing |
 
-**Problems the checks actually caught**
+**Problems found, then locked in with tests**
 
 - **An invisible analytics outage:** The CSP blocked the Cloudflare Web Analytics beacon, so visits were recorded as zero with no error. After allowing it, I locked the fix in with a test so it cannot break silently again.
 - **Tests that only passed:** Coverage was high, yet some tests did not fail when the source changed. Mutation testing found the weak assertions and they were strengthened. It confirmed that for AI-written tests, passing is not the same as verifying.

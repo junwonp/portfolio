@@ -35,14 +35,14 @@ summaryDetails:
     '**[Ownership Scope]** Owned the frontend architecture from product planning to release operations, including chat UX, server-state design, EAS/TestFlight delivery, Sentry monitoring, and monetization UI.',
     '**[Streaming Chat & Optimistic UI]** Validated stream chunks at runtime with **Zod** and patched TanStack Query **InfiniteQuery** cache in real-time per chunk to create typing animations. Applied optimistic update pattern via `onMutate` for instant message insertion; on normal completion the final server response replaces the temporary messages, and on failure the temporary messages are removed.',
     '**[Type-Safe Server State Management]** Designed a **queryData facade** that structures `QueryClient` access by domain, providing hierarchical query key factories for bulk invalidation and type-safe cache get/update/delete operations.',
-    '**[Data Persistence & Cache Isolation]** Migrated on-device (Realm) → server (Firestore) data with loss minimized using retry logic and transaction flags. Separated **MMKV** into purpose-specific instances; on restore, persisted caches with a different uid are discarded, and logout explicitly clears stored and memory caches.',
-    '**[Rendering Performance Optimization]** Optimized toward a stable 60 FPS with **FlashList** View Recycling and **React Compiler**. A keyboard worklet on the UI thread detects when the keyboard has fully opened, then delegates scrolling to the RN thread via `scheduleOnRN` to respect thread boundaries.',
+    '**[Data Persistence & Cache Isolation]** Moved conversation data from on-device Realm to the server DB through a structure designed to **prevent data loss as far as possible**. Separated **MMKV** into purpose-specific instances; on restore, persisted caches with a different uid are discarded, and logout explicitly clears stored and memory caches.',
+    '**[Rendering Performance Optimization]** Optimized toward a **~60 FPS target** with **FlashList** View Recycling and **React Compiler**. A keyboard worklet on the UI thread detects when the keyboard has fully opened, then delegates scrolling to the RN thread via `scheduleOnRN` to respect thread boundaries.',
     '**[Cross-Platform Architecture]** Supported Android, iOS, and Web simultaneously from a single codebase using **Expo Router**. Separated platform-specific Contexts via `.web.tsx` file extensions to prevent native-only packages from leaking into the web bundle. Auto-bound **Unistyles** tokens to React Navigation `ThemeProvider` for synchronized theme switching.',
     '**[Design Token System]** Implemented numeric-scale color palettes and dark/light/auto themes with **Unistyles**. An MMKV synchronous read grabs the theme value before the first render, reducing restart flicker. Applied fontScale clamping (1–1.2) for accessibility-safe layouts.',
-    '**[Type-Safe i18n]** Enforced compile-time translation key validation with **typesafe-i18n**. Intl polyfills are statically loaded, and rendering waits until translation files finish loading to prevent locale glitches. A language switch changes the in-app language setting only, never the device-wide OS language.',
+    '**[i18n loading redesign]** Redesigned the LocaleProvider on top of the existing **typesafe-i18n**. Intl polyfills are statically loaded, and rendering waits until translation files finish loading to prevent locale glitches. A language switch changes the in-app language setting only, never the device-wide OS language.',
     '**[UX-Centric Monetization]** Designed **Native Ads** UI to prevent CLS and monitored drop-off rates to achieve revenue growth without compromising the user experience.',
-    '**[Service Stability]** Built a precise error tracking environment by integrating Sentry and dSYM, and rolled back to the previous Expo SDK release whenever an SDK upgrade caused problems in production.',
-    '**[Operational Efficiency]** Built CI/CD pipelines using **EAS** and **GitHub Actions** (automated Android closed-track deployment, iOS TestFlight) and established a device compatibility testing process via **Samsung Test Lab**.',
+    '**[Service Stability]** Built a precise error tracking environment by integrating Sentry and dSYM, and rolled back to the previous patch version whenever an Expo package update caused problems in production.',
+    '**[Operational Efficiency]** Built CI/CD pipelines using **EAS** and **GitHub Actions** (automated Android internal test track deployment, iOS TestFlight) and established a device compatibility testing process via **Samsung Test Lab**.',
   ]
 ---
 
@@ -61,7 +61,7 @@ import ImageGallery from '@/components/portfolio/project-detail/ImageGallery';
 aira is a chat application that allows users to converse freely with various AI characters.
 Development began in March 2024 and the app reached the stores that July. As a Co-Founder and Frontend Lead, I led the **entire process from planning to product launch and achieving 23k MAU (Monthly Active Users).**
 
-I focused on designing a **combined Local-Server architecture** that minimizes data loss and **meticulously optimizing rendering performance** to provide a seamless chat experience even on low-end devices.
+I carried out a **safe move of conversation data to the server** and focused on **meticulously optimizing rendering performance** to provide a seamless chat experience even on low-end devices.
 
 My ownership covered product planning, frontend architecture, streaming chat UX, server-state/cache design, EAS/TestFlight release operations, Sentry monitoring, and monetization UI.
 
@@ -92,7 +92,7 @@ My ownership covered product planning, frontend architecture, streaming chat UX,
     {
       tag: 'Architecture',
       title: 'Cross-platform: single codebase for Android, iOS, and Web',
-      detail: `Built on <strong>Expo Router</strong>, sharing all business logic while using <code>*.ios.ts</code> / <code>*.web.ts</code> extensions for platform-specific UI. Applied a <code>.web.tsx</code> Context separation pattern so native-only packages (<code>react-native-purchases</code>, <code>react-native-google-mobile-ads</code>) are excluded from the web bundle via Metro's file extension resolution — blocking both bundle bloat and runtime errors at the build level.`,
+      detail: `Built on <strong>Expo Router</strong>, sharing all business logic and splitting out only web-specific implementations into <code>*.web.ts(x)</code> files. Applied a <code>.web.tsx</code> Context separation pattern so native-only packages (<code>react-native-purchases</code>, <code>react-native-google-mobile-ads</code>) are excluded from the web bundle via Metro's file extension resolution — blocking both bundle bloat and runtime errors at the build level.`,
     },
     {
       tag: 'Migration',
@@ -121,8 +121,8 @@ My ownership covered product planning, frontend architecture, streaming chat UX,
     },
     {
       tag: 'I18n',
-      title: 'Compile-time i18n safety with typesafe-i18n',
-      detail: `<code>typesafe-i18n</code> auto-generates TypeScript types from translation files — invalid keys and missing parameters caught at <strong>compile time</strong>. Intl polyfill locale data is loaded statically, and children render only after translation files fully load, preventing garbled display names on first screen. A language switch applies the in-app language setting, saves to MMKV, async-loads translation files, then updates the i18n context in sequence — the device-wide OS language is left untouched.`,
+      title: 'Redesigned the LocaleProvider on top of the existing typesafe-i18n',
+      detail: `Redesigned the LocaleProvider on top of the already-adopted <code>typesafe-i18n</code> (which auto-generates TypeScript types from translation files so invalid keys and missing parameters are caught at <strong>compile time</strong>). Intl polyfill locale data is loaded statically, and children render only after translation files fully load, preventing garbled display names on first screen. A language switch applies the in-app language setting, saves to MMKV, async-loads translation files, then updates the i18n context in sequence — the device-wide OS language is left untouched.`,
     },
     {
       tag: 'R&D',
@@ -216,8 +216,7 @@ Initially, I manually called `queryClient.clear()` on logout. Then I discovered 
 
 ### 4. Reanimated Worklet Boundaries Must Be Strictly Observed
 
-Directly calling `FlashList.scrollToEnd()` inside a `useAnimatedReaction` callback caused crashes. Worklets run on the UI thread, and `scrollToEnd` is a JS/RN thread API — crossing thread boundaries is not allowed. After delegating to the RN thread via `scheduleOnRN`, it worked stably. This was a firsthand lesson in React Native's multi-thread model.
-
+Directly calling `FlashList.scrollToEnd()` inside a `useAnimatedReaction` callback caused crashes. Worklets run on the UI thread, and `scrollToEnd` is a JS/RN thread API — crossing thread boundaries is not allowed. After delegating to the RN thread via `scheduleOnRN`, it worked stably.
 ### 5. The Boundary of Over-Engineering
 
 Ideally, I thought writing perfect code was always best. However, running a startup taught me that **"excessive technical investment in unverified features can be a business risk."**

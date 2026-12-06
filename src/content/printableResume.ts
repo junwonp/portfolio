@@ -236,12 +236,12 @@ const airaBlocks: Record<ResumeVariantId, ResumeProjectBlock> = {
       [
         'Unistyles 기반 ',
         strong('디자인 토큰 시스템'),
-        '으로 라이트·다크 테마 전환 시 깜빡임 없이 지원했습니다.',
+        '으로 라이트·다크 테마 전환 시 깜빡임을 줄였습니다.',
       ],
       [
-        '글로벌 출시 환경에서 번역 키 누락과 파라미터 불일치로 인한 화면 오류를 방지하기 위해 ',
-        strong('typesafe-i18n'),
-        '을 도입해 컴파일 타임 검증 환경을 구축했습니다.',
+        '글로벌 출시 환경에서 언어 로딩 전에 화면이 그려지는 문제를 막기 위해 기존 typesafe-i18n 위에 ',
+        strong('LocaleProvider'),
+        '를 다시 설계해 폴리필과 로드 완료 후 렌더링을 적용했습니다.',
       ],
     ],
   },
@@ -265,11 +265,6 @@ const airaBlocks: Record<ResumeVariantId, ResumeProjectBlock> = {
         '로그인 사용자가 바뀌면 uid가 다른 영속 캐시를 폐기하고 로그아웃 시 저장·메모리 캐시를 모두 비워 ',
         strong('계정 간 데이터 노출'),
         '을 막았습니다.',
-      ],
-      [
-        '비즈니스 로직 변경 시 UI 사이드 이펙트를 최소화하고 테스트 용이성을 확보하기 위해 ',
-        strong('프레젠테이션·컨테이너 분리'),
-        '로 화면 로직과 데이터 흐름을 엄격히 격리했습니다.',
       ],
     ],
   },
@@ -308,7 +303,7 @@ const kftcProjectItem: ResumeSimpleItem = {
     ],
     [
       strong('SDK 실패 대응: '),
-      '금융인증서 SDK가 실패 콜백을 보내지 않아 가입이 멈추던 문제를 타임아웃과 한 번만 확정되는 가드로 막았습니다.',
+      '금융인증서 SDK가 실패 콜백을 보내지 않을 수 있어, 계정 정보 조회에 타임아웃과 결과를 한 번만 확정하는 가드를 처음부터 넣었습니다.',
     ],
   ],
 };
@@ -420,14 +415,12 @@ const adminDashboardBlock: ResumeProjectBlock = {
 const mndViewerBlock: ResumeProjectBlock = {
   title: '웹 기반 문서 뷰어',
   period: projectPeriod('mnd-excel-viewer'),
-  summary: [
-    '수천 행 규모의 엑셀·문서 데이터를 다루는 폐쇄망 웹 뷰어의 프론트엔드를 단독 개발했습니다.',
-  ],
+  summary: ['1천 행 이상의 엑셀·문서 데이터를 다루는 폐쇄망 웹 뷰어의 프론트엔드를 개발했습니다.'],
   bullets: [
     [
       '대용량 엑셀 및 문서 파일 로드 시 브라우저가 멈추거나 렌더링이 중단되는 문제를 해결하기 위해 React Table과 ',
       strong('Virtualization(가상화)'),
-      '을 적용하여 수천 행의 데이터도 지연 없이 탐색하도록 최적화했습니다.',
+      '을 적용하여 1천 행 이상의 데이터도 지연 없이 탐색하도록 최적화했습니다.',
     ],
     [
       '외부 통신이 차단된 폐쇄망 환경의 한계를 극복하기 위해 ',
@@ -453,7 +446,7 @@ const summaries: Record<ResumeVariantId, { bullets: ResumeTextPart[][]; title: s
     title: '웹 플랫폼 성능 최적화와 크로스플랫폼 아키텍처를 설계하는 5년 차 프론트엔드 엔지니어',
     bullets: [
       [strong('웹 성능: '), '번들 15% 감량(324→277KB)·1K+ 행 가상화로 렌더링 지연 해소'],
-      [strong('프로덕션: '), 'MAU 2.3만 서비스·어드민/SaaS 프론트엔드 아키텍처 리드'],
+      [strong('프로덕션: '), 'MAU 2.3만 서비스 프론트엔드 리드·어드민/SaaS 프론트엔드 개발'],
       [
         strong('실시간·보안: '),
         'SSE 스트리밍, HTTP-only Cookie 인증, 폐쇄망 개발+민감 데이터 캐시 설계',
@@ -604,7 +597,7 @@ const awardsSection: ResumePageSection = {
       period: projectPeriod('nextjs-portfolio'),
       bullets: [
         [
-          '글로벌 엣지 환경에서 빠른 응답 속도와 서버 비용 0원을 달성하기 위해 Next.js 16과 vinext를 Cloudflare Workers에 배포하고, D1/R2/KV 기반 경량 관리자 인프라를 구축했습니다.',
+          '글로벌 엣지 환경에서 빠른 응답 속도와 서버 비용 0원을 달성하기 위해 Next.js 16과 vinext를 Cloudflare Workers에 배포하고, 방문 분석·단축 링크는 D1, 미디어는 R2, 캐시는 KV로 구성했습니다.',
         ],
       ],
     },
@@ -624,7 +617,7 @@ const awardsSection: ResumePageSection = {
       period: projectPeriod('oneline-bank'),
       bullets: [
         [
-          'React Native 기반 핀테크 MVP로 본선에 진출했으며, 이후 기존 JavaScript 코드를 TypeScript로 전환하고 Expo Router, TanStack Query, Zustand, EAS 기반으로 리빌드했습니다.',
+          'React Native 기반 핀테크 MVP로 본선에 진출했으며, 이후 TypeScript로 새로 작성하고 Expo Router, TanStack Query, Zustand, EAS 기반으로 리빌드했습니다.',
         ],
         [
           '본선 MVP는 ',

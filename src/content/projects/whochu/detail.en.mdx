@@ -12,8 +12,8 @@ platforms: ['iOS', 'Android']
 techStack: ['TypeScript', 'React Native', 'Expo', 'EAS', 'Firebase', 'TanStack Query', 'Reanimated']
 summaryDetails:
   [
-    '**[Release environments]** Set up EAS build, store submission, and update profiles, plus a release guard that fails before store submission if the production profile points at a staging or dev backend.',
-    '**[Purchase recovery]** Added retry and pending-transaction recovery to OpenIAP top-up, subscription, and restore flows.',
+    '**[Release environments]** Set up EAS build, store submission, and update profiles, plus a release-check script that fails when the production profile points at a staging or dev backend.',
+    '**[Purchase recovery]** Integrated OpenIAP top-up purchases, hardened the existing pending-purchase recovery (no retries after permanent failures, intent-bound retries, recovery of purchases without a stored intent), and routed restore through one shared path.',
     '**[Accounts & native UX]** Worked on social sign-up, native Apple sign-in, account isolation that clears the previous account cache on sign-in and logout, and native navigation.',
     '**[Operational diagnostics]** Added Expo push-token setup/sync and Firebase Crashlytics screen/flow error reporting.',
   ]
@@ -37,12 +37,12 @@ Whochu is a React Native and Expo app for chatting with AI characters. In this f
       tag: 'Release',
       accent: true,
       title: 'Separate build, submission, and update targets',
-      detail: 'Organized EAS build, store submission, and update scripts and profiles. Added a release guard that fails before store submission if the production profile points at a staging or dev backend, so an app wired to a test server cannot reach the stores.',
+      detail: 'Organized EAS build, store submission, and update scripts and profiles. Added a release-check script that fails when the production profile points at a staging or dev backend, so the backend can be checked before submission.',
     },
     {
       tag: 'Payments',
       title: 'Recover retries and pending purchases',
-      detail: 'Added retry and pending-purchase recovery to OpenIAP top-up, subscription, and restore flows.',
+      detail: 'Integrated OpenIAP top-up purchases and hardened the existing pending-purchase recovery: permanently failed confirmations stop retrying, retries and startup reads are bound to the purchase intent, and purchases without a stored intent are still recovered. Added a store-purchase restore button and routed both restore entries through one shared path.',
     },
     {
       tag: 'Auth',

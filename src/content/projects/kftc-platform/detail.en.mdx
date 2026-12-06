@@ -6,7 +6,7 @@ image: null
 paradigm: agentic
 title: KFTC FinCert Benefit Lounge
 titleBadge: 'Freelance Frontend'
-description: Frontend contract project for a FinCert-based promotion platform covering signup, consent, events, challenges, rewards, notifications, and account flows.
+description: Frontend contract project, built with a co-developer, for a FinCert-based promotion platform covering signup, consent, events, challenges, rewards, notifications, and account flows.
 role: 'Frontend Engineer (Freelance)'
 date: '2026-03 ~ 2026-10'
 productLink: 'https://game.yeskey.or.kr'
@@ -19,8 +19,8 @@ techStack: ['TypeScript', 'React', 'Tailwind CSS', 'TanStack Query', 'Zod', 'Vit
 featuredSkills: ['TypeScript', 'React', 'TanStack Query']
 summaryDetails:
   [
-    '**[FinCert User Flow]** Implemented signup, consent maintenance, profile edit, withdrawal, and user-facing error handling around the FinCert integration.',
-    '**[Promotion Domain]** Built reusable promotion detail flows covering events, challenges, attendance, lucky draws, points, coupons, FAQs, announcements, and notification views.',
+    '**[FinCert User Flow]** Extended the co-developer’s FinCert signup flow with user-cancel handling, cloud-account profile prefill, and SDK failure handling, and refined the consent-withdrawal and account-withdrawal UX.',
+    '**[Promotion Domain]** Combined the event, challenge, and attendance detail screens into one reusable promotion detail flow, and built the lucky draw, points, coupon, FAQ, announcement, and notification screens with a co-developer.',
     '**[Data Reliability]** Handled changing campaign data using **TanStack Query** query key contracts, selective invalidation, cache exclusions for session/points/notification/redemption roots, and regression tests.',
     '**[Error Handling]** Instead of handling errors screen by screen, a **global Query/Mutation cache handler** maps API error codes to user copy. Identical error toasts no longer stack, and only requests that need their own message opt out of the global handler.',
     '**[Change Requests]** After the main build, shipped the June and September–October requests before launch: terms and consent copy, a simpler prize-issuance flow, older iOS support, and FinCert SDK error handling.',
@@ -34,7 +34,7 @@ import ProjectTechStack from '@/components/portfolio/project-detail/ProjectTechS
 
 **"Financial Certificate Marketing & Rewards Platform for KFTC"**
 
-This was a frontend contract project covering signup, agreement retention, events, challenges, rewards, and account management flows for a promotional platform integrated with the Korea Financial Telecommunications and Clearings Institute (KFTC) FinCert.
+This was a frontend contract project, built with a co-developer, covering signup, agreement retention, events, challenges, rewards, and account management flows for a promotional platform integrated with the Korea Financial Telecommunications and Clearings Institute (KFTC) FinCert.
 
 Being a finance-related service, high reliability and robust data consistency were critical. Within a tight schedule, I separated analysis, design, and implementation work while splitting signup, consent, promotion details, account settings, and notification flows with a co-developer. I used `@tanstack/react-query` persisted cache with `idb-keyval` while excluding session, points, notifications, and redemption-related query roots from persistence.
 
@@ -48,13 +48,13 @@ Being a finance-related service, high reliability and robust data consistency we
       tag: 'Performance',
       accent: true,
       title: 'IndexedDB cache policy keyed on an explicit exclusion list',
-      detail: `Built an IndexedDB-based client-side cache using @tanstack/react-query-persist-client and idb-keyval. Excluded roots are registered directly in the <code>EXCLUDED_FROM_PERSIST</code> set in code: session (ME), point balance, expiring balance, point history, notification unread and count, redemption records, attendance status, ticket count, and voucher lists. The default staleTime is 1 minute, gcTime and persist maxAge are 24 hours, while notices, challenges, events, and notifications use staleTime 0 when freshness matters more than reuse.`,
+      detail: `Built an IndexedDB-based client-side cache using @tanstack/react-query-persist-client and idb-keyval. Excluded roots are registered directly in the <code>EXCLUDED_FROM_PERSIST</code> set in code: session (ME), point balance, expiring balance, point history, notification lists and count, redemption records, attendance status, ticket count, and voucher lists and image lookups. The default staleTime is 1 minute, gcTime and persist maxAge are 24 hours, while notices, challenges, events, and notifications use staleTime 0 when freshness matters more than reuse.`,
     },
     {
       tag: 'Reliability',
       accent: true,
       title: 'Separating FinCert SDK failures from user cancellation',
-      detail: `In some environments the FinCert SDK never called its failure callback, which left signup hanging. The cloud-account name and phone lookup is now wrapped in a 3 s timeout and a settle guard so the result resolves exactly once. A user closing the auth window ends quietly instead of counting as an error, and SDK load or init failures throw a distinct <code>FinCertSetupError</code> so the caller can show guidance.`,
+      detail: `The FinCert SDK can stall without calling its failure callback, so the cloud-account name and phone lookup was designed from the start with a 3 s timeout and a settle guard that resolves the result exactly once. On some networks the SDK replaced its global object during init, and signing through the stored stale reference hung; the fix reads the SDK from the global on every call instead of keeping a reference. A user closing the auth window ends quietly instead of counting as an error, and SDK load or init failures throw a distinct <code>FinCertSetupError</code> so the caller can show guidance.`,
     },
     {
       tag: 'Reliability',
@@ -66,8 +66,8 @@ Being a finance-related service, high reliability and robust data consistency we
 
 ## Retrospective
 
-**Frontend reliability for a finance-adjacent domain:** The public claim here is intentionally scoped to frontend responsibility. Rather than claiming to own full financial security, I focus on the parts I implemented directly: TypeScript contracts, query-key policy, the explicit cache exclusion list, and user-facing error handling. Documenting the query key contract and cache policy ensured the codebase itself acted as clear documentation during handover.
+**Frontend reliability for a finance-adjacent domain:** The public claim here is intentionally scoped to frontend responsibility. Rather than claiming to own full financial security, I focus on the reliability the frontend is responsible for: TypeScript contracts, query-key policy, the explicit cache exclusion list, and user-facing error handling. In particular, I documented the query key contract and cache policy so anyone could design and review queries by the same rules, and that documentation let the code itself serve as documentation during handover.
 
 **Principles under outsourcing constraints:** I joined in late March, finished the main build with a co-developer by mid-May, and then shipped change requests in June and again in September–October (terms and consent copy, a simpler prize-issuance flow, older iOS support, FinCert SDK error handling); the service launched a few weeks after those changes landed. Established clear principles to maintain technical consistency under tight timelines and limited permissions: (1) Establishing a fast feedback loop and DX-first environment, (2) Documenting query key policies and excluding chosen roots from persistence, and (3) Establishing test/type/lint gates. Leaving these principles as code and documentation enabled QA and handover teams to understand system behavior quickly without extra explanation.
 
-**AI-assisted development with direct verification:** This project was built with heavy use of Claude Code. While most code generation was delegated to the AI assistant, I personally reviewed its output, checked test results, and decided on changes to critical logic. I also handled QA, spotting gaps the AI missed and directing the fixes.
+**AI-assisted development with direct verification:** This project was built with heavy use of Claude Code. While most code generation was delegated to the AI assistant, I personally reviewed its output, checked test results, and decided on changes to critical logic. During QA, I also found what the AI had missed and directed the fixes.

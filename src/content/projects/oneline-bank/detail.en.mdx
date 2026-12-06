@@ -4,7 +4,7 @@ dateTo: '2021-05'
 icon: /images/oneline-bank/icon.webp
 paradigm: assisted
 title: OnelineBank
-description: 'A before-and-after fintech project: independently built a conversational banking MVP in 5 days for the 2021 Woori Bank Hackathon finals (no award), then rebuilt it in 2026 with TypeScript, Expo Router, and production-minded mobile architecture.'
+description: 'A before-and-after fintech project: independently built a conversational banking MVP in 5 days for the 2021 Woori Bank Hackathon finals (no award), then rebuilt it in 2026 around TypeScript, Expo Router, and mobile architecture.'
 role: 'Solo developer'
 date: '2021-04 ~ 2021-05'
 image: '/images/oneline-bank/1.webp'
@@ -31,10 +31,10 @@ featuredSkills:
   ]
 summaryDetails:
   [
-    '**[Before and After]** Preserved the original hackathon product idea while replacing the legacy JavaScript codebase with a modular **TypeScript** and **Expo Router** architecture.',
+    '**[Before and After]** Preserved the original hackathon product idea and wrote it from scratch in a new repo with a modular **TypeScript** and **Expo Router** architecture.',
     '**[Architecture Evolution]** Reorganized the banking flow into feature-based modules, route guards, query boundaries, and reusable UI primitives.',
     '**[Robust Form Handling]** Integrated **TanStack Form** and **Zod** for type-safe schema validation and consistent error feedback in the login, sign-up, and account-creation forms.',
-    '**[Developer Experience]** Organized the **EAS** and native build setup and kept the rebuilt demo reproducible across local and device builds.',
+    '**[Developer Experience]** Added the **EAS build cache**, `expo-dev-client`, and `expo-build-properties` to the Expo config, plus a pre-install script for EAS builds.',
   ]
 ---
 
@@ -46,7 +46,7 @@ import ProjectTechStack from '@/components/portfolio/project-detail/ProjectTechS
 
 **"Simplifying money transfers into a single line of chat."**
 
-OnelineBank is a **conversational banking demo**: the user describes a transfer in natural language, the app parses intent, runs a short confirmation dialog, and finishes with biometric verification. Started as a **2021 Woori Bank Hackathon finalist** built under time pressure in JavaScript — then fully rewritten in TypeScript with modern architecture after gaining deeper React Native experience.
+OnelineBank is a **conversational banking demo**: the user describes a transfer in natural language, the app parses intent, runs a short confirmation dialog, and finishes with biometric verification. It was my entry in the **2021 Woori Bank Hackathon finals** (it passed screening, then I built and presented it in the finals; no award). With no React Native experience at the time, I taught myself from a single book and submitted it in JavaScript within a short window. It was later rewritten from scratch in TypeScript with a modern architecture.
 
 <ProjectTechStack techStack={props.metadata.techStack} locale={props.locale} />
 
@@ -74,7 +74,7 @@ OnelineBank is a **conversational banking demo**: the user describes a transfer 
     {
       tag: 'Ux',
       title: 'Utility-first UI with NativeWind + CVA typed variants',
-      detail: `<strong>NativeWind</strong> keeps layout and spacing utility-first across the app. <strong>class-variance-authority (CVA)</strong> defines <strong>typed variants</strong> for components like <code>Button</code> — styles stay consistent and easy to extend without runtime style merging logic.`,
+      detail: `<strong>NativeWind</strong> keeps layout and spacing utility-first across the app. <strong>class-variance-authority (CVA)</strong> defines <strong>typed variants</strong> for components like <code>Button</code> — styles stay consistent and easy to extend.`,
     },
     {
       tag: 'Dx',
@@ -84,7 +84,7 @@ OnelineBank is a **conversational banking demo**: the user describes a transfer 
     {
       tag: 'History',
       title: 'Hackathon (2021) vs rebuild: a before/after comparison',
-      detail: `The two repos sit side by side as a concrete before/after — same product idea, fundamentally different engineering decisions.<table style="width:100%;border-collapse:collapse;font-size:0.875rem;margin-top:0.75rem"><thead><tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">Area</th><th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">Hackathon (legacy)</th><th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">Rebuild</th></tr></thead><tbody><tr><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">Language</td><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">JavaScript</td><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">TypeScript</td></tr><tr><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">Navigation</td><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">Stack + Tab (React Navigation 5)</td><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">Expo Router, file-based routes</td></tr><tr><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">Global state</td><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">Context (User, Progress)</td><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">Zustand + Firebase for auth; Query for server state</td></tr><tr><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">Data / API</td><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">Direct HTTP calls from client</td><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">TanStack Query, cache, persistence, online/focus hooks</td></tr><tr><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">UI</td><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">styled-components, Gifted Chat</td><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">NativeWind, custom message UI</td></tr><tr><td style="padding:6px 8px">Firebase</td><td style="padding:6px 8px">Web-compat style SDK</td><td style="padding:6px 8px">@react-native-firebase/* modules</td></tr></tbody></table>`,
+      detail: `The two repos sit side by side as a concrete before/after — same product idea, fundamentally different engineering decisions.<table style="width:100%;border-collapse:collapse;font-size:0.875rem;margin-top:0.75rem"><thead><tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">Area</th><th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">Hackathon (legacy)</th><th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">Rebuild</th></tr></thead><tbody><tr><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">Language</td><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">JavaScript</td><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">TypeScript</td></tr><tr><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">Navigation</td><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">Stack + Tab (React Navigation 5)</td><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">Expo Router, file-based routes</td></tr><tr><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">Global state</td><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">Context (User, Progress)</td><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">Zustand + Firebase for auth; Query for server state</td></tr><tr><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">Data / API</td><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">Direct HTTP calls from client</td><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">TanStack Query, cache, persistence, online/focus hooks</td></tr><tr><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">UI</td><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">styled-components, Gifted Chat</td><td style="padding:6px 8px;border-bottom:1px solid var(--color-bg-divider)">NativeWind, custom message UI</td></tr><tr><td style="padding:6px 8px">Firebase</td><td style="padding:6px 8px">Firebase JS SDK v8 (namespaced)</td><td style="padding:6px 8px">@react-native-firebase/* modules</td></tr></tbody></table>`,
     },
   ]}
 />
@@ -102,7 +102,7 @@ OnelineBank is a **conversational banking demo**: the user describes a transfer 
     {
       src: '/images/oneline-bank/3.webp',
       alt: 'Chat transfer flow',
-      caption: 'Regex parsing → bot confirmation → biometrics → mock API transfer (2021 version capture)',
+      caption: 'Regex parsing → bot confirmation → biometrics → transfer via Woori Bank open API (test environment) (2021 capture)',
     },
     {
       src: '/images/oneline-bank/4.webp',
@@ -124,8 +124,8 @@ OnelineBank is a **conversational banking demo**: the user describes a transfer 
 
 ## Retrospective
 
-**Hackathon speed:** I leaned on existing React web experience to pick up React Native and native modules quickly and **ship a working demo**, not a polished architecture.
+**Hackathon:** With only web React experience, I taught myself React Native and native modules from a book and focused on **shipping a working demo**.
 
-**Fintech:** Wiring a real bank API made **transaction flow, step-up auth, and data integrity** concrete — especially turning unstructured chat into safe structured payment data.
+**Fintech:** Integrating the Woori Bank open API (test environment) made **transaction flow, step-up auth, and data integrity** concrete — especially turning unstructured chat into safe structured payment data.
 
-**Rewrite:** Later, the lack of types, loose file layout, and dated patterns in the legacy repo were obvious. The rebuild is **new product decisions** (feature slices, Query, router guards, API route for transfers), not a shallow library upgrade. The two repos sit side by side as a before/after I'm comfortable standing behind.
+**Rebuild:** Looking back, the lack of types, the file layout, and dated patterns were clear limits. The rebuild is not a library swap but a redesign — **feature slices, Query, router guards, and an API route for transfers**. The two repos sit side by side so the **before and after** can be compared.
