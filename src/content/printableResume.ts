@@ -192,12 +192,12 @@ const airaBlocks: Record<ResumeVariantId, ResumeProjectBlock> = {
         '실시간 스트리밍 시 화면 깜빡임을 방지하고 타이핑 효과를 구현하기 위해 ',
         strong('InfiniteQuery 캐시 직접 패치'),
         '를 적용하고, ',
-        strong('쿼리 캐시 파사드(queryData)'),
-        '로 API 계층의 Type Safety를 확보했습니다.',
+        strong('쿼리 캐시 접근 함수(queryData)'),
+        '로 캐시를 읽고 쓰는 코드의 타입을 한곳에서 검사했습니다.',
       ],
       [
         strong('React Compiler'),
-        ' 도입으로 수동 메모이제이션을 대부분 제거하고, 2.3만 사용자 생성(UGC) 캐릭터 검수를 위한 내부 심사 도구 기능을 지원해 운영 효율을 개선했습니다.',
+        ' 도입으로 수동 메모이제이션을 대부분 제거하고, MAU 2.3만 서비스에서 사용자가 만든 캐릭터를 검수하는 내부 심사 도구를 지원했습니다.',
       ],
       [
         '사용자 경험을 해치지 않는 ',
@@ -231,17 +231,12 @@ const airaBlocks: Record<ResumeVariantId, ResumeProjectBlock> = {
         strong('즉시 실행 경험: '),
         'MMKV 기반 ',
         strong('TanStack Query 영속 캐시'),
-        '로 재실행 즉시 데이터를 복원하고, 2.3만 UGC 캐릭터 심사 도구로 운영 효율을 개선했습니다.',
+        '로 앱을 다시 열면 바로 데이터를 복원했습니다.',
       ],
       [
         'Unistyles 기반 ',
         strong('디자인 토큰 시스템'),
         '으로 라이트·다크 테마 전환 시 깜빡임을 줄였습니다.',
-      ],
-      [
-        '글로벌 출시 환경에서 언어 로딩 전에 화면이 그려지는 문제를 막기 위해 기존 typesafe-i18n 위에 ',
-        strong('LocaleProvider'),
-        '를 다시 설계해 폴리필과 로드 완료 후 렌더링을 적용했습니다.',
       ],
     ],
   },
@@ -257,9 +252,8 @@ const airaBlocks: Record<ResumeVariantId, ResumeProjectBlock> = {
         '했습니다.',
       ],
       [
-        'Type-Safe한 ',
-        strong('쿼리 캐시 파사드(queryData)'),
-        '로 서버 데이터 접근을 단일 계층으로 정리했습니다.',
+        strong('쿼리 캐시 접근 함수(queryData)'),
+        '로 서버 데이터를 읽고 쓰는 코드를 한곳에 모아 타입을 검사했습니다.',
       ],
       [
         '로그인 사용자가 바뀌면 uid가 다른 영속 캐시를 폐기하고 로그아웃 시 저장·메모리 캐시를 모두 비워 ',
@@ -354,9 +348,9 @@ const camerafiStudioBlockOpsData: ResumeProjectBlock = {
   summary: camerafiStudioSummary,
   bullets: [
     [
-      '글로벌 구독 사용자의 결제 누락 및 상태 불일치를 방지하기 위해 ',
-      strong('Paddle 모듈과 웹훅 기반 갱신 파이프라인'),
-      '을 구축하고 결제 라이프사이클 전반을 운영했습니다.',
+      '글로벌 구독 사용자의 결제 누락과 상태 불일치를 막기 위해 ',
+      strong('Paddle SDK로 구독 결제와 웹훅 기반 갱신 처리'),
+      '를 혼자 구축했습니다.',
     ],
   ],
 };

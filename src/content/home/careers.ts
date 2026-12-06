@@ -28,7 +28,7 @@ export const careerCatalog: readonly CareerCatalogEntry[] = [
         dateFrom: '2024-01',
         dateTo: '2026-07',
         highlights: [
-          'Designed data-heavy real-time chat UI, optimistic workflows, and type-safe TanStack Query cache architecture',
+          'Designed data-heavy real-time chat UI, optimistic updates, and type-safe TanStack Query cache architecture',
           'Led full product lifecycle from 0 → 23k MAU, $3k/mo revenue, Google Play #57',
           'Operated a cross-platform Android/iOS/Web product with EAS, GitHub Actions, Sentry, and rollback processes',
         ],
@@ -40,7 +40,7 @@ export const careerCatalog: readonly CareerCatalogEntry[] = [
         dateFrom: '2024-01',
         dateTo: '2026-07',
         highlights: [
-          '**실시간 채팅 UI, Optimistic Workflow, TanStack Query 기반 Type-Safe 캐시 아키텍처** 설계',
+          '**실시간 채팅 UI, Optimistic Update, TanStack Query 기반 Type-Safe 캐시 아키텍처** 설계',
           '**0 → 2.3만 MAU, 월 매출 $3k, 구글 플레이 엔터테인먼트 57위**까지 제품 생애주기 주도',
           '**EAS, GitHub Actions, Sentry, 롤백 프로세스** 기반 안드로이드/iOS/웹 크로스플랫폼 제품 운영',
         ],
@@ -58,7 +58,7 @@ export const careerCatalog: readonly CareerCatalogEntry[] = [
         highlights: [
           'Built B2B admin dashboards, reusable CRUD/table components, and operational data monitoring interfaces',
           'Reduced main bundle by 15% (324KB → 277KB) via Webpack Tree Shaking & Code Splitting',
-          'Shipped PWA, secure auth, and Paddle subscription lifecycle for a B2B SaaS product solo',
+          'Made a B2B SaaS site usable as an installable web app, added secure auth, and built Paddle subscription billing single-handedly',
         ],
       },
       ko: {
@@ -69,7 +69,7 @@ export const careerCatalog: readonly CareerCatalogEntry[] = [
         highlights: [
           'B2B SaaS의 **관리자 대시보드, 재사용 가능한 CRUD/테이블 컴포넌트, 운영 데이터 모니터링 UI** 구축',
           'Webpack 트리 쉐이킹 및 코드 스플리팅 최적화로 **메인 번들 15% 감량 (324KB → 277KB)**',
-          'B2B SaaS 제품의 **PWA 전환, 보안 인증, Paddle 구독 결제 시스템** 1인 전담 구축',
+          'B2B SaaS 사이트에 기능을 더해 **웹앱으로도 쓸 수 있게** 하고 **보안 인증**을 적용했으며, **Paddle 구독 결제**를 혼자 구축',
         ],
       },
     },
