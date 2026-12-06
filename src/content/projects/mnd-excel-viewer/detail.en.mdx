@@ -55,7 +55,7 @@ export const viewerChart = `flowchart TD
 
 ## Project overview
 
-**"Thousands of rows without jank — spreadsheet-like grids and line-based text in the browser"**
+**"1,000+ rows without jank — spreadsheet-like grids and line-based text in the browser"**
 
 I built a **spreadsheet-style grid** on `react-table` plus a **line-based text viewer** in one package, with drag **2D range selection**, multiple regions, and virtualization. Containers own interaction while base components focus on rendering, keeping testing and extension straightforward.
 
@@ -121,7 +121,7 @@ const rowRenderer = useCallback(
       tag: 'Performance',
       accent: true,
       title: 'Excel-style Grid — Infinite scroll virtualization via react-table + react-window',
-      detail: `Combined <code>react-table</code> plugins (<code>useFlexLayout</code>, <code>useResizeColumns</code>, <code>useSortBy</code>) with <code>react-window</code>'s <code>VariableSizeList</code>, <code>react-window-infinite-loader</code>, and <code>AutoSizer</code>. Enables dynamic manipulation of 1,000+ data rows with zero frame drops during cell rendering and column resizing events.<br/><br/><pre class="language-tsx"><code class="language-tsx">import {
+      detail: `Combined <code>react-table</code> plugins (<code>useFlexLayout</code>, <code>useResizeColumns</code>, <code>useSortBy</code>) with <code>react-window</code>'s <code>VariableSizeList</code>, <code>react-window-infinite-loader</code>, and <code>AutoSizer</code>. Before virtualization, opening a large file froze the page; afterward, 1,000+ data rows could be manipulated dynamically without stutter.<br/><br/><pre class="language-tsx"><code class="language-tsx">import {
     useFlexLayout,
     useResizeColumns,
     useSortBy,

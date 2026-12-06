@@ -25,9 +25,9 @@ featuredSkills: ['TypeScript', 'Next.js', 'TanStack Query', 'Webpack']
 summaryDetails:
   [
     '**[Production SaaS Scope]** Built a production web service spanning overlay editing, authenticated dashboards, i18n, subscription checkout, webhook-based renewal handling, and cookie consent flows.',
-    '**[Bundle Size Optimization]** Reduced main bundle size by 15% (324KB → 277KB) and improved TTI by establishing Webpack Tree Shaking & Code Splitting strategies and applying Dynamic Import.',
+    '**[Bundle Size Optimization]** Reduced main bundle size by 15% (324KB → 277KB) and lowered initial load cost by establishing Webpack Tree Shaking & Code Splitting strategies and applying Dynamic Import.',
     '**[Secure Auth Architecture]** Designed a secure login process combining **Firebase Custom Tokens** and **HTTP-only Cookies** to synchronize auth state between client and server.',
-    '**[Global SaaS Infrastructure]** Built the entire payment lifecycle using **Paddle**, handling subscriptions and webhook-based renewal processing for a global B2B user base.',
+    '**[Global SaaS Infrastructure]** **Integrated Paddle payments** and built subscription state management and webhook-based renewal handling for global users.',
     '**[Custom Cookie Consent]** Developed a native cookie consent banner and control logic from scratch to comply with GDPR/web standards without relying on external scripts, preventing 3rd-party bloat.',
   ]
 ---
@@ -60,13 +60,13 @@ The live link is provided for reference, and the current UI may differ from the 
     {
       tag: 'Performance',
       title: '15% bundle size reduction via Webpack config optimization (324KB → 277KB)',
-      detail: `Audited the production bundle with <strong>webpack-bundle-analyzer</strong> to identify size bottlenecks, then applied targeted Webpack configuration changes:<ul><li><strong>Tree Shaking (lodash):</strong> Replaced whole-library <code>import _ from 'lodash'</code> calls with per-method imports (<code>import debounce from 'lodash/debounce'</code>), eliminating ~200+ unused utility functions from the build.</li><li><strong>Dynamic Import (code splitting):</strong> Wrapped heavy UI panels — charts, overlay editors, modal-heavy screens — in <code>React.lazy()</code> with <code>next/dynamic</code>, moving them out of the initial chunk.</li><li><strong>Vendor chunk tuning:</strong> Configured <code>splitChunks.cacheGroups</code> to group stable third-party libraries into a separate vendor bundle, improving long-term cache reuse across deployments.</li></ul>Result: main entry bundle dropped from <strong>324KB → 277KB (~15%, 47KB saved)</strong>, with a measurable reduction in TTI (Time to Interactive) on first load.`,
+      detail: `Audited the production bundle with <strong>webpack-bundle-analyzer</strong> to identify size bottlenecks, then applied targeted Webpack configuration changes:<ul><li><strong>Tree Shaking (lodash):</strong> Replaced whole-library <code>import _ from 'lodash'</code> calls with per-method imports (<code>import debounce from 'lodash/debounce'</code>), removing whole-library imports that pulled in unused lodash utilities.</li><li><strong>Dynamic Import (code splitting):</strong> Wrapped heavy UI panels — charts, overlay editors, modal-heavy screens — in <code>React.lazy()</code> with <code>next/dynamic</code>, moving them out of the initial chunk.</li><li><strong>Vendor chunk tuning:</strong> Configured <code>splitChunks.cacheGroups</code> to group stable third-party libraries into a separate vendor bundle, improving long-term cache reuse across deployments.</li></ul>Result: main entry bundle dropped from <strong>324KB → 277KB (~15%, 47KB saved)</strong>, reducing initial load cost (download and parse size).`,
     },
     {
       tag: 'Auth',
       accent: true,
       title: 'Secure integrated authentication system',
-      detail: `Rather than relying solely on libraries, designed a secure login process combining <strong>Firebase Custom Tokens</strong> and <strong>HTTP-only Cookies</strong>. This combination protected tokens from XSS attacks while making cross-browser session sync straightforward, and established an <strong>Integrated Login Page</strong> for rapid SSO integration across future services.`,
+      detail: `Rather than relying solely on libraries, designed a secure login process combining <strong>Firebase Custom Tokens</strong> and <strong>HTTP-only Cookies</strong>. This combination protected tokens from XSS attacks while simplifying session persistence across tabs and pages, and established an integrated login page covering two services: <strong>CameraFi Studio and the CameraFi Live app</strong>.`,
     },
     {
       tag: 'Architecture',
