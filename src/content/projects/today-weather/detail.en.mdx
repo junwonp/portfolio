@@ -33,7 +33,7 @@ summaryDetails:
     '**[Problem Definition]** Instead of showing weather numbers, the service answers three questions right away: **what to wear, and whether to take an umbrella or a mask**.',
     '**[Pivot]** Public APIs offer no real-time data for alerts, so development stalled. It resumed after a change of approach: **store the morning forecast and alert when later forecasts diverge sharply**, which made notifications possible.',
     '**[Notification Design]** Per-channel toggles, quiet hours, deduplication of the same condition, and a daily summary, applied with the same rules on web and mobile.',
-    '**[Shared Web/Mobile Logic]** Recommendation rules and types live in `packages/shared`, so the web and Expo apps reach the same decision; the iOS widget ports the same rules to Swift.',
+    '**[Shared Web/Mobile Logic]** Recommendation rules and types live in `packages/shared`, so the web and Expo apps reach the same decision.',
     '**[Release-Schedule Awareness]** Each KMA product publishes at a different time, so a request stamped with the current time can come back empty; **base times derived from the publication schedule** fixed this.',
   ]
 ---
@@ -70,11 +70,6 @@ Weather apps have three common frustrations: global data sources that miss Korea
       tag: 'Architecture',
       title: 'A shared package so web and mobile reach the same decision',
       detail: `Recommendation rules, outfit calculation, and TypeScript types live in <code>packages/shared</code>, used by both the web app (<code>apps/web</code>, Next.js) and the Expo app (<code>apps/mobile</code>). The latitude/longitude to KMA grid conversion lives there too, so the web API and mobile notification settings see the same grid. The Swift iOS widget still has to port the same rules, which remains the limit of sharing.`,
-    },
-    {
-      tag: 'Platform',
-      title: 'An iOS widget that refreshes without opening the app',
-      detail: `Attached a <strong>Swift iOS Home Screen widget</strong> inside the Expo project with <code>@bacons/apple-targets</code>. The app writes its recommendations to an App Group for the widget, and the widget calls the weather and dust APIs with the saved coordinates, so it refreshes without the app being opened.`,
     },
   ]}
 />

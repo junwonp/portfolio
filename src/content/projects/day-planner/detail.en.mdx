@@ -1,6 +1,6 @@
 ---
 title: Day Planner — Cross-platform Scheduler for Time Management
-description: A cross-platform (iOS/macOS) scheduler app developed as a first Swift project. Features timetable management, Apple Shortcuts focus workflow integration, Mac menu bar integration, and CloudKit-based synchronization. Built for personal use and never released to the App Store.
+description: An iOS/macOS scheduler I planned for my own use. I designed the screens and flows and delegated the Swift implementation to AI agents. Used personally and never released to the App Store.
 dateFrom: '2026-04'
 dateTo: '2026-11'
 date: '2026-04 ~ 2026-11'
@@ -11,11 +11,10 @@ metrics:
     { value: '4', label: 'Native surfaces (iOS, widget, macOS, menu bar)' },
   ]
 techStack: ['Swift', 'SwiftUI']
-featuredSkills: ['Swift', 'SwiftUI']
 summaryDetails:
   [
-    '**[Platform-Native Experience]** Built iOS day views, a macOS Menu Bar surface, Live Activity state, and shared SwiftUI schedule views around one schedule-resolution model.',
-    '**[Automation Integration]** While the app is running, it detects schedule start and end times, requests the user-configured Apple shortcut to run, and integrates Focus Mode workflows.',
-    '**[Sync & Data Safety]** **CloudKit private-database sync** compares deletion and modification timestamps so an older replica does not resurrect a deleted item, and merges edits made while waiting with the latest local state. Data over the CloudKit record size limit is rejected with an explicit error before upload.',
+    '**[Screen design]** Centered the app on a single timetable view of the day, and on the Mac put the current item in the menu bar.',
+    '**[Flows]** Designed a flow that runs a chosen Apple shortcut when an item starts or ends, turning Focus modes on and off.',
+    '**[Division of work]** I decided what to show and how it should behave; AI agents wrote the Swift implementation and CloudKit sync.',
   ]
 ---

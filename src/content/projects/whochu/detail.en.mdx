@@ -5,6 +5,7 @@ role: 'Freelance · Mobile app development & build/deployment'
 dateFrom: '2026-08-26'
 dateTo: '2026-10-23'
 date: '2026-08-26 ~ 2026-10-23'
+paradigm: agentic
 icon: '/images/whochu/icon.png'
 image: '/images/whochu/01-home.png'
 platforms: ['iOS', 'Android']
@@ -12,7 +13,7 @@ techStack: ['TypeScript', 'React Native', 'Expo', 'EAS', 'Firebase', 'TanStack Q
 summaryDetails:
   [
     '**[Release environments]** Set up EAS build, store submission, and update profiles, plus a release guard that fails before store submission if the production profile points at a staging or dev backend.',
-    '**[Purchase recovery]** Added retry and pending-transaction recovery to OpenIAP top-up, subscription, and restore flows, and made the backend verify the auth token on Google subscription notifications (RTDN).',
+    '**[Purchase recovery]** Added retry and pending-transaction recovery to OpenIAP top-up, subscription, and restore flows.',
     '**[Accounts & native UX]** Worked on social sign-up, native Apple sign-in, account isolation that clears the previous account cache on sign-in and logout, and native navigation.',
     '**[Operational diagnostics]** Added Expo push-token setup/sync and Firebase Crashlytics screen/flow error reporting.',
   ]
@@ -41,7 +42,7 @@ Whochu is a React Native and Expo app for chatting with AI characters. In this f
     {
       tag: 'Payments',
       title: 'Recover retries and pending purchases',
-      detail: 'Added retry and pending-purchase recovery to OpenIAP top-up, subscription, and restore flows. On the backend, added token verification so unauthenticated Google subscription notifications (RTDN) are rejected.',
+      detail: 'Added retry and pending-purchase recovery to OpenIAP top-up, subscription, and restore flows.',
     },
     {
       tag: 'Auth',
@@ -78,3 +79,5 @@ Whochu is a React Native and Expo app for chatting with AI characters. In this f
 ## Retrospective
 
 This was largely about **re-applying the deployment setup, in-app purchases, and push notifications I had handled on the Aira project** in a different codebase. It was closer to a deliberate review than to learning something new, and it made the per-project differences in those same setups much clearer.
+
+Most of the implementation was delegated to an AI agent (Claude Code); I decided what to change and reviewed the results.

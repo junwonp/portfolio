@@ -33,7 +33,7 @@ summaryDetails:
     '**[문제 정의]** 날씨 숫자를 보여주는 대신 **오늘 어떻게 입을지, 우산과 마스크가 필요한지** 세 가지 답을 바로 주는 서비스로 정의했습니다.',
     '**[방향 전환]** 공공 API가 실시간 알림에 쓸 데이터를 주지 않아 개발을 멈췄다가, **아침 예보를 저장해 두고 이후 예보가 크게 달라지면 알리는 방식**으로 방향을 바꿔 알림을 완성했습니다.',
     '**[알림 설계]** 채널별 켜기·끄기, 방해 금지 시간, 같은 조건 중복 발송 방지, 매일 요약 알림을 웹과 모바일에 같은 기준으로 넣었습니다.',
-    '**[웹·모바일 공유 로직]** 추천 규칙과 타입을 `packages/shared`에 두어 웹과 Expo 앱이 같은 판단을 내리고, iOS 위젯은 같은 규칙을 Swift로 옮겨 계산합니다.',
+    '**[웹·모바일 공유 로직]** 추천 규칙과 타입을 `packages/shared`에 두어 웹과 Expo 앱이 같은 판단을 내립니다.',
     '**[발표 주기 대응]** 기상청 상품마다 공개 시각이 달라 현재 시각으로 요청하면 빈 응답이 오는 문제를, 발표 일정에 맞춘 **기준 시각 계산**으로 해결했습니다.',
   ]
 ---
@@ -70,11 +70,6 @@ import ProjectTechStack from '@/components/portfolio/project-detail/ProjectTechS
       tag: 'Architecture',
       title: '웹·모바일이 같은 판단을 내리는 공유 패키지',
       detail: `날씨 추천 규칙, 복장 계산, TypeScript 타입을 <code>packages/shared</code>에 두고 웹(<code>apps/web</code>, Next.js)과 Expo 앱(<code>apps/mobile</code>)이 같은 코드를 씁니다. 위경도를 기상청 격자로 바꾸는 계산도 여기에 있어 웹 API와 모바일 알림 설정이 같은 격자를 봅니다. 다만 iOS 위젯은 Swift라 같은 규칙을 옮겨 써야 했고, 이 부분은 공유의 한계로 남아 있습니다.`,
-    },
-    {
-      tag: 'Platform',
-      title: '앱을 열지 않아도 갱신되는 iOS 위젯',
-      detail: `<code>@bacons/apple-targets</code>로 Expo 프로젝트 안에 <strong>Swift 기반 iOS 홈 화면 위젯</strong>을 붙였습니다. 앱은 추천 결과를 App Group에 기록해 위젯에 넘기고, 위젯은 저장된 좌표로 날씨·미세먼지 API를 직접 불러 앱을 열지 않아도 새로 고칩니다.`,
     },
   ]}
 />
