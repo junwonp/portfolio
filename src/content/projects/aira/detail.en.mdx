@@ -74,27 +74,31 @@ My ownership covered product planning, frontend architecture, streaming chat UX,
       tag: 'Streaming',
       accent: true,
       title: 'Real-time streaming UI with live InfiniteQuery cache patching',
-      detail: `As AI chunks stream in, patches the <strong>TanStack Query InfiniteQuery cache directly per chunk</strong> — same <code>message-{index}</code> replaces content (typing effect), new index inserts a record. Manages <code>InfiniteData</code> immutable updates without Immer. A Zod <code>z.union</code> schema distinguishes content / final event types; <code>safeParse</code> failures skip the malformed chunk and record the error. Optimistic updates pre-insert user messages; on normal completion the final server response replaces the temporary messages and updates the session list previews, and on error the temporary messages are removed.<br/><br/>The code below is a reconstructed example of the actual implementation.<br/><br/><pre class="language-ts"><code class="language-ts">// On each chunk, replace only the last message in the cache
-function applyChunk(cache, chunk) {
-    const id = 'stream-' + chunk.index;
-    const incoming = toAssistantMessage(id, chunk.text);
-    if (!cache) return { pages: [{ items: [incoming] }], pageParams: [undefined] };
-
-    const tail = cache.pages[cache.pages.length - 1];
-    const last = tail.items[tail.items.length - 1];
-    const items =
-      last?.id === id
-        ? [...tail.items.slice(0, -1), { ...last, text: chunk.text }] // same message: swap content
-        : [...tail.items, incoming]; // new message: append
-
-    return { ...cache, pages: [...cache.pages.slice(0, -1), { ...tail, items }] };
-}
-
-function onChunk(raw) {
-    const parsed = chunkSchema.safeParse(JSON.parse(raw));
+      detail: `As AI chunks stream in, patches the <strong>TanStack Query InfiniteQuery cache directly per chunk</strong> — same <code>message-{index}</code> replaces content (typing effect), new index inserts a record. Manages <code>InfiniteData</code> immutable updates without Immer. A Zod <code>z.union</code> schema distinguishes content / final event types; <code>safeParse</code> failures skip the malformed chunk and record the error. Optimistic updates pre-insert user messages; on normal completion the final server response replaces the temporary messages and updates the session list previews, and on error the temporary messages are removed.<br/><br/>The code below is a reconstructed example of the actual implementation.<br/><br/><pre class="language-ts"><code class="language-ts">const handleChunk = (chunk) => {
+    const parsed = StreamEventSchema.safeParse(JSON.parse(chunk));
     if (!parsed.success) return; // skip malformed chunks
-    queryClient.setQueryData(chatKey(sessionId), (cache) => applyChunk(cache, parsed.data));
-}
+
+    if ('result' in parsed.data) {
+      finalResult = parsed.data.result; // end of stream: keep the server's final reply
+      return;
+    }
+
+    const { index, content } = parsed.data;
+    queryData(queryClient).update.message.list(sessionId)((oldData) => {
+      const streamId = 'message-' + index;
+      const newMessage = toAssistantMessage(streamId, content);
+      if (!oldData) return { pages: [{ records: [newMessage] }], pageParams: [undefined] };
+
+      const lastPage = oldData.pages[oldData.pages.length - 1];
+      const latest = lastPage.records[lastPage.records.length - 1];
+      const records =
+        latest?.id === streamId
+          ? [...lastPage.records.slice(0, -1), { ...latest, contents: [content] }] // same message: swap content
+          : [...lastPage.records, newMessage]; // new index: append a record
+
+      return { ...oldData, pages: [...oldData.pages.slice(0, -1), { ...lastPage, records }] };
+    });
+};
 </code></pre>`,
     },
     {
@@ -140,8 +144,10 @@ function onChunk(raw) {
           onProgress(); // update the progress overlay
         }),
       );
-      // Mark complete only after every upload succeeds.
-      // On failure or a killed app, local data stays and the next launch uploads again.
+      // Promise.all rejects on the first failure, but finished uploads are not undone.
+      // So the completion flag is set only when every upload succeeds.
+      // On failure, local data stays and the next launch uploads everything again.
+      // Sessions already uploaded go up again, so the server must overwrite by session.
       flags.set('chatsMigrated', true);
     } catch (error) {
       reportError(error);
