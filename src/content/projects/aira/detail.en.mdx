@@ -102,6 +102,31 @@ My ownership covered product planning, frontend architecture, streaming chat UX,
 </code></pre>`,
     },
     {
+      tag: 'Migration',
+      accent: true,
+      title: 'Data migration without loss: Realm → server',
+      detail: `When a privacy policy change forced a shift from local-first to server storage, uploaded each session in parallel and set the <strong>completion flag only after every upload succeeded</strong>. Local Realm data stays untouched until then, so if the app is killed or loses network midway, the next launch uploads everything again. A progress overlay showed the wait while the migration ran.<br/><br/>The code below is a reconstructed example of the actual implementation.<br/><br/><pre class="language-ts"><code class="language-ts">async function migrateLocalChats() {
+    if (flags.get('chatsMigrated')) return; // already done
+
+    try {
+      await Promise.all(
+        localDb.sessions().map(async (session) => {
+          await uploadSession(session.id, session.messages);
+          onProgress(); // update the progress overlay
+        }),
+      );
+      // Promise.all rejects on the first failure, but finished uploads are not undone.
+      // So the completion flag is set only when every upload succeeds.
+      // On failure, local data stays and the next launch uploads everything again.
+      // Sessions already uploaded go up again, so the server must overwrite by session.
+      flags.set('chatsMigrated', true);
+    } catch (error) {
+      reportError(error);
+    }
+}
+</code></pre>`,
+    },
+    {
       tag: 'Performance',
       accent: true,
       title: 'Smooth chat on low-end devices via FlashList + worklet keyboard',
@@ -127,38 +152,19 @@ My ownership covered product planning, frontend architecture, streaming chat UX,
 </code></pre>`,
     },
     {
+      tag: 'Dx',
+      title: 'Type-safe query cache facade (queryData)',
+      detail: `All <code>QueryClient</code> access funneled through a domain-organized <code>queryData</code> facade. Hierarchical key factories (<code>keys.message.list(sessionId)</code>) enable safe bulk invalidation. <code>update.message.list(sessionId)(updater)</code> infers updater types via <code>Updater&lt;T, T&gt;</code> generics — cache type mismatches are caught at compile time.`,
+    },
+    {
       tag: 'Architecture',
       title: 'Cross-platform: single codebase for Android, iOS, and Web',
       detail: `Built on <strong>Expo Router</strong>, sharing all business logic and splitting out only web-specific implementations into <code>*.web.ts(x)</code> files. Applied a <code>.web.tsx</code> Context separation pattern so native-only packages (<code>react-native-purchases</code>, <code>react-native-google-mobile-ads</code>) are excluded from the web bundle via Metro's file extension resolution — blocking both bundle bloat and runtime errors at the build level.`,
     },
     {
-      tag: 'Migration',
-      title: 'Data migration without loss: Realm → server',
-      detail: `When a privacy policy change forced a shift from local-first to server storage, uploaded each session in parallel and set the <strong>completion flag only after every upload succeeded</strong>. Local Realm data stays untouched until then, so if the app is killed or loses network midway, the next launch uploads everything again. A progress overlay showed the wait while the migration ran.<br/><br/>The code below is a reconstructed example of the actual implementation.<br/><br/><pre class="language-ts"><code class="language-ts">async function migrateLocalChats() {
-    if (flags.get('chatsMigrated')) return; // already done
-
-    try {
-      await Promise.all(
-        localDb.sessions().map(async (session) => {
-          await uploadSession(session.id, session.messages);
-          onProgress(); // update the progress overlay
-        }),
-      );
-      // Promise.all rejects on the first failure, but finished uploads are not undone.
-      // So the completion flag is set only when every upload succeeds.
-      // On failure, local data stays and the next launch uploads everything again.
-      // Sessions already uploaded go up again, so the server must overwrite by session.
-      flags.set('chatsMigrated', true);
-    } catch (error) {
-      reportError(error);
-    }
-}
-</code></pre>`,
-    },
-    {
-      tag: 'Dx',
-      title: 'Type-safe query cache facade (queryData)',
-      detail: `All <code>QueryClient</code> access funneled through a domain-organized <code>queryData</code> facade. Hierarchical key factories (<code>keys.message.list(sessionId)</code>) enable safe bulk invalidation. <code>update.message.list(sessionId)(updater)</code> infers updater types via <code>Updater&lt;T, T&gt;</code> generics — cache type mismatches are caught at compile time.`,
+      tag: 'Ux',
+      title: 'Non-intrusive monetization: custom Native Ads format',
+      detail: `Designed a <strong>Native Ads</strong> format showing only the 'AD' tag and title in a thin bar at the top of the chat screen — minimal footprint, zero disruption to conversation flow. Continuously monitored post-launch <strong>drop-off rate data</strong> to quantitatively track the revenue/UX trade-off.`,
     },
     {
       tag: 'Dx',
@@ -171,18 +177,12 @@ My ownership covered product planning, frontend architecture, streaming chat UX,
       detail: `Numeric-scale color palette via <strong>Unistyles</strong>; light/dark themes select different steps from the same palette. An <strong>MMKV synchronous read</strong> obtains the theme value before the first render, reducing the restart flicker seen with async storage reads. Typography scales with device accessibility settings (<code>UnistylesRuntime.fontScale</code>), clamped to 1–1.2 to prevent layout breakage.`,
     },
     {
-      tag: 'Ux',
-      title: 'Non-intrusive monetization: custom Native Ads format',
-      detail: `Designed a <strong>Native Ads</strong> format showing only the 'AD' tag and title in a thin bar at the top of the chat screen — minimal footprint, zero disruption to conversation flow. Continuously monitored post-launch <strong>drop-off rate data</strong> to quantitatively track the revenue/UX trade-off.`,
-    },
-    {
       tag: 'I18n',
       title: 'Redesigned the LocaleProvider on top of the existing typesafe-i18n',
       detail: `Redesigned the LocaleProvider on top of the already-adopted <code>typesafe-i18n</code> (which auto-generates TypeScript types from translation files so invalid keys and missing parameters are caught at <strong>compile time</strong>). Intl polyfill locale data is loaded statically, and children render only after translation files fully load, preventing garbled display names on first screen. A language switch applies the in-app language setting, saves to MMKV, async-loads translation files, then updates the i18n context in sequence — the device-wide OS language is left untouched.`,
     },
     {
       tag: 'R&D',
-      accent: true,
       title: 'Next-Gen Shorts UI & iOS 26 Liquid Glass Native Acceleration Experiment',
       detail: `Designed and prototyped a <strong>full-screen Shorts-style swipe UI</strong> to deepen user immersion, allowing users to transition from browsing to chatting seamlessly. Applied the iOS 26 Liquid Glass visual with <strong>expo-glass-effect</strong>, experimentally confirming smooth rendering and battery efficiency.`,
     },
