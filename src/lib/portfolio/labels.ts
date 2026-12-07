@@ -26,7 +26,6 @@ export interface Labels {
   project: string;
   resumeTitle: string;
   sectionArchives: string;
-  sectionFeaturedProjects: string;
   sectionSelectedProjects: string;
   showDetails: string;
   sectionEducation: string;
@@ -79,7 +78,6 @@ export const labelsMap: Record<Language, Labels> = {
     project: '프로젝트',
     resumeTitle: '포트폴리오',
     sectionArchives: '프로젝트 아카이브',
-    sectionFeaturedProjects: '직무 적합 프로젝트',
     sectionSelectedProjects: '대표 프로젝트',
     showDetails: '상세보기',
     sectionEducation: '학력',
@@ -130,7 +128,6 @@ export const labelsMap: Record<Language, Labels> = {
     project: 'Project',
     resumeTitle: 'Portfolio',
     sectionArchives: 'Archives',
-    sectionFeaturedProjects: 'Role-Fit Projects',
     sectionSelectedProjects: 'Selected Projects',
     showDetails: 'Show details',
     sectionEducation: 'Education',

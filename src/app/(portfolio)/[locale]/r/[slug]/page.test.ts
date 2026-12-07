@@ -74,7 +74,7 @@ describe('short link page', () => {
     expect(mocks.homePage).not.toHaveBeenCalled();
   });
 
-  it('renders the home page with the tailored data of the active application link', async () => {
+  it('renders the same home page for every active application link', async () => {
     const element = await ShortUrlPage(params('ko', 'abcd'));
 
     if (!isValidElement<{ data: HomePageData }>(element)) {
@@ -83,7 +83,12 @@ describe('short link page', () => {
 
     expect(element.type).toBe(mocks.homePage);
     expect(element.props.data.locale).toBe('ko');
-    expect(element.props.data.featuredProjectsMode).toBe('role-fit');
+    expect(element.props.data.featuredWebProjects.map((item) => item.project[0].id)).toEqual([
+      'aira',
+      'hanyang_chatbot',
+      'camerafi_studio',
+      'nextjs_portfolio',
+    ]);
   });
 
   it('returns not found from generateMetadata when the locale segment is unsupported', async () => {

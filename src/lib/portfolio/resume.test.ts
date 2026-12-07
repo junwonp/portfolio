@@ -6,10 +6,6 @@ import {
   getResumeData,
   getSummaryIntroduction,
   normalizeSummaryPresetMetadata,
-  resolveFeaturedProjectIds,
-  resolveRolePreset,
-  resolveSummaryPreset,
-  resolveTailoredView,
   summaryMetadata,
 } from '@/lib/portfolio/resume';
 
@@ -171,29 +167,7 @@ describe('resume data for web frontend applications', () => {
     });
   });
 
-  it('resolves role-fit project ids from query params', () => {
-    const params = new URLSearchParams(
-      'projects=today_weather,web_viewer&projectIds=admin_dashboard&projectId=aira&projectId=today_weather',
-    );
-
-    expect(resolveFeaturedProjectIds(params)).toEqual([
-      'today_weather',
-      'web_viewer',
-      'admin_dashboard',
-      'aira',
-    ]);
-  });
-
-  it('resolves summary presets for the opening intro', () => {
-    expect(resolveSummaryPreset(null)).toBe('default');
-    expect(resolveSummaryPreset('opsData')).toBe('ops-data');
-    expect(resolveSummaryPreset('webRn')).toBe('web-rn');
-    expect(resolveSummaryPreset('ai')).toBe('ai');
-    expect(resolveSummaryPreset('invalid')).toBe('default');
-    expect(resolveRolePreset('webFrontend')).toBe('web');
-    expect(resolveRolePreset('reactNative')).toBe('mobile');
-    expect(resolveRolePreset('aiFrontend')).toBe('ai');
-
+  it('builds the opening intro from the default profile', () => {
     const defaultSummary = getSummaryIntroduction('ko');
     const defaultMetricLabels = defaultSummary.metrics?.map((metric) => metric.label) ?? [];
 
@@ -204,50 +178,5 @@ describe('resume data for web frontend applications', () => {
     expect(defaultMetricLabels).toContain('MAU (최대)');
     expect(defaultMetricLabels).toContain('평균 세션 길이');
     expect(defaultMetricLabels).toContain('구글 플레이 엔터테인먼트');
-  });
-
-  it('resolves role-specific tailored views while preserving explicit query overrides', () => {
-    expect(resolveTailoredView(new URLSearchParams('role=webFrontend'))).toEqual({
-      summaryPreset: 'web',
-      projectIds: ['camerafi_studio', 'today_weather', 'web_viewer', 'admin_dashboard'],
-    });
-    expect(resolveTailoredView(new URLSearchParams('role=reactNative'))).toEqual({
-      summaryPreset: 'rn',
-      projectIds: ['aira', 'onelinebank_rebuild', 'today_weather', 'day_planner'],
-    });
-    expect(resolveTailoredView(new URLSearchParams('role=aiFrontend'))).toEqual({
-      summaryPreset: 'ai',
-      projectIds: ['aira', 'nextjs_portfolio', 'agentic_workflow', 'today_weather'],
-    });
-    expect(
-      resolveTailoredView(new URLSearchParams('role=ai&summary=web&projects=web_viewer')),
-    ).toEqual({
-      summaryPreset: 'web',
-      projectIds: ['web_viewer'],
-    });
-  });
-
-  it('uses application link overrides when query params are absent', () => {
-    expect(
-      resolveTailoredView(new URLSearchParams(), {
-        projectIds: ['today_weather', 'camerafi_studio'],
-        role: 'web',
-        summaryPreset: 'ops-data',
-      }),
-    ).toEqual({
-      summaryPreset: 'ops-data',
-      projectIds: ['today_weather', 'camerafi_studio'],
-    });
-
-    expect(
-      resolveTailoredView(new URLSearchParams('summary=ai&projects=aira'), {
-        projectIds: ['today_weather'],
-        role: 'web',
-        summaryPreset: 'ops-data',
-      }),
-    ).toEqual({
-      summaryPreset: 'ai',
-      projectIds: ['aira'],
-    });
   });
 });

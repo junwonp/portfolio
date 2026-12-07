@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import HomePage from '@/components/portfolio/home/HomePage';
-import { createHomePageData, resolveHomeTailoredViewFromOverride } from '@/lib/portfolio/homePage';
+import { createHomePageData } from '@/lib/portfolio/homePage';
 import { getShortUrlMetadata } from '@/lib/portfolio/metadata';
 import { getActiveApplicationLinkBySlug } from '@/lib/server/application-links/store';
 import { getDb } from '@/lib/server/infrastructure/database';
@@ -42,12 +42,8 @@ export default async function ShortUrlPage({ params }: ShortUrlPageProps) {
     notFound();
   }
 
-  const tailoredView = resolveHomeTailoredViewFromOverride({
-    projectIds: applicationLink.projectIds,
-    role: applicationLink.role,
-    summaryPreset: applicationLink.summaryPreset,
-  });
-  const data = createHomePageData({ locale, tailoredView });
+  // The link only has to be valid; every visitor sees the same home page.
+  const data = createHomePageData({ locale });
 
   return <HomePage data={data} />;
 }

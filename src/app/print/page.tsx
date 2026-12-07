@@ -6,7 +6,7 @@ import {
   applicationProjectCatalog,
   normalizeApplicationProjectIdentifiers,
 } from '@/lib/portfolio/catalog';
-import { defaultSelectedProjectIds } from '@/lib/portfolio/homePage';
+import { featuredProjectIds } from '@/lib/portfolio/homePage';
 import { type RolePresetId, rolePresets } from '@/lib/portfolio/resume';
 import { getActiveApplicationLinkBySlug } from '@/lib/server/application-links/store';
 import { getApplicationLinkUrl } from '@/lib/server/application-links/url';
@@ -30,7 +30,7 @@ export default async function PrintPage({ searchParams }: PrintPageProps) {
   const slug =
     typeof resolvedSearchParams.slug === 'string' ? resolvedSearchParams.slug : undefined;
 
-  let projectIds: readonly string[] = defaultSelectedProjectIds;
+  let projectIds: readonly string[] = featuredProjectIds;
   let companyName: string | undefined;
   let role: string | undefined;
 

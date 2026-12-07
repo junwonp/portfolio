@@ -21,13 +21,8 @@ interface Props {
 }
 
 export default function HomePage({ data }: Props) {
-  const { featuredProjectsMode, featuredWebProjects, labels, locale, navSections, resumeData } =
-    data;
+  const { featuredWebProjects, labels, locale, navSections, resumeData } = data;
   const { archives, otherExperiences, skills, workExperiences } = resumeData;
-  const featuredProjectsTitle =
-    featuredProjectsMode === 'role-fit'
-      ? labels.sectionFeaturedProjects
-      : labels.sectionSelectedProjects;
 
   const mobileHeader = (
     <MobileStickyHeader
@@ -62,7 +57,10 @@ export default function HomePage({ data }: Props) {
                 delay={90}
                 aria-labelledby="section-featured-heading"
               >
-                <SectionHeading id="section-featured-heading" title={featuredProjectsTitle} />
+                <SectionHeading
+                  id="section-featured-heading"
+                  title={labels.sectionSelectedProjects}
+                />
                 <ProjectSpotlightList
                   experiences={featuredWebProjects}
                   labels={labels}

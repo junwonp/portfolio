@@ -21,6 +21,11 @@ const mocks = vi.hoisted(() => ({
       content: { ko: { description: '포트폴리오 사이트', title: 'Next.js 포트폴리오' } },
       id: 'nextjs_portfolio',
     },
+    {
+      content: { ko: { description: '임베드 챗봇 위젯', title: '한양대 챗봇' } },
+      id: 'hanyang_chatbot',
+      skills: ['React'],
+    },
   ],
 }));
 vi.mock('@/lib/server/infrastructure/database', () => ({ getDb: mocks.db }));
@@ -62,9 +67,10 @@ const activeLink = (overrides: Partial<ApplicationLink> = {}): ApplicationLink =
 
 const db = { prepare: vi.fn() };
 
+// camerafi_studio is absent from the fixture, so it exercises the skip branch.
 const defaultProjects: PrintProject[] = [
   { description: 'AI 챗봇 앱', skills: ['React Native'], title: 'Aira' },
-  { description: '날씨 앱', skills: ['TypeScript'], title: '오늘의 날씨' },
+  { description: '임베드 챗봇 위젯', skills: ['React'], title: '한양대 챗봇' },
   { description: '포트폴리오 사이트', skills: [], title: 'Next.js 포트폴리오' },
 ];
 

@@ -30,11 +30,7 @@ import { LocaleProvider } from '@/lib/contexts/LocaleContext';
 import { createHomePageData } from '@/lib/portfolio/homePage';
 import type { HomePageData } from '@/lib/portfolio/homeTypes';
 
-const createData = (): HomePageData =>
-  createHomePageData({
-    locale: 'ko',
-    tailoredView: { projectIds: [], summaryPreset: 'default' },
-  });
+const createData = (): HomePageData => createHomePageData({ locale: 'ko' });
 
 const renderHome = (data: HomePageData): string =>
   renderToStaticMarkup(
@@ -68,24 +64,11 @@ describe('HomePage', () => {
     expect(html).toMatch(/--enter-delay:\s*180ms/);
   });
 
-  it('titles the featured section from the selected-projects label in the default view', () => {
+  it('titles the featured section from the selected-projects label', () => {
     const data = createData();
     const html = renderHome(data);
 
-    expect(data.featuredProjectsMode).toBe('selected');
     expect(html).toContain(data.labels.sectionSelectedProjects);
-    expect(html).not.toContain(data.labels.sectionFeaturedProjects);
-  });
-
-  it('titles the featured section from the role-fit label when the view is tailored', () => {
-    const data = createHomePageData({
-      locale: 'ko',
-      tailoredView: { projectIds: ['today_weather'], summaryPreset: 'default' },
-    });
-    const html = renderHome(data);
-
-    expect(data.featuredProjectsMode).toBe('role-fit');
-    expect(html).toContain(data.labels.sectionFeaturedProjects);
   });
 
   it('passes the resume data into the dynamic skills and work sections once', () => {

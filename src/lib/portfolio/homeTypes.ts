@@ -100,7 +100,6 @@ export interface HeroProof {
 
 export interface HomePageData {
   featuredWebProjects: OtherExperienceProps[];
-  featuredProjectsMode: 'role-fit' | 'selected';
   heroProof: HeroProof | null;
   labels: Labels;
   locale: Language;

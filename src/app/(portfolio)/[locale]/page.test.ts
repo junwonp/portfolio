@@ -18,17 +18,10 @@ import Home, { generateMetadata } from './page';
 
 const params = (locale: string) => ({
   params: Promise.resolve({ locale }),
-  searchParams: Promise.resolve({}),
 });
 
-const renderHome = async (
-  locale: string,
-  searchParams: Record<string, string | string[] | undefined> = {},
-) => {
-  const element = await Home({
-    params: Promise.resolve({ locale }),
-    searchParams: Promise.resolve(searchParams),
-  });
+const renderHome = async (locale: string) => {
+  const element = await Home(params(locale));
 
   if (!isValidElement<{ data: HomePageData }>(element)) {
     throw new Error('expected the home route to render the HomePage component');
@@ -65,17 +58,16 @@ describe('home route metadata', () => {
 });
 
 describe('Home', () => {
-  it('renders the home page with the default selected projects when no query is given', async () => {
+  it('renders the home page with the fixed featured projects', async () => {
     const element = await renderHome('ko');
 
     expect(element.type).toBe(mocks.homePage);
     expect(element.props.data.locale).toBe('ko');
-    expect(element.props.data.featuredProjectsMode).toBe('selected');
     expect(element.props.data.featuredWebProjects.map((item) => item.project[0].id)).toEqual([
       'aira',
-      'today_weather',
+      'hanyang_chatbot',
+      'camerafi_studio',
       'nextjs_portfolio',
-      'kftc_platform',
     ]);
     expect(element.props.data.navSections).toContainEqual({
       id: 'section-featured',
@@ -91,22 +83,6 @@ describe('Home', () => {
     expect(element.props.data.navSections).toContainEqual({
       id: 'section-featured',
       label: getLabels('en').sectionSelectedProjects,
-    });
-  });
-
-  it('resolves a role query into the role-fit featured project mode', async () => {
-    const element = await renderHome('ko', { role: 'ai' });
-
-    expect(element.props.data.featuredProjectsMode).toBe('role-fit');
-    expect(element.props.data.featuredWebProjects.map((item) => item.project[0].id)).toEqual([
-      'aira',
-      'nextjs_portfolio',
-      'agentic_workflow',
-      'today_weather',
-    ]);
-    expect(element.props.data.navSections).toContainEqual({
-      id: 'section-featured',
-      label: getLabels('ko').sectionFeaturedProjects,
     });
   });
 

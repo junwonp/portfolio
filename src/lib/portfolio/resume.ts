@@ -40,20 +40,6 @@ export const rolePresetIds = ['web', 'mobile', 'ai'] as const;
 
 export type RolePresetId = (typeof rolePresetIds)[number];
 
-const summaryPresetAliases: Partial<Record<string, SummaryPresetId>> = {
-  opsData: 'ops-data',
-  webRn: 'web-rn',
-};
-
-const rolePresetAliases: Partial<Record<string, RolePresetId>> = {
-  aiFrontend: 'ai',
-  frontend: 'web',
-  mobileFrontend: 'mobile',
-  reactNative: 'mobile',
-  rn: 'mobile',
-  webFrontend: 'web',
-};
-
 export const rolePresets: Record<
   RolePresetId,
   { projectIds: readonly ProjectId[]; summary: SummaryPresetId }
@@ -134,51 +120,6 @@ export const normalizeSummaryPresetMetadata = (
 export const summaryMetadata: Record<Language, SummaryPresetMetadata> = {
   en: normalizeSummaryPresetMetadata(defaultProfile.en, 'en', 'default'),
   ko: normalizeSummaryPresetMetadata(defaultProfile.ko, 'ko', 'default'),
-};
-
-export const resolveSummaryPreset = (value: string | null): SummaryPresetId => {
-  if (!value) return 'default';
-  const normalized = summaryPresetAliases[value] ?? value;
-
-  return summaryPresetIds.includes(normalized as SummaryPresetId)
-    ? (normalized as SummaryPresetId)
-    : 'default';
-};
-
-export const resolveRolePreset = (value: string | null): RolePresetId | null => {
-  if (!value) return null;
-  const normalized = rolePresetAliases[value] ?? value;
-
-  return rolePresetIds.includes(normalized as RolePresetId) ? (normalized as RolePresetId) : null;
-};
-
-export interface TailoredViewOverride {
-  projectIds?: string[];
-  role?: RolePresetId | null;
-  summaryPreset?: SummaryPresetId;
-}
-
-export const resolveTailoredView = (
-  searchParams: URLSearchParams,
-  override?: TailoredViewOverride | null,
-): { projectIds: string[]; summaryPreset: SummaryPresetId } => {
-  const rolePreset = resolveRolePreset(searchParams.get('role'));
-  const overrideRoleConfig = override?.role ? rolePresets[override.role] : null;
-  const roleConfig = rolePreset
-    ? rolePresets[rolePreset]
-    : (overrideRoleConfig ?? (override?.role ? rolePresets[override.role] : null));
-  const explicitProjectIds = resolveFeaturedProjectIds(searchParams);
-  const hasSummaryParam = searchParams.has('summary');
-
-  return {
-    projectIds:
-      explicitProjectIds.length > 0
-        ? explicitProjectIds
-        : [...(override?.projectIds ?? roleConfig?.projectIds ?? [])],
-    summaryPreset: hasSummaryParam
-      ? resolveSummaryPreset(searchParams.get('summary'))
-      : (override?.summaryPreset ?? roleConfig?.summary ?? 'default'),
-  };
 };
 
 export interface ResumeData {
@@ -323,23 +264,6 @@ export const getSummaryIntroduction = (lang: Language): IntroductionProps => {
     ...introductions[lang],
     ...summaryMetadata[lang],
   };
-};
-
-export const resolveFeaturedProjectIds = (searchParams: URLSearchParams): string[] => {
-  const values = [
-    ...searchParams.getAll('projects'),
-    ...searchParams.getAll('projectIds'),
-    ...searchParams.getAll('projectId'),
-  ];
-
-  const ids = values.flatMap((value) =>
-    value
-      .split(',')
-      .map((id) => id.trim())
-      .filter(Boolean),
-  );
-
-  return Array.from(new Set(ids));
 };
 
 export const getFeaturedWebProjects = (
