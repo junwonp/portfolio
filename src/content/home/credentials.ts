@@ -21,7 +21,7 @@ export const credentials = {
         ko: { label: 'TOPCIT 수준 3' },
       },
       id: 'topcit',
-      link: '/certificates/topcit.pdf',
+      link: '/api/assets/topcit.pdf',
     },
     {
       content: {
@@ -29,7 +29,7 @@ export const credentials = {
         ko: { label: '리눅스마스터 2급' },
       },
       id: 'linux_master',
-      link: '/certificates/linux-master-2.pdf',
+      link: '/api/assets/linux-master-2.pdf',
     },
   ] satisfies (LocalizedRecord<CertificateContent> & { id: string; link: string })[],
   education: [

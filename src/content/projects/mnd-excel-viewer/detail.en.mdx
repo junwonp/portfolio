@@ -11,7 +11,7 @@ date: '2020-08 ~ 2020-10'
 metrics:
   [
     { value: '2 Views', label: 'Grid + Text' },
-    { value: '1K+ Rows', label: 'Rebuilt Fixtures' },
+    { value: '1K+ Rows', label: 'Real documents' },
     { value: '2D', label: 'Range Selection' },
   ]
 techStack:
@@ -35,7 +35,7 @@ featuredSkills:
 summaryDetails:
   [
     '**[Dual Viewer Scope]** Built both an Excel-style grid viewer and a line-based text viewer, separating container interaction logic from pure rendering components.',
-    '**[Safe Scale Evidence]** Recreated large-document fixtures with **1,000+ rows** to validate virtual scrolling, selection anchors, and heavy-document rendering without exposing private data.',
+    '**[Large Documents]** Kept virtual scrolling, selection anchors, and heavy-document rendering smooth on **real documents of 1,000+ rows**.',
     '**[High-Performance Virtualization]** Used **react-window** for large grid rows and **react-virtualized** for variable-height text lines, keeping scroll and selection responsive under heavy documents.',
     '**[2D Selection UX]** Implemented rectangular cell selection, reverse line-range normalization, and multi-region drag updates with real-time visual feedback.',
     '**[Real-time Collaboration]** Integrated **Socket.IO** for shared highlights and comments, plus a mock socket layer for development in restricted intranet environments.',
@@ -61,7 +61,7 @@ I built a **spreadsheet-style grid** on `react-table` plus a **line-based text v
 
 > For security and confidentiality I cannot share the work context or original repository; this page covers implementation only. Code snippets are reconstructed excerpts.
 
-**Public scale summary:** the viewer covered two document modes — an Excel-like grid and a line-based text reader. Without exposing original data, I validated virtual scrolling, selection anchors, and heavy-document rendering with **reconstructed fixtures of 1,000+ rows**. The main interaction model combined rectangular cell selection, reverse text-range normalization, multi-region highlights, and Socket.IO-based shared annotations.
+**Public scale summary:** the viewer covered two document modes — an Excel-like grid and a line-based text reader. The real documents ran past 1,000 rows, and virtual scrolling, selection anchors, and heavy-document rendering were built to hold up at that size. The original data is not shared. The main interaction model combined rectangular cell selection, reverse text-range normalization, multi-region highlights, and Socket.IO-based shared annotations.
 
 <MermaidDiagram
   chart={viewerChart}
