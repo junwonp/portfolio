@@ -49,7 +49,21 @@ import ProjectTechStack from '@/components/portfolio/project-detail/ProjectTechS
       tag: 'Architecture',
       accent: true,
       title: 'Shadow DOM 기반 임베드 위젯 — 호스트 페이지와의 스타일 격리',
-      detail: `위젯 전체를 <code>attachShadow({ mode: 'closed' })</code> Shadow Root 안에 렌더링하고, styled-components의 <code>StyleSheetManager</code>로 스타일 태그를 Shadow Root 내부에 주입했습니다. 폰트·UI 라이브러리까지 Shadow Root 안에서 로드해 호스트 사이트 CSS와의 선택자 충돌을 줄였습니다. <code>window.orca.setup(websiteId)</code> 글로벌 SDK 인터페이스를 설계해 웹사이트 ID만으로 위젯이 자가 구성되도록 했습니다.`,
+      detail: `위젯 전체를 <code>attachShadow({ mode: 'closed' })</code> Shadow Root 안에 렌더링하고, styled-components의 <code>StyleSheetManager</code>로 스타일 태그를 Shadow Root 내부에 주입했습니다. 폰트·UI 라이브러리까지 Shadow Root 안에서 로드해 호스트 사이트 CSS와의 선택자 충돌을 줄였습니다. <code>window.orca.setup(websiteId)</code> 글로벌 SDK 인터페이스를 설계해 웹사이트 ID만으로 위젯이 자가 구성되도록 했습니다.<br/><br/>아래 코드는 실제 구현을 재구성한 예시입니다.<br/><br/><pre class="language-ts"><code class="language-ts">function mountWidget(siteId) {
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    // closed 모드: 고객사 페이지의 스크립트와 CSS가 위젯 내부에 닿지 않는다
+    const shadow = host.attachShadow({ mode: 'closed' });
+
+    // styled-components가 head 대신 shadow root 안에 스타일을 넣도록 위치를 지정
+    const styleTarget = document.createElement('style');
+    shadow.appendChild(styleTarget);
+
+    createRoot(shadow).render(
+      createElement(StyleSheetManager, { target: styleTarget }, createElement(Widget, { siteId })),
+    );
+}
+</code></pre>`,
     },
     {
       tag: 'Server-Driven',

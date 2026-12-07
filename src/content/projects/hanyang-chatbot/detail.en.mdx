@@ -49,7 +49,21 @@ The hardest problem in third-party widgets, "never break, no matter which site i
       tag: 'Architecture',
       accent: true,
       title: 'Shadow DOM Embed Widget — Style Isolation from the Host Page',
-      detail: `Rendered the entire widget inside an <code>attachShadow({ mode: 'closed' })</code> Shadow Root and injected styled-components style tags into the Shadow Root via <code>StyleSheetManager</code>. Fonts and UI libraries also load inside the Shadow Root, reducing CSS selector collisions between host page styles and the widget UI. Designed a global <code>window.orca.setup(websiteId)</code> SDK so the widget self-configures from a website ID alone.`,
+      detail: `Rendered the entire widget inside an <code>attachShadow({ mode: 'closed' })</code> Shadow Root and injected styled-components style tags into the Shadow Root via <code>StyleSheetManager</code>. Fonts and UI libraries also load inside the Shadow Root, reducing CSS selector collisions between host page styles and the widget UI. Designed a global <code>window.orca.setup(websiteId)</code> SDK so the widget self-configures from a website ID alone.<br/><br/>The code below is a reconstructed example of the actual implementation.<br/><br/><pre class="language-ts"><code class="language-ts">function mountWidget(siteId) {
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    // closed mode: the host page's scripts and CSS cannot reach inside the widget
+    const shadow = host.attachShadow({ mode: 'closed' });
+
+    // Tell styled-components to inject styles into the shadow root, not the head
+    const styleTarget = document.createElement('style');
+    shadow.appendChild(styleTarget);
+
+    createRoot(shadow).render(
+      createElement(StyleSheetManager, { target: styleTarget }, createElement(Widget, { siteId })),
+    );
+}
+</code></pre>`,
     },
     {
       tag: 'Server-Driven',

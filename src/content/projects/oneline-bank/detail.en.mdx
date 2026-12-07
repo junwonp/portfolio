@@ -58,7 +58,23 @@ OnelineBank is a **conversational banking demo**: the user describes a transfer 
       tag: 'Core',
       accent: true,
       title: 'Conversational transfer: natural language → verified payment',
-      detail: `Chat messages resolve the recipient against <strong>saved alias accounts</strong> in the contact list, or extract <strong>bank, account, amount, and recipient</strong> with regex. A confirmation step and <strong>positive/negative reply sets</strong> drive the dialog: a negative reply cancels the transfer, and a failed <code>expo-local-authentication</code> check clears the pending transfer before the chat restarts. Parsing and bank-code mapping live under <code>features/remittance/utils</code>; <code>app/api/transfer+api.ts</code> implements an <strong>open-banking-shaped mock</strong> so the client calls <code>fetch('/api/transfer')</code> and secrets are never bundled in the app. The transfer is a single mock API call, and the mock API demos the confirmation, cancellation, and authentication steps before sending.`,
+      detail: `Chat messages resolve the recipient against <strong>saved alias accounts</strong> in the contact list, or extract <strong>bank, account, amount, and recipient</strong> with regex. A confirmation step and <strong>positive/negative reply sets</strong> drive the dialog: a negative reply cancels the transfer, and a failed <code>expo-local-authentication</code> check clears the pending transfer before the chat restarts. Parsing and bank-code mapping live under <code>features/remittance/utils</code>; <code>app/api/transfer+api.ts</code> implements an <strong>open-banking-shaped mock</strong> so the client calls <code>fetch('/api/transfer')</code> and secrets are never bundled in the app. The transfer is a single mock API call, and the mock API demos the confirmation, cancellation, and authentication steps before sending.<br/><br/>The code below is a reconstructed example of the actual implementation.<br/><br/><pre class="language-ts"><code class="language-ts">async function confirmTransfer(answer) {
+    const pending = pendingRef.current;
+    if (!pending) return 'Something went wrong. Please try again.';
+    if (!YES_WORDS.has(answer)) {
+      pendingRef.current = null;
+      return 'Transfer cancelled.';
+    }
+
+    // Call the transfer API only after biometric auth succeeds
+    const auth = await authenticateAsync();
+    pendingRef.current = null; // clear the pending state on success or failure
+    if (!auth.success) return 'Authentication failed.';
+
+    const result = await requestTransfer(pending);
+    return result.ok ? 'Transfer complete.' : 'Transfer failed.';
+}
+</code></pre>`,
     },
     {
       tag: 'Architecture',

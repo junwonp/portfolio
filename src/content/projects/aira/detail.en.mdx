@@ -74,19 +74,53 @@ My ownership covered product planning, frontend architecture, streaming chat UX,
       tag: 'Streaming',
       accent: true,
       title: 'Real-time streaming UI with live InfiniteQuery cache patching',
-      detail: `As AI chunks stream in, patches the <strong>TanStack Query InfiniteQuery cache directly per chunk</strong> — same <code>message-{index}</code> replaces content (typing effect), new index inserts a record. Manages <code>InfiniteData</code> immutable updates without Immer. A Zod <code>z.union</code> schema distinguishes content / final event types; <code>safeParse</code> failures skip the malformed chunk and record the error. Optimistic updates pre-insert user messages; on normal completion the final server response replaces the temporary messages and updates the session list previews, and on error the temporary messages are removed.`,
+      detail: `As AI chunks stream in, patches the <strong>TanStack Query InfiniteQuery cache directly per chunk</strong> — same <code>message-{index}</code> replaces content (typing effect), new index inserts a record. Manages <code>InfiniteData</code> immutable updates without Immer. A Zod <code>z.union</code> schema distinguishes content / final event types; <code>safeParse</code> failures skip the malformed chunk and record the error. Optimistic updates pre-insert user messages; on normal completion the final server response replaces the temporary messages and updates the session list previews, and on error the temporary messages are removed.<br/><br/>The code below is a reconstructed example of the actual implementation.<br/><br/><pre class="language-ts"><code class="language-ts">// On each chunk, replace only the last message in the cache
+function applyChunk(cache, chunk) {
+    const id = 'stream-' + chunk.index;
+    const incoming = toAssistantMessage(id, chunk.text);
+    if (!cache) return { pages: [{ items: [incoming] }], pageParams: [undefined] };
+
+    const tail = cache.pages[cache.pages.length - 1];
+    const last = tail.items[tail.items.length - 1];
+    const items =
+      last?.id === id
+        ? [...tail.items.slice(0, -1), { ...last, text: chunk.text }] // same message: swap content
+        : [...tail.items, incoming]; // new message: append
+
+    return { ...cache, pages: [...cache.pages.slice(0, -1), { ...tail, items }] };
+}
+
+function onChunk(raw) {
+    const parsed = chunkSchema.safeParse(JSON.parse(raw));
+    if (!parsed.success) return; // skip malformed chunks
+    queryClient.setQueryData(chatKey(sessionId), (cache) => applyChunk(cache, parsed.data));
+}
+</code></pre>`,
     },
     {
       tag: 'Performance',
       accent: true,
       title: 'Smooth chat on low-end devices via FlashList + worklet keyboard',
-      detail: `Replaced <code>FlatList</code> with <strong>FlashList</strong> (view recycling) to render large chat logs. The keyboard worklet watches keyboard-open progress on the <strong>UI thread</strong>, and once it reaches the fully-open state (progress 1) it delegates <code>scrollToEnd</code> to the RN thread via <code>scheduleOnRN</code> to respect thread boundaries. <code>useInfiniteQuery</code> pages through history with cursor-based pagination.`,
+      detail: `Replaced <code>FlatList</code> with <strong>FlashList</strong> (view recycling) to render large chat logs. The keyboard worklet watches keyboard-open progress on the <strong>UI thread</strong>, and once it reaches the fully-open state (progress 1) it delegates <code>scrollToEnd</code> to the RN thread via <code>scheduleOnRN</code> to respect thread boundaries. <code>useInfiniteQuery</code> pages through history with cursor-based pagination.<br/><br/>The code below is a reconstructed example of the actual implementation.<br/><br/><pre class="language-ts"><code class="language-ts">useAnimatedReaction(
+    () => keyboardProgress.value,
+    (now, before) => {
+      // Once, when the keyboard is fully open: hand off to the RN thread and scroll
+      if (now === 1 && before !== 1) scheduleOnRN(scrollToBottom);
+    },
+);
+</code></pre>`,
     },
     {
       tag: 'Caching',
       accent: true,
       title: 'Instant app launch: MMKV-backed TanStack Query persistence',
-      detail: `Integrated <strong>TanStack Query</strong> persistence (<code>PersistQueryClientProvider</code>) with <strong>MMKV</strong> to display cached data immediately on launch — zero network wait. Separated MMKV into <code>document</code> / <code>cache</code> / <code>settings</code> instances for independent invalidation. On restore, persisted caches with a different uid are discarded, and logout explicitly clears stored and memory caches.`,
+      detail: `Integrated <strong>TanStack Query</strong> persistence (<code>PersistQueryClientProvider</code>) with <strong>MMKV</strong> to display cached data immediately on launch — zero network wait. Separated MMKV into <code>document</code> / <code>cache</code> / <code>settings</code> instances for independent invalidation. On restore, persisted caches with a different uid are discarded, and logout explicitly clears stored and memory caches.<br/><br/>The code below is a reconstructed example of the actual implementation.<br/><br/><pre class="language-ts"><code class="language-ts">const persistOptions = {
+    persister: mmkvPersister,
+    // Use the signed-in uid as the cache version.
+    // A cache saved by another account has a different version, so it is discarded.
+    buster: userId ?? undefined,
+};
+</code></pre>`,
     },
     {
       tag: 'Architecture',
@@ -96,7 +130,24 @@ My ownership covered product planning, frontend architecture, streaming chat UX,
     {
       tag: 'Migration',
       title: 'Data migration without loss: Realm → server',
-      detail: `When a privacy policy change forced a shift from local-first to server storage, uploaded each session in parallel and set the <strong>completion flag only after every upload succeeded</strong>. Local Realm data stays untouched until then, so if the app is killed or loses network midway, the next launch uploads everything again. A progress overlay showed the wait while the migration ran.`,
+      detail: `When a privacy policy change forced a shift from local-first to server storage, uploaded each session in parallel and set the <strong>completion flag only after every upload succeeded</strong>. Local Realm data stays untouched until then, so if the app is killed or loses network midway, the next launch uploads everything again. A progress overlay showed the wait while the migration ran.<br/><br/>The code below is a reconstructed example of the actual implementation.<br/><br/><pre class="language-ts"><code class="language-ts">async function migrateLocalChats() {
+    if (flags.get('chatsMigrated')) return; // already done
+
+    try {
+      await Promise.all(
+        localDb.sessions().map(async (session) => {
+          await uploadSession(session.id, session.messages);
+          onProgress(); // update the progress overlay
+        }),
+      );
+      // Mark complete only after every upload succeeds.
+      // On failure or a killed app, local data stays and the next launch uploads again.
+      flags.set('chatsMigrated', true);
+    } catch (error) {
+      reportError(error);
+    }
+}
+</code></pre>`,
     },
     {
       tag: 'Dx',

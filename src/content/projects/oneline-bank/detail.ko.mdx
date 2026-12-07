@@ -58,7 +58,23 @@ import ProjectTechStack from '@/components/portfolio/project-detail/ProjectTechS
       tag: 'Core',
       accent: true,
       title: '대화형 이체: 자연어 → 인증 결제',
-      detail: `채팅 메시지에서 수취인을 <strong>주소록에 저장한 별칭 계좌</strong>와 대조하거나, <strong>은행·계좌·금액·수취인</strong>을 정규식으로 직접 추출해 요청을 만듭니다. 확인 단계에서는 <strong>긍정/부정 응답 집합</strong>으로 대화를 이어 가고, 부정 응답이면 이체를 취소하며, <code>expo-local-authentication</code> 생체 인증에 실패하면 대기 중인 이체 요청을 비우고 처음으로 돌아갑니다. 파싱·은행 코드 매핑은 <code>features/remittance/utils</code>에 두고, <code>app/api/transfer+api.ts</code>에서 오픈뱅킹 형태의 <strong>목 API</strong>를 구현해 클라이언트는 <code>fetch('/api/transfer')</code>만 호출하므로 <strong>번들에 비밀 키를 넣지 않습니다.</strong> 이체는 목 API 한 번 호출로 끝나며, 목 API로 송금 전 확인·취소·인증 절차를 재현했습니다.`,
+      detail: `채팅 메시지에서 수취인을 <strong>주소록에 저장한 별칭 계좌</strong>와 대조하거나, <strong>은행·계좌·금액·수취인</strong>을 정규식으로 직접 추출해 요청을 만듭니다. 확인 단계에서는 <strong>긍정/부정 응답 집합</strong>으로 대화를 이어 가고, 부정 응답이면 이체를 취소하며, <code>expo-local-authentication</code> 생체 인증에 실패하면 대기 중인 이체 요청을 비우고 처음으로 돌아갑니다. 파싱·은행 코드 매핑은 <code>features/remittance/utils</code>에 두고, <code>app/api/transfer+api.ts</code>에서 오픈뱅킹 형태의 <strong>목 API</strong>를 구현해 클라이언트는 <code>fetch('/api/transfer')</code>만 호출하므로 <strong>번들에 비밀 키를 넣지 않습니다.</strong> 이체는 목 API 한 번 호출로 끝나며, 목 API로 송금 전 확인·취소·인증 절차를 재현했습니다.<br/><br/>아래 코드는 실제 구현을 재구성한 예시입니다.<br/><br/><pre class="language-ts"><code class="language-ts">async function confirmTransfer(answer) {
+    const pending = pendingRef.current;
+    if (!pending) return '오류가 발생했습니다. 다시 시도해 주세요.';
+    if (!YES_WORDS.has(answer)) {
+      pendingRef.current = null;
+      return '송금을 취소했습니다.';
+    }
+
+    // 생체 인증이 성공해야만 송금 API를 부른다
+    const auth = await authenticateAsync();
+    pendingRef.current = null; // 성공·실패 어느 쪽이든 대기 상태를 비운다
+    if (!auth.success) return '인증에 실패했습니다.';
+
+    const result = await requestTransfer(pending);
+    return result.ok ? '송금을 완료했습니다.' : '송금에 실패했습니다.';
+}
+</code></pre>`,
     },
     {
       tag: 'Architecture',
