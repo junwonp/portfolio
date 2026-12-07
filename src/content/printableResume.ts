@@ -591,7 +591,7 @@ const awardsSection: ResumePageSection = {
       period: projectPeriod('nextjs-portfolio'),
       bullets: [
         [
-          '글로벌 엣지 환경에서 빠른 응답 속도와 서버 비용 0원을 달성하기 위해 Next.js 16과 vinext를 Cloudflare Workers에 배포하고, 방문 분석·단축 링크는 D1, 미디어는 R2, 캐시는 KV로 구성했습니다.',
+          '글로벌 엣지 환경에서 빠르게 응답하도록 Next.js 16과 vinext를 Cloudflare Workers에 배포하고, 방문 분석·단축 링크는 D1, 미디어는 R2, 캐시는 KV로 구성했습니다.',
         ],
       ],
     },

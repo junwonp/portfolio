@@ -95,7 +95,6 @@ The workflow runs on an agent harness built on opencode + oh-my-openagent. The h
 
 - **An invisible analytics outage:** The CSP blocked the Cloudflare Web Analytics beacon, so visits were recorded as zero with no error. After allowing it, I locked the fix in with a test so it cannot break silently again.
 - **Tests that only passed:** Coverage was high, yet some tests did not fail when the source changed. Mutation testing found the weak assertions and they were strengthened. It confirmed that for AI-written tests, passing is not the same as verifying.
-- **One line of content breaking the whole site:** An apostrophe in an MDX frontmatter sentence broke the YAML so the entire project catalog failed to load, and the pre-commit tests caught it.
 
 ## Retrospective
 

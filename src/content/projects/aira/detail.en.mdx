@@ -40,7 +40,7 @@ summaryDetails:
     '**[Cross-Platform Architecture]** Supported Android, iOS, and Web simultaneously from a single codebase using **Expo Router**. Separated platform-specific Contexts via `.web.tsx` file extensions to prevent native-only packages from leaking into the web bundle. Auto-bound **Unistyles** tokens to React Navigation `ThemeProvider` for synchronized theme switching.',
     '**[Design Token System]** Implemented numeric-scale color palettes and dark/light/auto themes with **Unistyles**. An MMKV synchronous read grabs the theme value before the first render, reducing restart flicker. Applied fontScale clamping (1–1.2) for accessibility-safe layouts.',
     '**[UX-Centric Monetization]** Designed **Native Ads** UI to prevent CLS and monitored drop-off rates to achieve revenue growth without compromising the user experience.',
-    '**[Service Stability]** Built a precise error tracking environment by integrating Sentry and dSYM, and rolled back to the previous patch version whenever an Expo package update caused problems in production.',
+    '**[Service Stability]** Built a precise error tracking environment by integrating Sentry and dSYM, and rolled back to the previous version whenever a package update (keyboard handling, in-app purchases, Expo) caused problems in production.',
     '**[Operational Efficiency]** Built CI/CD pipelines using **EAS** and **GitHub Actions** (automated Android internal test track deployment, iOS TestFlight) and established a device compatibility testing process via **Samsung Test Lab**.',
   ]
 ---
@@ -209,14 +209,7 @@ Initially, I tried accumulating stream chunks in local `useState` and refetching
 
 When adding web support later, native-only packages (the in-app purchase SDK, `react-native-google-mobile-ads`) leaked into the web bundle causing runtime errors. I resolved this with platform-specific Context separation using Metro's file extension resolution rules (`.web.tsx` priority), but knowing this pattern from the project's inception would have eliminated refactoring costs entirely.
 
-### 3. The MMKV + PersistQueryClientProvider `buster` Combination
-
-Initially, I manually called `queryClient.clear()` on logout. Then I discovered cases where the cache wasn't fully cleared due to component unmount timing issues. So on restore, persisted caches with a different uid are discarded, and logout explicitly clears stored and memory caches. Storage is cleared with `cacheStorage.clearAll()` and memory with `queryClient.clear()`.
-
-### 4. Reanimated Worklet Boundaries Must Be Strictly Observed
-
-Directly calling `FlashList.scrollToEnd()` inside a `useAnimatedReaction` callback caused crashes. Worklets run on the UI thread, and `scrollToEnd` is a JS/RN thread API — crossing thread boundaries is not allowed. After delegating to the RN thread via `scheduleOnRN`, it worked stably.
-### 5. The Boundary of Over-Engineering
+### 3. The Boundary of Over-Engineering
 
 Ideally, I thought writing perfect code was always best. However, running a startup taught me that **"excessive technical investment in unverified features can be a business risk."**
 
@@ -224,7 +217,7 @@ For example, I did not add runtime validation to every API response. Zod went on
 
 I acquired a **flexible engineering mindset**, not giving up on code quality, but **strategically deciding the allowable range of technical debt according to the service's growth stage (MVP vs. Scale-up)** and focusing on verifying core values.
 
-### 6. Understanding Business Models and Cost Structures
+### 4. Understanding Business Models and Cost Structures
 
 AI services have high cost structures (GPU/API costs). On the other hand, ad-based B2C models had limitations in increasing revenue per user (ARPU).
 I realized that even technically superior services are hard to sustain without a **solid Business Model** to cover high operating costs. Through this, I deeply understood that developers must **consider cost efficiency and revenue structure beyond just technical implementation.**
