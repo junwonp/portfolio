@@ -70,7 +70,7 @@ describe('createHomePageData', () => {
       'web_viewer',
     ]);
     expect(data.featuredProjectsMode).toBe('role-fit');
-    expect(data.summaryIntroduction.tagline).toContain('확장 가능한 웹 제품');
+    expect(data.summaryIntroduction.tagline).toContain('제품의 시작부터 성장까지');
     expect(data.navSections).toContainEqual({
       id: 'section-featured',
       label: '직무 적합 프로젝트',

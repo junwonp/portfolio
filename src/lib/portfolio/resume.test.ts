@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { defaultProfile, profilePresets } from '@/content/home/profile';
+import { defaultProfile } from '@/content/home/profile';
 import {
   getFeaturedWebProjects,
   getResumeData,
@@ -10,8 +10,7 @@ import {
   resolveRolePreset,
   resolveSummaryPreset,
   resolveTailoredView,
-  summaryPresetIds,
-  summaryPresetMetadata,
+  summaryMetadata,
 } from '@/lib/portfolio/resume';
 
 describe('resume data for web frontend applications', () => {
@@ -33,45 +32,14 @@ describe('resume data for web frontend applications', () => {
     expect(metricLabels).toContain('구글 플레이 엔터테인먼트');
   });
 
-  it('surfaces web frontend metrics in the ops-data summary preset', () => {
-    const summary = getSummaryIntroduction('ko', 'ops-data');
-    const metricLabels = summary.metrics?.map((metric) => metric.label) ?? [];
+  it('uses the default profile as the only summary in every locale', () => {
+    expect(summaryMetadata).toEqual({ en: defaultProfile.en, ko: defaultProfile.ko });
 
-    expect(summary.tagline).toContain('대량 데이터 화면과 운영 도구');
-    expect(metricLabels).toContain('가상화 그리드');
-    expect(metricLabels).toContain('번들 감량 (324→277KB)');
-    expect(metricLabels).toContain('MAU (최대)');
-  });
-
-  it('maps every visible localized summary preset to its frontmatter', () => {
-    expect(summaryPresetMetadata).toEqual({
-      en: {
-        default: defaultProfile.en,
-        'ops-data': profilePresets.en['ops-data'],
-        web: profilePresets.en.web,
-        rn: profilePresets.en.rn,
-        'web-rn': profilePresets.en['web-rn'],
-        ai: profilePresets.en.ai,
-      },
-      ko: {
-        default: defaultProfile.ko,
-        'ops-data': profilePresets.ko['ops-data'],
-        web: profilePresets.ko.web,
-        rn: profilePresets.ko.rn,
-        'web-rn': profilePresets.ko['web-rn'],
-        ai: profilePresets.ko.ai,
-      },
-    });
-  });
-
-  it('returns a non-empty tagline and pillars for every localized summary preset', () => {
     for (const locale of ['en', 'ko'] as const) {
-      for (const preset of summaryPresetIds) {
-        const summary = getSummaryIntroduction(locale, preset);
+      const summary = getSummaryIntroduction(locale);
 
-        expect(summary.tagline.trim()).not.toBe('');
-        expect(summary.pillars?.length).toBeGreaterThan(0);
-      }
+      expect(summary.tagline).toBe(defaultProfile[locale].tagline);
+      expect(summary.pillars).toEqual(defaultProfile[locale].pillars);
     }
   });
 
@@ -236,13 +204,6 @@ describe('resume data for web frontend applications', () => {
     expect(defaultMetricLabels).toContain('MAU (최대)');
     expect(defaultMetricLabels).toContain('평균 세션 길이');
     expect(defaultMetricLabels).toContain('구글 플레이 엔터테인먼트');
-    expect(getSummaryIntroduction('ko', 'ops-data').pillars?.[0].title).toBe('대용량 데이터 뷰');
-    expect(getSummaryIntroduction('ko', 'web').pillars?.[0].title).toBe('제품형 UI 시스템');
-    expect(getSummaryIntroduction('en', 'rn').pillars?.[0].title).toBe('Cross-Platform Mobile');
-    expect(getSummaryIntroduction('en', 'web-rn').pillars?.[0].title).toBe(
-      'Shared Code Architecture',
-    );
-    expect(getSummaryIntroduction('ko', 'ai').pillars?.[0].title).toBe('엔지니어가 통제하는 AI');
   });
 
   it('resolves role-specific tailored views while preserving explicit query overrides', () => {

@@ -104,7 +104,7 @@ export const createHomePageData = ({
   const featuredProjectIds =
     featuredProjectsMode === 'role-fit' ? tailoredView.projectIds : defaultSelectedProjectIds;
   const featuredWebProjects = getFeaturedWebProjects(locale, featuredProjectIds);
-  const summaryIntroduction = getSummaryIntroduction(locale, tailoredView.summaryPreset);
+  const summaryIntroduction = getSummaryIntroduction(locale);
   const navSections = [
     { id: 'section-intro', label: labels.sectionIntro },
     ...(featuredWebProjects.length > 0

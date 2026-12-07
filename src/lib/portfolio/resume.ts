@@ -1,5 +1,5 @@
 import { credentials } from '@/content/home/credentials';
-import { defaultProfile, type ProfileData, profilePresets } from '@/content/home/profile';
+import { defaultProfile, type ProfileData } from '@/content/home/profile';
 import {
   careerCatalog,
   getProjectsByCareerId,
@@ -130,26 +130,10 @@ export const normalizeSummaryPresetMetadata = (
   };
 };
 
-export const summaryPresetMetadata: Record<
-  Language,
-  Record<SummaryPresetId, SummaryPresetMetadata>
-> = {
-  en: {
-    default: normalizeSummaryPresetMetadata(defaultProfile.en, 'en', 'default'),
-    'ops-data': normalizeSummaryPresetMetadata(profilePresets.en['ops-data'], 'en', 'ops-data'),
-    web: normalizeSummaryPresetMetadata(profilePresets.en.web, 'en', 'web'),
-    rn: normalizeSummaryPresetMetadata(profilePresets.en.rn, 'en', 'rn'),
-    'web-rn': normalizeSummaryPresetMetadata(profilePresets.en['web-rn'], 'en', 'web-rn'),
-    ai: normalizeSummaryPresetMetadata(profilePresets.en.ai, 'en', 'ai'),
-  },
-  ko: {
-    default: normalizeSummaryPresetMetadata(defaultProfile.ko, 'ko', 'default'),
-    'ops-data': normalizeSummaryPresetMetadata(profilePresets.ko['ops-data'], 'ko', 'ops-data'),
-    web: normalizeSummaryPresetMetadata(profilePresets.ko.web, 'ko', 'web'),
-    rn: normalizeSummaryPresetMetadata(profilePresets.ko.rn, 'ko', 'rn'),
-    'web-rn': normalizeSummaryPresetMetadata(profilePresets.ko['web-rn'], 'ko', 'web-rn'),
-    ai: normalizeSummaryPresetMetadata(profilePresets.ko.ai, 'ko', 'ai'),
-  },
+// One hero for every visitor; link presets only pick the /resume variant now.
+export const summaryMetadata: Record<Language, SummaryPresetMetadata> = {
+  en: normalizeSummaryPresetMetadata(defaultProfile.en, 'en', 'default'),
+  ko: normalizeSummaryPresetMetadata(defaultProfile.ko, 'ko', 'default'),
 };
 
 export const resolveSummaryPreset = (value: string | null): SummaryPresetId => {
@@ -334,13 +318,10 @@ export const getResumeData = (lang: Language): ResumeData => {
   };
 };
 
-export const getSummaryIntroduction = (
-  lang: Language,
-  preset: SummaryPresetId = 'default',
-): IntroductionProps => {
+export const getSummaryIntroduction = (lang: Language): IntroductionProps => {
   return {
     ...introductions[lang],
-    ...summaryPresetMetadata[lang][preset],
+    ...summaryMetadata[lang],
   };
 };
 
