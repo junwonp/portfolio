@@ -92,9 +92,16 @@ interface NavSection {
   label: string;
 }
 
+export interface HeroProof {
+  href: string;
+  label: string;
+  metrics: MetricItem[];
+}
+
 export interface HomePageData {
   featuredWebProjects: OtherExperienceProps[];
   featuredProjectsMode: 'role-fit' | 'selected';
+  heroProof: HeroProof | null;
   labels: Labels;
   locale: Language;
   navSections: NavSection[];

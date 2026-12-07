@@ -120,6 +120,38 @@ export const tagline = style({
   },
 });
 
+export const proof = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 'var(--space-xs)',
+  margin: 'var(--space-sm) 0 0',
+});
+
+export const proofSource = style({
+  alignSelf: 'flex-start',
+  color: 'var(--color-sub)',
+  fontSize: '0.8rem',
+  fontWeight: 600,
+  // Keeps the link at least 24px tall for touch while staying a one-line caption.
+  minHeight: '24px',
+  display: 'inline-flex',
+  alignItems: 'center',
+  textDecoration: 'none',
+
+  selectors: {
+    '&:hover, &:focus-visible': {
+      color: 'var(--color-primary)',
+    },
+  },
+});
+
+export const proofMetrics = style({
+  display: 'grid',
+  gap: '0.5rem',
+  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+  margin: 0,
+});
+
 export const pillars = style({
   display: 'flex',
   flexDirection: 'column',

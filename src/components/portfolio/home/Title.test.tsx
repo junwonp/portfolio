@@ -73,4 +73,35 @@ describe('Title', () => {
 
     expect(html).not.toContain(styles.pillars);
   });
+
+  it('renders the proof line as a link to its project followed by every metric in order', () => {
+    const html = renderToStaticMarkup(
+      <Title
+        name="Junwon Park"
+        role={roleText}
+        tagline="Tag"
+        proof={{
+          href: '/projects/aira',
+          label: 'aira · Frontend Lead',
+          metrics: [
+            { value: '23K', label: 'Peak MAU' },
+            { value: '$3,000', label: 'Monthly revenue' },
+          ],
+        }}
+      />,
+    );
+
+    expect(html).toContain('href="/projects/aira"');
+    expect(html).toContain('aira · Frontend Lead');
+    expect(html).toContain('<dl');
+    expect(html.indexOf('23K')).toBeLessThan(html.indexOf('$3,000'));
+    expect(html.indexOf('Tag')).toBeLessThan(html.indexOf('23K'));
+  });
+
+  it('omits the proof line when no proof is provided', () => {
+    const html = renderToStaticMarkup(<Title name="Junwon Park" role={roleText} tagline="Tag" />);
+
+    expect(html).not.toContain(styles.proof);
+    expect(html).not.toContain('<dl');
+  });
 });

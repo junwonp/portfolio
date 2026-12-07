@@ -1,5 +1,5 @@
-import { PROJECT_ID, type ProjectId } from '@/lib/portfolio/catalog';
-import type { HomePageData } from '@/lib/portfolio/homeTypes';
+import { getProjectMetadata, PROJECT_ID, type ProjectId } from '@/lib/portfolio/catalog';
+import type { HeroProof, HomePageData } from '@/lib/portfolio/homeTypes';
 import { getLabels } from '@/lib/portfolio/labels';
 import type { SummaryPresetId, TailoredViewOverride } from '@/lib/portfolio/resume';
 import {
@@ -8,7 +8,7 @@ import {
   getSummaryIntroduction,
   resolveTailoredView,
 } from '@/lib/portfolio/resume';
-import type { Language } from '@/lib/utils/language';
+import { getLocalizedPathname, type Language } from '@/lib/utils/language';
 
 export type PageSearchParamsRecord = Record<string, string | string[] | undefined>;
 
@@ -28,6 +28,21 @@ export const defaultSelectedProjectIds: readonly ProjectId[] = [
   PROJECT_ID.nextjsPortfolio,
   PROJECT_ID.kftcPlatform,
 ];
+
+// The hero proof line reads aira's frontmatter so its numbers never drift from the detail page.
+const HERO_PROOF_SLUG = 'aira';
+
+const getHeroProof = (locale: Language): HeroProof | null => {
+  const metadata = getProjectMetadata(HERO_PROOF_SLUG, locale);
+
+  if (!metadata?.metrics?.length) return null;
+
+  return {
+    href: getLocalizedPathname(`/projects/${HERO_PROOF_SLUG}`, locale),
+    label: `${metadata.title} · ${metadata.role}`,
+    metrics: metadata.metrics,
+  };
+};
 
 const getParamValues = (searchParams: PageSearchParamsRecord, key: string): string[] => {
   const value = searchParams[key];
@@ -127,6 +142,7 @@ export const createHomePageData = ({
   return {
     featuredProjectsMode,
     featuredWebProjects,
+    heroProof: getHeroProof(locale),
     labels,
     locale,
     navSections,

@@ -47,6 +47,7 @@ export default function HomePage({ data }: Props) {
         <Title
           name={data.summaryIntroduction.name}
           pillars={data.summaryIntroduction.pillars}
+          proof={data.heroProof}
           role={data.summaryIntroduction.role}
           tagline={data.summaryIntroduction.tagline}
         />

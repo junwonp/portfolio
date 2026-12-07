@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { getProjectMetadata } from '@/lib/portfolio/catalog';
 
 import {
   createHomePageData,
@@ -104,11 +105,32 @@ describe('createHomePageData', () => {
     expect(Object.keys(data).sort()).toEqual([
       'featuredProjectsMode',
       'featuredWebProjects',
+      'heroProof',
       'labels',
       'locale',
       'navSections',
       'resumeData',
       'summaryIntroduction',
     ]);
+  });
+
+  it('projects the hero proof line from the aira frontmatter in each locale', () => {
+    for (const [locale, href] of [
+      ['ko', '/projects/aira'],
+      ['en', '/en/projects/aira'],
+    ] as const) {
+      const aira = getProjectMetadata('aira', locale);
+      const { heroProof } = createHomePageData({
+        locale,
+        tailoredView: { summaryPreset: 'default', projectIds: [] },
+      });
+
+      expect(heroProof).toEqual({
+        href,
+        label: `${aira?.title} · ${aira?.role}`,
+        metrics: aira?.metrics,
+      });
+      expect(heroProof?.metrics.length).toBeGreaterThan(0);
+    }
   });
 });
