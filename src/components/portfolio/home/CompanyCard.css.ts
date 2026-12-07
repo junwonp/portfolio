@@ -1,7 +1,5 @@
 import { globalStyle, style } from '@vanilla-extract/css';
 
-import { projectItem } from './ProjectItem.css';
-
 export const companyWrapper = style({
   display: 'flex',
   flexDirection: 'column',
@@ -15,14 +13,6 @@ export const companyWrapper = style({
     },
   },
 });
-
-export const companyHeading = style({
-  color: 'inherit',
-  font: 'inherit',
-  margin: 0,
-});
-
-export const open = style({});
 
 export const companyCard = style({
   background: 'var(--color-basic-bg)',
@@ -39,12 +29,6 @@ export const companyCard = style({
       boxShadow: 'var(--shadow-card)',
       border: '0.5px solid rgba(255, 255, 255, 0.05)',
     },
-    [`&.${open}`]: {
-      boxShadow: 'var(--shadow-card-lifted)',
-    },
-    [`html.dark &.${open}`]: {
-      boxShadow: 'var(--shadow-card-lifted)',
-    },
   },
 
   '@media': {
@@ -55,34 +39,10 @@ export const companyCard = style({
 });
 
 export const companyHeader = style({
-  background: 'transparent',
-  border: 'none',
-  color: 'inherit',
-  cursor: 'pointer',
   display: 'flex',
   flexDirection: 'column',
   gap: 'var(--space-xs)',
-  font: 'inherit',
-  marginBottom: 0,
-  padding: 0,
-  textAlign: 'left',
   width: '100%',
-
-  selectors: {
-    '&::after': {
-      content: '""',
-      position: 'absolute',
-      top: 0,
-      right: 0,
-      bottom: 0,
-      left: 0,
-    },
-  },
-
-  ':focus-visible': {
-    outline: '2px solid var(--color-primary)',
-    outlineOffset: '-2px',
-  },
 });
 
 export const companyTop = style({
@@ -119,20 +79,6 @@ export const companyRight = style({
   fontSize: '0.9375rem',
 });
 
-export const companyInfoRow = style({
-  alignItems: 'center',
-  display: 'flex',
-  justifyContent: 'space-between',
-  width: '100%',
-  gap: 'var(--space-sm)',
-
-  '@media': {
-    '(max-width: 576px)': {
-      alignItems: 'flex-start',
-    },
-  },
-});
-
 export const roleLine = style({
   alignItems: 'center',
   color: 'var(--color-sub)',
@@ -161,46 +107,6 @@ export const roleSeparator = style({
   },
 });
 
-export const expandIndicator = style({
-  alignItems: 'center',
-  color: 'var(--color-sub)',
-  display: 'flex',
-  gap: 'var(--space-2xs)',
-  fontSize: '0.875rem',
-  fontWeight: 500,
-  transition: 'color 0.15s',
-
-  selectors: {
-    [`${companyHeader}:hover &`]: {
-      color: 'var(--color-primary)',
-    },
-  },
-});
-
-globalStyle(`${expandIndicator} span`, {
-  '@media': {
-    '(max-width: 576px)': {
-      display: 'none',
-    },
-  },
-});
-
-export const chevronIcon = style({
-  transition: 'transform 0.2s',
-  flexShrink: 0,
-  color: 'var(--color-sub)',
-
-  selectors: {
-    [`${companyHeader}:hover &`]: {
-      color: 'var(--color-primary)',
-    },
-    [`&.${open}`]: {
-      transform: 'rotate(180deg)',
-      color: 'var(--color-primary)',
-    },
-  },
-});
-
 export const highlights = style({
   display: 'flex',
   flexDirection: 'column',
@@ -216,9 +122,6 @@ globalStyle(`${highlights} li`, {
   display: 'flex',
   gap: '0.75rem',
   padding: 0,
-  // Keep list items in the static layer so the toggle button's stretched
-  // hit-area (::after) covers them; otherwise the global `ul li` position:relative wins.
-  position: 'static',
 });
 
 globalStyle(`${highlights} li:before`, {
@@ -242,26 +145,63 @@ export const highlightText = style({
   overflowWrap: 'anywhere',
 });
 
-export const projectList = style({
+export const projectLinks = style({
   borderTop: '0.5px solid var(--color-bg-divider)',
   display: 'flex',
   flexDirection: 'column',
+  gap: '0.25rem',
   listStyle: 'none',
-  margin: '0.75rem -1.5rem -1.5rem -1.5rem',
-  minWidth: 0,
+  margin: '1rem 0 0',
+  padding: '0.75rem 0 0',
+});
+
+export const projectRow = style({
+  alignItems: 'baseline',
+  display: 'flex',
+  gap: 'var(--space-sm)',
+  justifyContent: 'space-between',
   padding: 0,
-  position: 'relative',
-  zIndex: 1,
+
+  selectors: {
+    '&::before': {
+      display: 'none',
+    },
+  },
 
   '@media': {
     '(max-width: 576px)': {
-      margin: '0.5rem -1.25rem -1.25rem -1.25rem',
+      flexDirection: 'column',
+      gap: 0,
     },
   },
 });
 
-globalStyle(`${projectList} .${projectItem}`, {
-  borderTop: '0.5px solid var(--color-bg-divider)',
+export const projectTitle = style({
+  color: 'var(--color-bold)',
+  fontSize: '0.9375rem',
+  fontWeight: 600,
+  minWidth: 0,
+  overflowWrap: 'anywhere',
+});
+
+export const projectLink = style({
+  // 24px keeps the row a comfortable touch target without padding the list.
+  alignItems: 'center',
+  display: 'inline-flex',
+  minHeight: '24px',
+  textDecoration: 'none',
+
+  selectors: {
+    '&:hover, &:focus-visible': {
+      color: 'var(--color-primary)',
+    },
+  },
+});
+
+export const projectPeriod = style({
+  color: 'var(--color-sub)',
+  flexShrink: 0,
+  fontSize: '0.8125rem',
 });
 
 export const additionalLink = style({

@@ -1,7 +1,5 @@
 import { style } from '@vanilla-extract/css';
 
-import { projectItem } from './ProjectItem.css';
-
 export const badge = style({
   alignSelf: 'center',
   background: 'color-mix(in srgb, var(--color-primary) 10%, transparent)',
@@ -126,26 +124,12 @@ export const resumeHeader = style({
   padding: '1rem 0',
   width: '100%',
 
-  selectors: {
-    [`${projectItem} &`]: {
-      paddingLeft: '1.5rem',
-      paddingRight: '1.5rem',
-    },
-  },
-
   '@media': {
     '(max-width: 576px)': {
       padding: '0.875rem 0',
       flexDirection: 'column',
       alignItems: 'flex-start',
       gap: 'var(--space-xs)',
-
-      selectors: {
-        [`${projectItem} &`]: {
-          paddingLeft: '1.25rem',
-          paddingRight: '1.25rem',
-        },
-      },
     },
   },
 });
@@ -284,23 +268,9 @@ export const resumeBody = style({
   padding: '0 0 1.25rem 0',
   minWidth: 0,
 
-  selectors: {
-    [`${projectItem} &`]: {
-      paddingLeft: '1.5rem',
-      paddingRight: '1.5rem',
-    },
-  },
-
   '@media': {
     '(max-width: 576px)': {
       padding: '0 0 1.25rem 0',
-
-      selectors: {
-        [`${projectItem} &`]: {
-          paddingLeft: '1.25rem',
-          paddingRight: '1.25rem',
-        },
-      },
     },
   },
 });

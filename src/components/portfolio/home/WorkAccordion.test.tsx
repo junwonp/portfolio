@@ -42,25 +42,25 @@ const experiences: WorkExperienceProps[] = [
 ];
 
 describe('WorkAccordion', () => {
-  it('renders one collapsed company card per experience in the caller order', () => {
+  it('renders one always-open company card per experience in the caller order', () => {
     const html = renderToStaticMarkup(<WorkAccordion experiences={experiences} locale="ko" />);
 
     expect(html).toContain(styles.accordion);
     expect(html.indexOf('회사 에이')).toBeLessThan(html.indexOf('회사 비'));
-    expect(html.match(/aria-expanded="false"/g)).toHaveLength(2);
+    expect(html).not.toContain('aria-expanded');
     expect(html).toContain('프로젝트 에이');
     expect(html).toContain('프로젝트 비');
+    expect(html).not.toContain('에이 프로젝트 설명');
   });
 
-  it('localizes the expand affordance and the present badge through the locale labels', () => {
+  it('localizes the project list name and the present badge through the locale labels', () => {
     const koHtml = renderToStaticMarkup(<WorkAccordion experiences={experiences} locale="ko" />);
     const enHtml = renderToStaticMarkup(<WorkAccordion experiences={experiences} locale="en" />);
 
-    expect(koHtml).toContain(labelsMap.ko.showDetails);
+    expect(koHtml).toContain(`aria-label="${labelsMap.ko.sectionProjects}"`);
     expect(koHtml).toContain(labelsMap.ko.present);
-    expect(enHtml).toContain(labelsMap.en.showDetails);
+    expect(enHtml).toContain(`aria-label="${labelsMap.en.sectionProjects}"`);
     expect(enHtml).toContain(labelsMap.en.present);
-    expect(enHtml).not.toContain(labelsMap.ko.showDetails);
   });
 
   it('renders an empty accordion when there are no work experiences', () => {

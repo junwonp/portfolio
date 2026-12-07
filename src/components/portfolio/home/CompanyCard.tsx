@@ -1,95 +1,77 @@
 'use client';
 
-import { ChevronDown } from 'lucide-react';
-import { useId } from 'react';
+import Link from 'next/link';
 
 import Badge from '@/components/ui/Badge';
-import Collapse from '@/components/ui/Collapse';
 import OutboundLink from '@/components/ui/OutboundLink';
 import Period from '@/components/ui/Period';
 import RichText from '@/components/ui/RichText';
 import { cardSurface } from '@/components/ui/surface.css';
-import { reportInteraction } from '@/lib/analytics/analyticsTransport';
-import type { WorkExperienceProps } from '@/lib/portfolio/homeTypes';
+import type { ProjectItem, WorkExperienceProps } from '@/lib/portfolio/homeTypes';
 import type { Labels } from '@/lib/portfolio/labels';
-import { useAccordionState } from '@/lib/states/accordion';
 import { parseMarkdown } from '@/lib/utils/markdown';
 
 import * as styles from './CompanyCard.css';
-import ProjectItem from './ProjectItem';
 
 interface Props {
   exp: WorkExperienceProps;
-  isFiltered: boolean;
   labels: Labels;
 }
 
-export default function CompanyCard({ exp, isFiltered, labels }: Props) {
-  const { hasCompany, toggleCompany } = useAccordionState();
-  const isCompanyOpen = hasCompany(exp.companyName) || isFiltered;
-  const collapseId = useId();
+// Careers carry role and outcomes only; project descriptions live on the
+// featured cards and detail pages, so each project here is a single row.
+function ProjectLinkRow({ project }: { project: ProjectItem }) {
+  const period = (
+    <span className={styles.projectPeriod}>
+      <Period dateFrom={project.dateFrom} dateTo={project.dateTo} />
+    </span>
+  );
 
-  const handleToggle = () => {
-    if (!isFiltered) {
-      reportInteraction({
-        interactionType: 'accordion_company',
-        interactionLabel: exp.companyName,
-        action: isCompanyOpen ? 'close' : 'open',
-      });
-      toggleCompany(exp.companyName);
-    }
-  };
-
-  const renderAdditionalLink = () =>
-    exp.additional ? (
-      <OutboundLink href={exp.additional.link} className={styles.additionalLink}>
-        {exp.additional.label} →
-      </OutboundLink>
-    ) : null;
+  if (!project.detailLink) {
+    return (
+      <li className={styles.projectRow}>
+        <span className={styles.projectTitle}>{project.title}</span>
+        {period}
+      </li>
+    );
+  }
 
   return (
-    <li className={styles.companyWrapper}>
-      <div className={`${styles.companyCard} ${cardSurface} ${isCompanyOpen ? styles.open : ''}`}>
-        <h3 className={styles.companyHeading}>
-          <button
-            type="button"
-            className={styles.companyHeader}
-            onClick={handleToggle}
-            aria-controls={collapseId}
-            aria-expanded={isCompanyOpen}
-          >
-            <span className={styles.companyTop}>
-              <span className={styles.companyLeft}>
-                <span className={styles.companyName}>{exp.companyName}</span>
-                <span className={styles.badges}>
-                  {exp.titleBadge && <Badge text={exp.titleBadge} color="primary" />}
-                  {!exp.dateTo && <Badge text={labels.present} color="green" />}
-                </span>
-              </span>
-              <span className={`${styles.companyRight} ${styles.pcOnly}`}>
-                <Period dateFrom={exp.dateFrom} dateTo={exp.dateTo} />
-              </span>
-            </span>
+    <li className={styles.projectRow}>
+      <Link className={`${styles.projectTitle} ${styles.projectLink}`} href={project.detailLink}>
+        {project.title} →
+      </Link>
+      {period}
+    </li>
+  );
+}
 
-            <span className={styles.companyInfoRow}>
-              <span className={styles.roleLine}>
-                <span className={styles.role}>{exp.role}</span>
-                <span className={styles.roleSeparator}>·</span>
-                <span className={styles.periodCompact}>
-                  <Period dateFrom={exp.dateFrom} dateTo={exp.dateTo} />
-                </span>
+export default function CompanyCard({ exp, labels }: Props) {
+  return (
+    <li className={styles.companyWrapper}>
+      <div className={`${styles.companyCard} ${cardSurface}`}>
+        <div className={styles.companyHeader}>
+          <div className={styles.companyTop}>
+            <div className={styles.companyLeft}>
+              <h3 className={styles.companyName}>{exp.companyName}</h3>
+              <span className={styles.badges}>
+                {exp.titleBadge && <Badge text={exp.titleBadge} color="primary" />}
+                {!exp.dateTo && <Badge text={labels.present} color="green" />}
               </span>
-              <span className={styles.expandIndicator}>
-                <span>{isCompanyOpen ? labels.hideDetails : labels.showDetails}</span>
-                <ChevronDown
-                  size={20}
-                  strokeWidth={2}
-                  className={`${styles.chevronIcon} ${isCompanyOpen ? styles.open : ''}`}
-                />
-              </span>
+            </div>
+            <span className={`${styles.companyRight} ${styles.pcOnly}`}>
+              <Period dateFrom={exp.dateFrom} dateTo={exp.dateTo} />
             </span>
-          </button>
-        </h3>
+          </div>
+
+          <div className={styles.roleLine}>
+            <span className={styles.role}>{exp.role}</span>
+            <span className={styles.roleSeparator}>·</span>
+            <span className={styles.periodCompact}>
+              <Period dateFrom={exp.dateFrom} dateTo={exp.dateTo} />
+            </span>
+          </div>
+        </div>
 
         {exp.highlights && exp.highlights.length > 0 && (
           <ul className={styles.highlights}>
@@ -104,22 +86,19 @@ export default function CompanyCard({ exp, isFiltered, labels }: Props) {
           </ul>
         )}
 
-        {renderAdditionalLink()}
+        {exp.additional && (
+          <OutboundLink href={exp.additional.link} className={styles.additionalLink}>
+            {exp.additional.label} →
+          </OutboundLink>
+        )}
 
-        <Collapse id={collapseId} isOpen={isCompanyOpen}>
-          <ul className={styles.projectList}>
+        {exp.project.length > 0 && (
+          <ul className={styles.projectLinks} aria-label={labels.sectionProjects}>
             {exp.project.map((project) => (
-              <ProjectItem
-                key={`${project.id}:${project.title}`}
-                project={project}
-                companyName={exp.companyName}
-                detailsMode="compact"
-                isFiltered={isFiltered}
-                labels={labels}
-              />
+              <ProjectLinkRow key={`${project.id}:${project.title}`} project={project} />
             ))}
           </ul>
-        </Collapse>
+        )}
       </div>
     </li>
   );

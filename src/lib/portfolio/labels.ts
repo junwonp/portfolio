@@ -11,7 +11,6 @@ export interface Labels {
   errorOccurred: string;
   goBack: string;
   goHome: string;
-  hideDetails: string;
   goToGithubPage: string;
   goToGithubProfile: string;
   goToLinkedinPage: string;
@@ -27,7 +26,6 @@ export interface Labels {
   resumeTitle: string;
   sectionArchives: string;
   sectionSelectedProjects: string;
-  showDetails: string;
   sectionEducation: string;
   sectionIntro: string;
   sectionAwards: string;
@@ -63,7 +61,6 @@ export const labelsMap: Record<Language, Labels> = {
     errorOccurred: '오류가 발생했습니다',
     goBack: '← 뒤로',
     goHome: '홈으로 돌아가기',
-    hideDetails: '접기',
     goToGithubPage: 'GitHub 페이지로 이동',
     goToGithubProfile: 'GitHub 프로필로 이동',
     goToLinkedinPage: 'Linkedin 페이지로 이동',
@@ -79,7 +76,6 @@ export const labelsMap: Record<Language, Labels> = {
     resumeTitle: '포트폴리오',
     sectionArchives: '프로젝트 아카이브',
     sectionSelectedProjects: '대표 프로젝트',
-    showDetails: '상세보기',
     sectionEducation: '학력',
     sectionIntro: '소개',
     sectionAwards: '수상 및 프로젝트',
@@ -113,7 +109,6 @@ export const labelsMap: Record<Language, Labels> = {
     errorOccurred: 'An error occurred',
     goBack: '← Back',
     goHome: 'Go home',
-    hideDetails: 'Collapse',
     goToGithubPage: 'Go to Github page',
     goToGithubProfile: 'Go to Github profile',
     goToLinkedinPage: 'Go to Linkedin page',
@@ -129,7 +124,6 @@ export const labelsMap: Record<Language, Labels> = {
     resumeTitle: 'Portfolio',
     sectionArchives: 'Archives',
     sectionSelectedProjects: 'Selected Projects',
-    showDetails: 'Show details',
     sectionEducation: 'Education',
     sectionIntro: 'Introduction',
     sectionAwards: 'Awards & Projects',

@@ -1,11 +1,7 @@
 // @vitest-environment jsdom
 // @module-tag dom
-import { cleanup, render, screen } from '@testing-library/react';
-import { userEvent } from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-
-const reportInteraction = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/analytics/analyticsTransport', () => ({ reportInteraction }));
+import { cleanup, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import CompanyCard from '@/components/portfolio/home/CompanyCard';
 import type { WorkExperienceProps } from '@/lib/portfolio/homeTypes';
@@ -26,9 +22,19 @@ const experience: WorkExperienceProps = {
     {
       id: 'project-a',
       title: '프로젝트 에이',
-      dateFrom: '2019-01',
+      dateFrom: '2019-03',
+      dateTo: '2020-01',
       description: '프로젝트 에이 설명',
       detail: [],
+      detailLink: '/projects/project-a',
+      skills: ['React'],
+    },
+    {
+      id: 'project-b',
+      title: '프로젝트 비',
+      dateFrom: '2021-05',
+      description: '프로젝트 비 설명',
+      detail: ['프로젝트 비 상세'],
     },
   ],
 };
@@ -37,17 +43,12 @@ afterEach(() => {
   cleanup();
 });
 
-describe('CompanyCard closed state', () => {
+describe('CompanyCard', () => {
   it('renders the company header with role, period, badge, highlights, and additional link', () => {
-    const { container } = render(
-      <CompanyCard exp={experience} isFiltered={false} labels={labelsMap.ko} />,
-    );
+    render(<CompanyCard exp={experience} labels={labelsMap.ko} />);
 
-    const header = screen.getByRole('button', { name: /회사 에이/ });
-    expect(header).toHaveAttribute('aria-expanded', 'false');
-    expect(document.getElementById(header.getAttribute('aria-controls') ?? '')).not.toBeNull();
+    expect(screen.getByRole('heading', { level: 3, name: /회사 에이/ })).toBeInTheDocument();
     expect(screen.getByText('정규직')).toBeInTheDocument();
-    expect(screen.getAllByText('2019. 01').length).toBeGreaterThan(0);
     expect(screen.getAllByText('2022. 02').length).toBe(2);
     expect(screen.getByText('Frontend Engineer')).toBeInTheDocument();
     expect(screen.getByText('Led').tagName).toBe('STRONG');
@@ -55,8 +56,37 @@ describe('CompanyCard closed state', () => {
       'href',
       'https://example.com/about',
     );
-    expect(screen.getByText(labelsMap.ko.showDetails)).toBeInTheDocument();
-    expect(container.querySelector(`.${styles.open}`)).toBeNull();
+  });
+
+  it('has no expand control because the whole card is always visible', () => {
+    render(<CompanyCard exp={experience} labels={labelsMap.ko} />);
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.queryByText('상세보기')).not.toBeInTheDocument();
+  });
+
+  it('lists each project as a title and period row, linking to its detail page when it has one', () => {
+    render(<CompanyCard exp={experience} labels={labelsMap.ko} />);
+
+    const rows = within(
+      screen.getByRole('list', { name: labelsMap.ko.sectionProjects }),
+    ).getAllByRole('listitem');
+    expect(rows).toHaveLength(2);
+
+    const linked = within(rows[0]).getByRole('link', { name: /프로젝트 에이/ });
+    expect(linked).toHaveAttribute('href', '/projects/project-a');
+    expect(within(rows[0]).getByText('2019. 03')).toBeInTheDocument();
+
+    expect(within(rows[1]).queryByRole('link')).not.toBeInTheDocument();
+    expect(within(rows[1]).getByText('프로젝트 비')).toBeInTheDocument();
+  });
+
+  it('leaves project descriptions, details, and skills to the featured cards and detail pages', () => {
+    render(<CompanyCard exp={experience} labels={labelsMap.ko} />);
+
+    expect(screen.queryByText('프로젝트 에이 설명')).not.toBeInTheDocument();
+    expect(screen.queryByText('프로젝트 비 상세')).not.toBeInTheDocument();
+    expect(screen.queryByText('React')).not.toBeInTheDocument();
   });
 
   it('renders the present badge instead of a title badge for an ongoing role', () => {
@@ -69,7 +99,6 @@ describe('CompanyCard closed state', () => {
           highlights: undefined,
           titleBadge: undefined,
         }}
-        isFiltered={false}
         labels={labelsMap.ko}
       />,
     );
@@ -80,63 +109,12 @@ describe('CompanyCard closed state', () => {
     expect(screen.queryByRole('link', { name: /회사 소개/ })).not.toBeInTheDocument();
   });
 
-  it('renders an empty highlight list when highlights is an empty array', () => {
+  it('omits the highlight and project lists when they are empty', () => {
     const { container } = render(
-      <CompanyCard
-        exp={{ ...experience, highlights: [] }}
-        isFiltered={false}
-        labels={labelsMap.ko}
-      />,
+      <CompanyCard exp={{ ...experience, highlights: [], project: [] }} labels={labelsMap.ko} />,
     );
 
     expect(container.querySelector(`.${styles.highlights}`)).toBeNull();
-  });
-});
-
-describe('CompanyCard toggle', () => {
-  it('opens and closes the company card while reporting each interaction', async () => {
-    const user = userEvent.setup();
-    const { container } = render(
-      <CompanyCard exp={experience} isFiltered={false} labels={labelsMap.ko} />,
-    );
-
-    const header = screen.getByRole('button', { name: /회사 에이/ });
-
-    await user.click(header);
-
-    expect(header).toHaveAttribute('aria-expanded', 'true');
-    expect(reportInteraction).toHaveBeenCalledWith({
-      interactionType: 'accordion_company',
-      interactionLabel: '회사 에이',
-      action: 'open',
-    });
-    expect(screen.getByText(labelsMap.ko.hideDetails)).toBeInTheDocument();
-    expect(container.querySelector(`.${styles.open}`)).not.toBeNull();
-
-    await user.click(header);
-
-    expect(header).toHaveAttribute('aria-expanded', 'false');
-    expect(reportInteraction).toHaveBeenLastCalledWith({
-      interactionType: 'accordion_company',
-      interactionLabel: '회사 에이',
-      action: 'close',
-    });
-    expect(screen.getByText(labelsMap.ko.showDetails)).toBeInTheDocument();
-  });
-});
-
-describe('CompanyCard filtered state', () => {
-  it('forces the card open and ignores clicks without reporting or toggling', async () => {
-    const user = userEvent.setup();
-    render(<CompanyCard exp={experience} isFiltered labels={labelsMap.ko} />);
-
-    const header = screen.getByRole('button', { name: /회사 에이/ });
-    expect(header).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByText(labelsMap.ko.hideDetails)).toBeInTheDocument();
-
-    await user.click(header);
-
-    expect(reportInteraction).not.toHaveBeenCalled();
-    expect(header).toHaveAttribute('aria-expanded', 'true');
+    expect(container.querySelector(`.${styles.projectLinks}`)).toBeNull();
   });
 });

@@ -14,14 +14,11 @@ interface Props {
 
 export default function WorkAccordion({ experiences, locale }: Props) {
   const labels = getLabels(locale);
-  const isFiltered = false;
 
   return (
     <ul className={styles.accordion}>
       {experiences.map((exp) => {
-        return (
-          <CompanyCard key={exp.companyName} exp={exp} isFiltered={isFiltered} labels={labels} />
-        );
+        return <CompanyCard key={exp.companyName} exp={exp} labels={labels} />;
       })}
     </ul>
   );
