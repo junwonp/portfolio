@@ -215,7 +215,8 @@ createGlobalTheme(':root', vars, {
     bold: 'oklch(0% 0 0)',
     inlineCode: 'oklch(22.84% 0.01 250)',
     main: 'oklch(28.26% 0 0)',
-    placeholder: 'oklch(67.4% 0 0)',
+    // 55% keeps secondary text such as dates above 4.5:1 on white.
+    placeholder: 'oklch(55% 0 0)',
     quoted: 'oklch(41.13% 0.02 245)',
     sub: 'oklch(33.09% 0 0)',
     basicBg: 'oklch(100% 0 0)',
@@ -259,7 +260,8 @@ createGlobalTheme(':root', vars, {
     platformWeb: '#d62d20',
   },
   glass: {
-    bg: 'oklch(100% 0 0 / 0.45)',
+    // Opaque enough that nav labels stay readable over photos and code blocks.
+    bg: 'oklch(100% 0 0 / 0.72)',
     blur: 'saturate(140%) blur(20px)',
     border: '1px solid oklch(0% 0 0 / 0.06)',
   },
@@ -310,7 +312,7 @@ globalStyle('html.dark', {
     [vars.color.borderSubtle]: 'oklch(100% 0 0 / 0.06)',
     [vars.color.platformIos]: '#0a84ff',
     [vars.color.platformWeb]: '#ff453a',
-    [vars.glass.bg]: 'oklch(100% 0 0 / 0.06)',
+    [vars.glass.bg]: 'oklch(22% 0 0 / 0.62)',
     [vars.glass.border]: '1px solid oklch(100% 0 0 / 0.12)',
   },
 });

@@ -137,9 +137,8 @@ export const moreIndicator = style({
   '@media': { '(min-width: 641px)': { display: 'none' } },
   position: 'absolute',
   inset: 0,
-  // Base/hover match --color-scrim-soft/--color-scrim in light mode only; the
-  // dark token values (0.55/0.65) would deepen the dark-mode scrim, so literals stay
-  background: 'rgba(0, 0, 0, 0.45)',
+  // 0.6 keeps the white photo count above 4.5:1 even over a white screenshot.
+  background: 'rgba(0, 0, 0, 0.6)',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -149,7 +148,7 @@ export const moreIndicator = style({
 
   selectors: {
     [`${masonryItem}:hover &`]: {
-      background: 'rgba(0, 0, 0, 0.55)',
+      background: 'rgba(0, 0, 0, 0.7)',
     },
   },
 });

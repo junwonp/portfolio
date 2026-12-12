@@ -1,6 +1,6 @@
 import { globalStyle } from '@vanilla-extract/css';
 
-/* Gruvbox Light Theme (Default) */
+/* Gruvbox Light Theme (Default) — muted tokens darkened to keep 4.5:1 on #f9f5d7 */
 globalStyle('code[class*="language-"], pre[class*="language-"]', {
   color: '#3c3836',
   fontFamily: "Consolas, Monaco, 'Andale Mono', monospace",
@@ -50,7 +50,7 @@ globalStyle(':not(pre) > code[class*="language-"]', {
 });
 
 globalStyle('.token.comment, .token.prolog, .token.cdata', {
-  color: '#7c6f64',
+  color: '#665c54',
 });
 
 globalStyle(
@@ -61,11 +61,11 @@ globalStyle(
 );
 
 globalStyle('.token.operator, .token.punctuation, .token.attr-name', {
-  color: '#7c6f64',
+  color: '#665c54',
 });
 
 globalStyle('.token.tag, .token.tag .punctuation, .token.doctype, .token.builtin', {
-  color: '#b57614',
+  color: '#8f5a0c',
 });
 
 globalStyle('.token.entity, .token.number, .token.symbol', {
@@ -77,24 +77,24 @@ globalStyle('.token.property, .token.constant, .token.variable', {
 });
 
 globalStyle('.token.string, .token.char', {
-  color: '#797403',
+  color: '#6b6603',
 });
 
 globalStyle('.token.attr-value, .token.attr-value .punctuation', {
-  color: '#7c6f64',
+  color: '#665c54',
 });
 
 globalStyle('.token.url', {
-  color: '#797403',
+  color: '#6b6603',
   textDecoration: 'underline',
 });
 
 globalStyle('.token.function', {
-  color: '#b57614',
+  color: '#8f5a0c',
 });
 
 globalStyle('.token.regex', {
-  background: '#797403',
+  background: '#6b6603',
 });
 
 globalStyle('.token.bold', {
@@ -106,7 +106,7 @@ globalStyle('.token.italic', {
 });
 
 globalStyle('.token.inserted', {
-  background: '#7c6f64',
+  background: '#665c54',
 });
 
 globalStyle('.token.deleted', {

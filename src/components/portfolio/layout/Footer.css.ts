@@ -19,6 +19,10 @@ export const wrapper = style({
 });
 
 export const link = style({
+  // A 24px box keeps the one-line link a usable touch target.
+  alignItems: 'center',
+  display: 'inline-flex',
+  minHeight: '24px',
   color: 'var(--color-sub)',
   fontSize: '0.825rem',
   fontWeight: 500,
