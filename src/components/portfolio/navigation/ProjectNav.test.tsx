@@ -2,6 +2,7 @@
 // @module-tag dom
 import { cleanup, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const pillState = vi.hoisted(() => ({
@@ -23,8 +24,22 @@ vi.mock('./useNavPill', () => ({
   useNavPill: () => pillState.value,
 }));
 
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/',
+  useRouter: () => ({ push: vi.fn() }),
+}));
+
+import { LocaleProvider } from '@/lib/contexts/LocaleContext';
+import { getLabels } from '@/lib/portfolio/labels';
+
 import * as styles from './BottomNav.css';
 import ProjectNav from './ProjectNav';
+
+const labels = getLabels('ko');
+
+function renderNav(ui: ReactElement): ReturnType<typeof render> {
+  return render(<LocaleProvider initialLocale="ko">{ui}</LocaleProvider>);
+}
 
 const TABS = [
   { id: 'alpha', label: 'Alpha' },
@@ -47,9 +62,9 @@ afterEach(() => {
 
 describe('ProjectNav rendering', () => {
   it('renders the section tabs and marks the active one', () => {
-    render(<ProjectNav tabs={TABS} />);
+    renderNav(<ProjectNav tabs={TABS} />);
 
-    expect(screen.getByRole('navigation', { name: 'Project navigation' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: labels.projectNavigation })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Alpha' })).toHaveAttribute(
       'aria-current',
       'location',
@@ -58,17 +73,17 @@ describe('ProjectNav rendering', () => {
   });
 
   it('hides the tab bar when the article has no sections', () => {
-    render(<ProjectNav tabs={[]} />);
+    renderNav(<ProjectNav tabs={[]} />);
 
-    expect(screen.queryByRole('navigation', { name: 'Project navigation' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Go back' })).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: labels.projectNavigation })).toBeNull();
+    expect(screen.getByRole('button', { name: labels.goBack })).toBeInTheDocument();
   });
 
   it('highlights the hovered tab instead of the active one while dragging', () => {
     pillState.value.isDragging = true;
     pillState.value.dragHoveredId = 'beta';
 
-    render(<ProjectNav tabs={TABS} />);
+    renderNav(<ProjectNav tabs={TABS} />);
 
     expect(screen.getByRole('button', { name: 'Beta' }).classList.contains(styles.active)).toBe(
       true,
@@ -79,14 +94,14 @@ describe('ProjectNav rendering', () => {
   });
 
   it('resolves a bare GitHub handle into a full profile URL', () => {
-    const { unmount } = render(<ProjectNav tabs={TABS} githubLink="junwonp" />);
+    const { unmount } = renderNav(<ProjectNav tabs={TABS} githubLink="junwonp" />);
     expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
       'href',
       'https://github.com/junwonp',
     );
     unmount();
 
-    render(<ProjectNav tabs={TABS} githubLink="https://github.com/other" />);
+    renderNav(<ProjectNav tabs={TABS} githubLink="https://github.com/other" />);
     expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
       'href',
       'https://github.com/other',
@@ -94,19 +109,19 @@ describe('ProjectNav rendering', () => {
   });
 
   it('renders only the outbound links that were provided', () => {
-    const { unmount } = render(
+    const { unmount } = renderNav(
       <ProjectNav tabs={TABS} productLink="https://example.com/product" />,
     );
-    expect(screen.getByRole('link', { name: 'Visit site' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: labels.visitSite })).toHaveAttribute(
       'href',
       'https://example.com/product',
     );
     expect(screen.queryByRole('link', { name: 'GitHub' })).toBeNull();
     unmount();
 
-    render(<ProjectNav tabs={TABS} githubLink={null} productLink={null} />);
+    renderNav(<ProjectNav tabs={TABS} githubLink={null} productLink={null} />);
     expect(screen.queryByRole('link', { name: 'GitHub' })).toBeNull();
-    expect(screen.queryByRole('link', { name: 'Visit site' })).toBeNull();
+    expect(screen.queryByRole('link', { name: labels.visitSite })).toBeNull();
   });
 });
 
@@ -114,16 +129,16 @@ describe('ProjectNav interaction', () => {
   it('returns to the previous page from the back button', async () => {
     const user = userEvent.setup();
     const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
-    render(<ProjectNav tabs={TABS} />);
+    renderNav(<ProjectNav tabs={TABS} />);
 
-    await user.click(screen.getByRole('button', { name: 'Go back' }));
+    await user.click(screen.getByRole('button', { name: labels.goBack }));
 
     expect(back).toHaveBeenCalledTimes(1);
   });
 
   it('scrolls to the tab selected by a real click', async () => {
     const user = userEvent.setup();
-    render(<ProjectNav tabs={TABS} />);
+    renderNav(<ProjectNav tabs={TABS} />);
 
     await user.click(screen.getByRole('button', { name: 'Beta' }));
 
@@ -133,7 +148,7 @@ describe('ProjectNav interaction', () => {
   it('ignores tab clicks while a drag is in progress', async () => {
     const user = userEvent.setup();
     pillState.value.isDragging = true;
-    render(<ProjectNav tabs={TABS} />);
+    renderNav(<ProjectNav tabs={TABS} />);
 
     await user.click(screen.getByRole('button', { name: 'Beta' }));
 
@@ -142,8 +157,8 @@ describe('ProjectNav interaction', () => {
 
   it('wires the pointer handlers onto the tab bar', async () => {
     const user = userEvent.setup();
-    render(<ProjectNav tabs={TABS} />);
-    const nav = screen.getByRole('navigation', { name: 'Project navigation' });
+    renderNav(<ProjectNav tabs={TABS} />);
+    const nav = screen.getByRole('navigation', { name: labels.projectNavigation });
 
     await user.pointer([{ keys: '[MouseLeft>]', target: nav }, { keys: '[/MouseLeft]' }]);
 

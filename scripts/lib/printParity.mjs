@@ -89,7 +89,8 @@ export const collectDetailSurface = () => {
   if (!heading) throw new Error('the project detail hero is missing');
 
   const text = (element) => (element?.textContent ?? '').replace(/\s+/g, ' ').trim();
-  const nav = document.querySelector('nav[aria-label="Project links"]');
+  // A data hook, not the aria-label: the label is localized per page.
+  const nav = document.querySelector('nav[data-project-links]');
 
   return {
     badges: [...hero.querySelectorAll('span.badge')].map((badge) => ({

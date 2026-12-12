@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale } from '@/lib/contexts/LocaleContext';
 import { getPageScrollY, scrollPageTo, useScrollSpy } from '@/lib/hooks/useScrollSpy';
 
 import BaseSideNav from './BaseSideNav';
@@ -14,6 +15,7 @@ interface Props {
 }
 
 export default function DesktopSideNav({ sections }: Props) {
+  const { labels } = useLocale();
   const sectionIds = sections.map((s) => s.id);
 
   const activeId = useScrollSpy(() => sectionIds);
@@ -30,7 +32,7 @@ export default function DesktopSideNav({ sections }: Props) {
       sections={sections}
       activeId={activeId}
       onselect={scrollTo}
-      ariaLabel="Page sections"
+      ariaLabel={labels.pageSections}
     />
   );
 }

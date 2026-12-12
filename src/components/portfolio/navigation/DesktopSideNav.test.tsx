@@ -11,12 +11,28 @@ const scrollSpyMock = vi.hoisted(() => ({
 }));
 vi.mock('@/lib/hooks/useScrollSpy', () => scrollSpyMock);
 
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/',
+  useRouter: () => ({ push: vi.fn() }),
+}));
+
+import { LocaleProvider } from '@/lib/contexts/LocaleContext';
+import { getLabels } from '@/lib/portfolio/labels';
+
 import DesktopSideNav from './DesktopSideNav';
 
 const SECTIONS = [
   { id: 'alpha', label: 'Alpha' },
   { id: 'beta', label: 'Beta' },
 ];
+
+function renderNav(): void {
+  render(
+    <LocaleProvider initialLocale="ko">
+      <DesktopSideNav sections={SECTIONS} />
+    </LocaleProvider>,
+  );
+}
 
 function mountSection(id: string, top: number): void {
   const section = document.createElement('section');
@@ -48,9 +64,11 @@ afterEach(() => {
 
 describe('DesktopSideNav', () => {
   it('renders the sections and marks the scrolled-to section as current', () => {
-    render(<DesktopSideNav sections={SECTIONS} />);
+    renderNav();
 
-    expect(screen.getByRole('navigation', { name: 'Page sections' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('navigation', { name: getLabels('ko').pageSections }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Beta' })).toHaveAttribute(
       'aria-current',
       'location',
@@ -59,7 +77,7 @@ describe('DesktopSideNav', () => {
   });
 
   it('tracks the section ids passed to the scroll spy', () => {
-    render(<DesktopSideNav sections={SECTIONS} />);
+    renderNav();
 
     const getIds = scrollSpyMock.useScrollSpy.mock.calls[0]?.[0];
     expect(getIds?.()).toEqual(['alpha', 'beta']);
@@ -67,7 +85,7 @@ describe('DesktopSideNav', () => {
 
   it('does not scroll when the requested section is missing from the document', async () => {
     const user = userEvent.setup();
-    render(<DesktopSideNav sections={SECTIONS} />);
+    renderNav();
 
     await user.click(screen.getByRole('button', { name: 'Alpha' }));
 
@@ -78,7 +96,7 @@ describe('DesktopSideNav', () => {
     const user = userEvent.setup();
     mountSection('beta', 150);
 
-    render(<DesktopSideNav sections={SECTIONS} />);
+    renderNav();
     await user.click(screen.getByRole('button', { name: 'Beta' }));
 
     expect(scrollSpyMock.scrollPageTo).toHaveBeenCalledWith(250);

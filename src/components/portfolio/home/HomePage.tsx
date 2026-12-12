@@ -26,6 +26,7 @@ export default function HomePage({ data }: Props) {
 
   const mobileHeader = (
     <MobileStickyHeader
+      ariaLabel={labels.quickNavigation}
       githubLink={resumeData.introduction.githubLink}
       linkedinLink={resumeData.introduction.linkedinLink}
       name={resumeData.introduction.name}

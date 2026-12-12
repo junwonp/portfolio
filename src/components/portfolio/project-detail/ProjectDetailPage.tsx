@@ -32,7 +32,7 @@ export default function ProjectDetailPage({ children, slug, locale, metadata }: 
       : `https://github.com/${metadata.githubLink}`;
 
   const desktopHeader = (
-    <nav className={styles.topbarLinks} aria-label="Project links">
+    <nav className={styles.topbarLinks} aria-label={labels.projectLinks} data-project-links>
       <ProjectBackButton
         label={labels.goBack}
         className={`${circleButton} glass-effect ${styles.backCircle}`}

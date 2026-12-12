@@ -5,6 +5,8 @@ import { ChevronLeft, ChevronRight, Image as ImageIcon, X, ZoomIn } from 'lucide
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
 
 import { cardSurface } from '@/components/ui/surface.css';
+import { useLocale } from '@/lib/contexts/LocaleContext';
+import { formatLabel } from '@/lib/portfolio/labels';
 import { getResponsiveImageProps } from '@/lib/utils/image';
 import { getVisibleImageIndex, scrollToImage } from './nativeGallery';
 import * as styles from './ProjectLightbox.css';
@@ -59,6 +61,7 @@ interface ViewerProps {
 }
 
 function LightboxViewer({ images, initialIndex, onClose }: ViewerProps) {
+  const { labels } = useLocale();
   const [activeIndex, setActiveIndex] = useState(initialIndex);
   const activeIndexRef = useRef(initialIndex);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -106,7 +109,7 @@ function LightboxViewer({ images, initialIndex, onClose }: ViewerProps) {
     <dialog
       ref={dialogRef}
       className={styles.overlay}
-      aria-label="Image viewer"
+      aria-label={labels.imageViewer}
       onClose={(event) => {
         // Ignore a queued cleanup event if Strict Mode has reopened the dialog.
         if (!event.currentTarget.open) onClose();
@@ -117,7 +120,7 @@ function LightboxViewer({ images, initialIndex, onClose }: ViewerProps) {
         type="button"
         className={styles.overlayClose}
         onClick={() => dialogRef.current?.close()}
-        aria-label="Close"
+        aria-label={labels.close}
       >
         <X size={20} />
       </button>
@@ -125,7 +128,7 @@ function LightboxViewer({ images, initialIndex, onClose }: ViewerProps) {
         ref={trackRef}
         className={styles.carouselTrack}
         role="group"
-        aria-label="Image carousel"
+        aria-label={labels.imageCarousel}
         onScroll={(event) => {
           const index = getVisibleImageIndex(event.currentTarget, images.length);
           activeIndexRef.current = index;
@@ -138,7 +141,10 @@ function LightboxViewer({ images, initialIndex, onClose }: ViewerProps) {
             className={styles.carouselSlide}
             role="group"
             aria-roledescription="slide"
-            aria-label={`Image ${index + 1} of ${images.length}`}
+            aria-label={formatLabel(labels.imagePosition, {
+              index: index + 1,
+              total: images.length,
+            })}
             aria-describedby={index === activeIndex && activeImage?.caption ? captionId : undefined}
           >
             <ResponsiveImage image={image} fullscreen />
@@ -151,7 +157,7 @@ function LightboxViewer({ images, initialIndex, onClose }: ViewerProps) {
             type="button"
             className={`${styles.overlayNav} ${styles.prev}`}
             onClick={() => navigate(activeIndexRef.current - 1)}
-            aria-label="Previous image"
+            aria-label={labels.previousImage}
             disabled={activeIndex === 0}
           >
             <ChevronLeft size={20} />
@@ -160,7 +166,7 @@ function LightboxViewer({ images, initialIndex, onClose }: ViewerProps) {
             type="button"
             className={`${styles.overlayNav} ${styles.next}`}
             onClick={() => navigate(activeIndexRef.current + 1)}
-            aria-label="Next image"
+            aria-label={labels.nextImage}
             disabled={activeIndex === images.length - 1}
           >
             <ChevronRight size={20} />
@@ -174,14 +180,14 @@ function LightboxViewer({ images, initialIndex, onClose }: ViewerProps) {
           </p>
         )}
         {images.length > 1 && (
-          <div className={styles.overlayDots} role="group" aria-label="Choose image">
+          <div className={styles.overlayDots} role="group" aria-label={labels.chooseImage}>
             {images.map((image, index) => (
               <button
                 type="button"
                 key={image.src}
                 className={`${styles.dot} ${index === activeIndex ? styles.active : ''}`}
                 onClick={() => navigate(index)}
-                aria-label={`Go to image ${index + 1}`}
+                aria-label={formatLabel(labels.goToImage, { index: index + 1 })}
                 aria-current={index === activeIndex ? 'true' : undefined}
               />
             ))}
@@ -193,7 +199,9 @@ function LightboxViewer({ images, initialIndex, onClose }: ViewerProps) {
 }
 
 export default function ProjectLightbox({ images, variant = 'default' }: Props) {
+  const { labels } = useLocale();
   const [openedIndex, setOpenedIndex] = useState<number | null>(null);
+  const photoCount = formatLabel(labels.photoCount, { count: images.length });
   return (
     <>
       {images.length > 0 && (
@@ -208,8 +216,8 @@ export default function ProjectLightbox({ images, variant = 'default' }: Props) 
                 onClick={() => setOpenedIndex(index)}
                 aria-label={
                   index === 0 && images.length > 1
-                    ? `View ${image.alt} fullscreen, ${images.length} photos`
-                    : `View ${image.alt} fullscreen`
+                    ? `${formatLabel(labels.viewImageFullscreen, { alt: image.alt })}, ${photoCount}`
+                    : formatLabel(labels.viewImageFullscreen, { alt: image.alt })
                 }
               >
                 <ResponsiveImage image={image} />
@@ -220,7 +228,7 @@ export default function ProjectLightbox({ images, variant = 'default' }: Props) 
                   <span className={styles.moreIndicator} aria-hidden="true">
                     <span className={styles.indicatorContent}>
                       <ImageIcon size={24} />
-                      <span className={styles.label}>{images.length} photos</span>
+                      <span className={styles.label}>{photoCount}</span>
                     </span>
                   </span>
                 )}

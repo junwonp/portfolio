@@ -58,7 +58,7 @@ function renderActions(
 }
 
 function getMoreButton(): HTMLElement {
-  return screen.getByRole('button', { name: 'More actions' });
+  return screen.getByRole('button', { name: getLabels(localeState.locale).moreActions });
 }
 
 function getMenu(): HTMLElement {

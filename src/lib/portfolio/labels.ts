@@ -47,6 +47,23 @@ export interface Labels {
   viewProjectDetails: string;
   visitSite: string;
   whatDidIDo: string;
+  // Screen-reader names. Templates use {name} placeholders filled by formatLabel.
+  chooseImage: string;
+  close: string;
+  goToImage: string;
+  imageCarousel: string;
+  imagePosition: string;
+  imageViewer: string;
+  moreActions: string;
+  nextImage: string;
+  pageSections: string;
+  photoCount: string;
+  previousImage: string;
+  projectLinks: string;
+  projectNavigation: string;
+  projectSections: string;
+  quickNavigation: string;
+  viewImageFullscreen: string;
 }
 
 export const labelsMap: Record<Language, Labels> = {
@@ -59,7 +76,7 @@ export const labelsMap: Record<Language, Labels> = {
     privacyPolicy: '개인정보 처리방침',
     description: '설명',
     errorOccurred: '오류가 발생했습니다',
-    goBack: '← 뒤로',
+    goBack: '뒤로 가기',
     goHome: '홈으로 돌아가기',
     goToGithubPage: 'GitHub 페이지로 이동',
     goToGithubProfile: 'GitHub 프로필로 이동',
@@ -97,6 +114,22 @@ export const labelsMap: Record<Language, Labels> = {
     viewProjectDetails: '프로젝트 자세히 보기',
     visitSite: '서비스 바로가기',
     whatDidIDo: '주요 작업',
+    chooseImage: '이미지 선택',
+    close: '닫기',
+    goToImage: '{index}번째 이미지로 이동',
+    imageCarousel: '이미지 슬라이드',
+    imagePosition: '{total}장 중 {index}번째 이미지',
+    imageViewer: '이미지 뷰어',
+    moreActions: '더 보기',
+    nextImage: '다음 이미지',
+    pageSections: '페이지 섹션',
+    photoCount: '사진 {count}장',
+    previousImage: '이전 이미지',
+    projectLinks: '프로젝트 링크',
+    projectNavigation: '프로젝트 탐색',
+    projectSections: '프로젝트 섹션',
+    quickNavigation: '빠른 탐색',
+    viewImageFullscreen: '{alt} 크게 보기',
   },
   en: {
     authorName: 'Junwon',
@@ -107,7 +140,7 @@ export const labelsMap: Record<Language, Labels> = {
     privacyPolicy: 'Privacy Policy',
     description: 'Description',
     errorOccurred: 'An error occurred',
-    goBack: '← Back',
+    goBack: 'Go back',
     goHome: 'Go home',
     goToGithubPage: 'Go to Github page',
     goToGithubProfile: 'Go to Github profile',
@@ -145,8 +178,29 @@ export const labelsMap: Record<Language, Labels> = {
     viewProjectDetails: 'View project details',
     visitSite: 'Visit Site',
     whatDidIDo: 'What did I Do',
+    chooseImage: 'Choose image',
+    close: 'Close',
+    goToImage: 'Go to image {index}',
+    imageCarousel: 'Image carousel',
+    imagePosition: 'Image {index} of {total}',
+    imageViewer: 'Image viewer',
+    moreActions: 'More actions',
+    nextImage: 'Next image',
+    pageSections: 'Page sections',
+    photoCount: '{count} photos',
+    previousImage: 'Previous image',
+    projectLinks: 'Project links',
+    projectNavigation: 'Project navigation',
+    projectSections: 'Project sections',
+    quickNavigation: 'Quick navigation header',
+    viewImageFullscreen: 'View {alt} fullscreen',
   },
 };
+
+export const formatLabel = (
+  template: string,
+  values: Readonly<Record<string, string | number>>,
+): string => template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
 
 export const getLabels = (lang: Language): Labels => {
   return labelsMap[lang];

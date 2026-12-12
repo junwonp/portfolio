@@ -6,6 +6,7 @@ import Github from '@/components/ui/icon/Github';
 import Globe from '@/components/ui/icon/Globe';
 import OutboundLink from '@/components/ui/OutboundLink';
 import { circleButton, pillButton } from '@/components/ui/surface.css';
+import { useLocale } from '@/lib/contexts/LocaleContext';
 import { getGithubHref } from '@/lib/utils/github';
 
 import * as styles from './BottomNav.css';
@@ -32,6 +33,7 @@ export default function ProjectNav({ githubLink, productLink, tabs }: Props) {
     handlePointerUp,
   } = useNavPill({ isProject: true, tabs });
 
+  const { labels } = useLocale();
   const resolvedGithubHref = getGithubHref(githubLink);
 
   return (
@@ -40,7 +42,7 @@ export default function ProjectNav({ githubLink, productLink, tabs }: Props) {
         <button
           className={`${styles.island} ${styles.circle} ${circleButton} ${styles.backBtn} glass-effect`}
           type="button"
-          aria-label="Go back"
+          aria-label={labels.goBack}
           onClick={() => {
             if (typeof window !== 'undefined') history.back();
           }}
@@ -54,7 +56,7 @@ export default function ProjectNav({ githubLink, productLink, tabs }: Props) {
           <nav
             ref={tabBarRef}
             className={`${styles.tabBar} ${styles.island} glass-effect`}
-            aria-label="Project navigation"
+            aria-label={labels.projectNavigation}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
@@ -103,7 +105,11 @@ export default function ProjectNav({ githubLink, productLink, tabs }: Props) {
               </OutboundLink>
             )}
             {productLink && (
-              <OutboundLink href={productLink} ariaLabel="Visit site" className={styles.linkItem}>
+              <OutboundLink
+                href={productLink}
+                ariaLabel={labels.visitSite}
+                className={styles.linkItem}
+              >
                 <Globe width={20} height={20} />
               </OutboundLink>
             )}

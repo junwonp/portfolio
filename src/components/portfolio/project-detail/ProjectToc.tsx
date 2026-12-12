@@ -1,6 +1,7 @@
 'use client';
 
 import BaseSideNav from '@/components/portfolio/navigation/BaseSideNav';
+import { useLocale } from '@/lib/contexts/LocaleContext';
 import { useArticleSections } from '@/lib/hooks/useArticleSections';
 import { getPageScrollY, scrollPageTo, useScrollSpy } from '@/lib/hooks/useScrollSpy';
 
@@ -13,6 +14,7 @@ function scrollToSection(id: string) {
 }
 
 export default function ProjectToc() {
+  const { labels } = useLocale();
   const sections = useArticleSections();
 
   const sectionIds = sections.map((section) => section.id);
@@ -25,7 +27,7 @@ export default function ProjectToc() {
       sections={sections}
       activeId={activeId}
       onselect={scrollToSection}
-      ariaLabel="Project sections"
+      ariaLabel={labels.projectSections}
     />
   );
 }

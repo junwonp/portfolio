@@ -132,7 +132,7 @@ export default function MobileStickyHeaderActions({ githubLink, linkedinLink, na
             type="button"
             onClick={positionMenu}
             popoverTarget={MORE_MENU_ID}
-            aria-label="More actions"
+            aria-label={labels.moreActions}
             aria-controls={MORE_MENU_ID}
             aria-expanded={isMenuOpen}
           >

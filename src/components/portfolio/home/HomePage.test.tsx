@@ -58,8 +58,8 @@ describe('HomePage', () => {
     expect(html).toContain('id="section-projects"');
     expect(html).toContain('id="section-archives"');
     expect(html).toContain('id="section-education"');
-    expect(html).toContain('Page sections');
-    expect(html).toContain('Quick navigation header');
+    expect(html).toContain(`aria-label="${data.labels.pageSections}"`);
+    expect(html).toContain(`aria-label="${data.labels.quickNavigation}"`);
     expect(html).toMatch(/--enter-delay:\s*90ms/);
     expect(html).toMatch(/--enter-delay:\s*180ms/);
   });
