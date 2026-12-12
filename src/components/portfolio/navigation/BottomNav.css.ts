@@ -105,7 +105,9 @@ export const projectNav = style({
     },
     '(max-width: 960px)': {
       display: 'grid',
-      gridTemplateColumns: '48px 1fr 48px',
+      // The link pill can hold two icons, so its column follows its content
+      // and the tab bar (which scrolls sideways) gives up the width instead.
+      gridTemplateColumns: '48px minmax(0, 1fr) auto',
       gap: '4px',
     },
     print: {
