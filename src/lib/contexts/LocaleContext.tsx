@@ -30,23 +30,31 @@ export function LocaleProvider({
     setPrevInitialLocale(initialLocale);
   }
 
-  const setLocale = (newLocale: Language) => {
-    setLocaleState(newLocale);
-    const currentPathname = window.location.pathname;
-    const nextPathname = getLocalizedPathname(currentPathname, newLocale);
+  const setLocale = React.useCallback(
+    (newLocale: Language) => {
+      setLocaleState(newLocale);
+      const currentPathname = window.location.pathname;
+      const nextPathname = getLocalizedPathname(currentPathname, newLocale);
 
-    if (nextPathname === currentPathname) return;
+      if (nextPathname === currentPathname) return;
 
-    router.push(`${nextPathname}${window.location.search}${window.location.hash}`);
-  };
-
-  const labels = getLabels(locale);
-
-  return (
-    <LocaleContext.Provider value={{ locale, labels, setLocale }}>
-      {children}
-    </LocaleContext.Provider>
+      router.push(`${nextPathname}${window.location.search}${window.location.hash}`);
+    },
+    [router],
   );
+
+  React.useEffect(() => {
+    // The server sets <html lang> only on a full load; client-side switches must update it.
+    document.documentElement.lang = locale;
+  }, [locale]);
+
+  // A stable value keeps every useLocale consumer from re-rendering on unrelated parent renders.
+  const value = React.useMemo(
+    () => ({ locale, labels: getLabels(locale), setLocale }),
+    [locale, setLocale],
+  );
+
+  return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
 }
 
 export function useLocale() {
