@@ -97,16 +97,6 @@ export const roleLine = style({
   },
 });
 
-export const roleSeparator = style({
-  opacity: 0.5,
-
-  '@media': {
-    '(max-width: 576px)': {
-      display: 'none',
-    },
-  },
-});
-
 export const highlights = style({
   display: 'flex',
   flexDirection: 'column',
@@ -237,9 +227,13 @@ export const role = style({
   },
 });
 
+// Mobile-only copy of the period: desktop already shows it top right (pcOnly).
 export const periodCompact = style({
+  display: 'none',
+
   '@media': {
     '(max-width: 576px)': {
+      display: 'inline',
       fontSize: '0.8125rem',
     },
   },

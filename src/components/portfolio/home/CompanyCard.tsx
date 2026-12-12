@@ -66,7 +66,6 @@ export default function CompanyCard({ exp, labels }: Props) {
 
           <div className={styles.roleLine}>
             <span className={styles.role}>{exp.role}</span>
-            <span className={styles.roleSeparator}>·</span>
             <span className={styles.periodCompact}>
               <Period dateFrom={exp.dateFrom} dateTo={exp.dateTo} />
             </span>
