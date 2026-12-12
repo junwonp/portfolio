@@ -26,7 +26,7 @@ const expectedSkillGroupLists: Record<(typeof skillGroupIds)[number], string[]> 
   ui: ['styled-components', 'MUI', 'Ant Design', 'Tailwind CSS', 'shadcn/ui'],
   state: ['TanStack Query', 'Zod', 'Zustand', 'Redux', 'GraphQL'],
   performance: ['Reanimated', 'FlashList', 'react-window', 'react-virtualized'],
-  backend: ['Firebase', 'Supabase', 'Upstash', 'AWS', 'Socket.IO'],
+  backend: ['Firebase', 'Supabase', 'Upstash', 'AWS'],
   devops: ['GitHub Actions', 'Cloudflare', 'Sentry', 'Vitest', 'EAS', 'Webpack'],
 };
 

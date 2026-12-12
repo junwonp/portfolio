@@ -409,17 +409,14 @@ const adminDashboardBlock: ResumeProjectBlock = {
 const mndViewerBlock: ResumeProjectBlock = {
   title: '웹 기반 문서 뷰어',
   period: projectPeriod('mnd-excel-viewer'),
-  summary: ['1천 행 이상의 엑셀·문서 데이터를 다루는 폐쇄망 웹 뷰어의 프론트엔드를 개발했습니다.'],
+  summary: [
+    '3~4인 팀에서 1천 행 이상의 엑셀·문서 데이터를 다루는 폐쇄망 웹 뷰어의 그리드·텍스트 뷰어와 공용 컴포넌트를 맡았습니다.',
+  ],
   bullets: [
     [
       '대용량 엑셀 및 문서 파일 로드 시 브라우저가 멈추거나 렌더링이 중단되는 문제를 해결하기 위해 React Table과 ',
       strong('Virtualization(가상화)'),
       '을 적용하여 1천 행 이상의 데이터도 지연 없이 탐색하도록 최적화했습니다.',
-    ],
-    [
-      '외부 통신이 차단된 폐쇄망 환경의 한계를 극복하기 위해 ',
-      strong('모의 데이터(fixture)와 가상 소켓(mock socket) 레이어'),
-      '를 설계하여 실시간 UI 동작 및 협업 기능을 성공적으로 테스트했습니다.',
     ],
     [
       '엑셀 표와 줄글 문서의 서로 다른 화면 특성에 맞춰 ',

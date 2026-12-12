@@ -22,23 +22,14 @@ techStack:
     'Redux',
     'react-window',
     'react-virtualized',
-    'Socket.IO',
   ]
-featuredSkills:
-  [
-    'TypeScript',
-    'React',
-    'react-window',
-    'react-virtualized',
-    'Socket.IO',
-  ]
+featuredSkills: ['TypeScript', 'React', 'react-window', 'react-virtualized']
 summaryDetails:
   [
     '**[Dual Viewer Scope]** Built both an Excel-style grid viewer and a line-based text viewer, separating container interaction logic from pure rendering components.',
     '**[Large Documents]** Kept virtual scrolling, selection anchors, and heavy-document rendering smooth on **real documents of 1,000+ rows**.',
     '**[High-Performance Virtualization]** Used **react-window** for large grid rows and **react-virtualized** for variable-height text lines, keeping scroll and selection responsive under heavy documents.',
     '**[2D Selection UX]** Implemented rectangular cell selection, reverse line-range normalization, and multi-region drag updates with real-time visual feedback.',
-    '**[Real-time Collaboration]** Integrated **Socket.IO** for shared highlights and comments, plus a mock socket layer for development in restricted intranet environments.',
     '**[Component System]** Established a reusable component library from scratch, ensuring UI consistency across the intranet platform.',
   ]
 ---
@@ -49,9 +40,8 @@ import ProjectTechStack from '@/components/portfolio/project-detail/ProjectTechS
 import MermaidDiagram from '@/components/portfolio/project-detail/MermaidDiagram';
 
 export const viewerChart = `flowchart TD
-  1["1. Restricted intranet<br/>No public services or production data in local development"] --> 2["2. Mock socket layer<br/>Same event contract as Socket.IO for offline UI validation"]
-  2 --> 3["3. Viewer containers<br/>Own state, range selection, popovers, and collaboration events"]
-  3 --> 4["4. Virtualized renderers<br/>Grid rows via react-window; variable text lines via react-virtualized"]`;
+  1["1. Restricted intranet<br/>No public services or production data in local development"] --> 2["2. Viewer containers<br/>Own state, range selection, and popovers"]
+  2 --> 3["3. Virtualized renderers<br/>Grid rows via react-window; variable text lines via react-virtualized"]`;
 
 ## Project overview
 
@@ -59,9 +49,11 @@ export const viewerChart = `flowchart TD
 
 I built a **spreadsheet-style grid** on `react-table` plus a **line-based text viewer** in one package, with drag **2D range selection**, multiple regions, and virtualization. Containers own interaction while base components focus on rendering, keeping testing and extension straightforward.
 
+It was a team project of three to four people: I owned the spreadsheet grid viewer, the text viewer, and the shared components. A teammate built the Socket.IO real-time collaboration.
+
 > For security and confidentiality I cannot share the work context or original repository; this page covers implementation only. Code snippets are reconstructed excerpts.
 
-**Public scale summary:** the viewer covered two document modes — an Excel-like grid and a line-based text reader. The real documents ran past 1,000 rows, and virtual scrolling, selection anchors, and heavy-document rendering were built to hold up at that size. The original data is not shared. The main interaction model combined rectangular cell selection, reverse text-range normalization, multi-region highlights, and Socket.IO-based shared annotations.
+**Public scale summary:** the viewer covered two document modes — an Excel-like grid and a line-based text reader. The real documents ran past 1,000 rows, and virtual scrolling, selection anchors, and heavy-document rendering were built to hold up at that size. The original data is not shared. The main interaction model combined rectangular cell selection, reverse text-range normalization, and multi-region highlights.
 
 <MermaidDiagram
   chart={viewerChart}
@@ -163,17 +155,6 @@ return (
     </AutoSizer>
 );
 </code></pre>`,
-    },
-    {
-      tag: 'Constraint',
-      accent: true,
-      title: 'Restricted-network development and validation strategy',
-      detail: `Because the project ran in a restricted network, local development could not depend on production data, external APIs, or public SaaS tooling. I separated <strong>reconstructed fixtures</strong> and a <strong>mock socket layer</strong> so UI state transitions and collaboration events could be verified offline. That kept confidential information out of the workflow while preserving repeatable checks for large documents, highlight sync, and error isolation.`,
-    },
-    {
-      tag: 'DX',
-      title: 'Socket.IO wire contracts + createMockSocket',
-      detail: `Payloads like <code>socket.emit('removeHighlight', &#123; fileId, highlightId &#125;)</code> <strong>pin the wire shape</strong> between client and server. A <code>createMockSocket</code> helper implements the same interface and lets UI and integration tests run without a live backend. TypeScript types on the payload ensure the contract is enforced at compile time.`,
     },
     {
       tag: 'UI',

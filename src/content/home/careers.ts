@@ -83,9 +83,8 @@ export const careerCatalog: readonly CareerCatalogEntry[] = [
         dateFrom: '2019-05',
         dateTo: '2020-12',
         highlights: [
-          'Built a virtualized Excel viewer handling 1K+ rows with 2D cell selection UX',
-          'Designed a reusable component system in a restricted closed-network environment',
-          'Integrated Socket.IO for real-time highlight collaboration with mock socket for offline testing',
+          'Built the virtualized Excel and text viewers with 2D cell selection for 1K+ row documents, in a team of three to four',
+          'Designed the reusable shared components used in a restricted closed-network environment',
         ],
       },
       ko: {
@@ -94,9 +93,8 @@ export const careerCatalog: readonly CareerCatalogEntry[] = [
         dateFrom: '2019-05',
         dateTo: '2020-12',
         highlights: [
-          '1천 행 이상의 데이터를 처리하는 **가상화 엑셀 뷰어 및 2D 영역 선택 UX** 구현',
-          '폐쇄망 환경에서 **재사용 가능한 컴포넌트 시스템** 직접 설계 및 도입',
-          '**Socket.IO를 활용한 실시간 협업** 기능 및 오프라인 테스트용 Mock 서버 구축',
+          '3~4인 팀에서 1천 행 이상의 문서를 다루는 **가상화 엑셀·텍스트 뷰어와 2D 영역 선택 UX** 구현',
+          '폐쇄망 환경에서 쓰는 **재사용 공용 컴포넌트** 설계',
         ],
       },
     },

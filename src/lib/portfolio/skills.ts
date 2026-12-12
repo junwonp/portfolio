@@ -4,7 +4,6 @@ export const SKILL = {
   backend: {
     aws: 'AWS',
     firebase: 'Firebase',
-    socketIo: 'Socket.IO',
     supabase: 'Supabase',
     upstash: 'Upstash',
   },
@@ -113,7 +112,6 @@ export const skillGroups = [
       SKILL.backend.supabase,
       SKILL.backend.upstash,
       SKILL.backend.aws,
-      SKILL.backend.socketIo,
     ],
   },
   {
