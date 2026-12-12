@@ -45,7 +45,8 @@ export const topbarLink = style({
   selectors: {
     [`&.${primary}`]: {
       background: 'var(--color-primary)',
-      color: '#fff !important',
+      // on-primary flips to near-black in dark mode, where the primary blue is light.
+      color: 'var(--color-on-primary) !important',
       borderRadius: 'var(--radius-full)',
       padding: '6px 14px',
       opacity: 1,

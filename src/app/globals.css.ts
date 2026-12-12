@@ -446,7 +446,7 @@ globalStyle('.skip-link', {
   top: '-40px',
   left: 0,
   background: 'var(--color-primary-bg)',
-  color: 'white',
+  color: 'var(--color-on-primary)',
   padding: '8px 16px',
   textDecoration: 'none',
   zIndex: 'var(--z-dropdown)',
