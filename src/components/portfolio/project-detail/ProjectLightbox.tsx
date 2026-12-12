@@ -227,7 +227,7 @@ export default function ProjectLightbox({ images, variant = 'default' }: Props) 
                 {index === 0 && images.length > 1 && (
                   <span className={styles.moreIndicator} aria-hidden="true">
                     <span className={styles.indicatorContent}>
-                      <ImageIcon size={24} />
+                      <ImageIcon size={14} />
                       <span className={styles.label}>{photoCount}</span>
                     </span>
                   </span>

@@ -133,49 +133,32 @@ export const zoomHint = style({
   },
 });
 
+// Corner pill instead of a full-cover scrim so the first screenshot stays visible on mobile.
 export const moreIndicator = style({
   '@media': { '(min-width: 641px)': { display: 'none' } },
   position: 'absolute',
-  inset: 0,
-  // 0.6 keeps the white photo count above 4.5:1 even over a white screenshot.
-  background: 'rgba(0, 0, 0, 0.6)',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
+  left: '10px',
+  bottom: '10px',
+  // 0.7 keeps white 13px text above 4.5:1 over any screenshot.
+  background: 'rgba(0, 0, 0, 0.7)',
+  color: '#fff',
+  borderRadius: 'var(--radius-full)',
+  padding: '4px 10px',
   backdropFilter: 'blur(4px)',
   WebkitBackdropFilter: 'blur(4px)',
-  transition: 'background 0.3s ease',
-
-  selectors: {
-    [`${masonryItem}:hover &`]: {
-      background: 'rgba(0, 0, 0, 0.7)',
-    },
-  },
+  pointerEvents: 'none',
 });
 
 export const indicatorContent = style({
   display: 'flex',
-  flexDirection: 'column',
   alignItems: 'center',
-  gap: '0.75rem',
-  color: '#fff',
-  padding: '20px',
-});
-
-globalStyle(`${indicatorContent} svg`, {
-  filter: 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3))',
-  opacity: 0.9,
+  gap: '6px',
 });
 
 export const label = style({
-  selectors: {
-    [`${indicatorContent} &`]: {
-      fontSize: '0.95rem',
-      fontWeight: 600,
-      letterSpacing: '-0.01em',
-      textShadow: '0 2px 8px rgba(0, 0, 0, 0.4)',
-    },
-  },
+  fontSize: '0.8125rem',
+  fontWeight: 600,
+  lineHeight: 1.4,
 });
 
 export const overlay = style({
