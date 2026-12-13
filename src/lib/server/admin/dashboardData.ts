@@ -12,6 +12,7 @@ import {
   type ApplicationLinkStats,
   type ApplicationLinkStatsRow,
   toApplicationLinkStats,
+  toSqlDateTime,
 } from '@/lib/server/application-links/model';
 
 export type AdminDashboardSearchParams = {
@@ -48,6 +49,8 @@ export interface SessionRow {
   classification: 'bot' | 'suspected' | 'human';
   applicationLinkSlug: string | null;
   applicationLinkLabel: string | null;
+  // False once the link is revoked or expired: the visit stays attributed, but the URL no longer opens.
+  isApplicationLinkActive: boolean;
 }
 
 interface RecentInteraction {
@@ -178,14 +181,34 @@ interface GetAdminDashboardDataInput {
 interface AdminDashboardQueryContext {
   db: D1Database;
   hasApplicationFilter: boolean;
-  rangeEnd: string;
-  rangeStart: string;
+  // Half-open [rangeStartAt, rangeEndExclusiveAt) bounds compared against the raw created_at
+  // text so the created_at indexes stay usable.
+  rangeEndExclusiveAt: string;
+  rangeStartAt: string;
   selectedApplicationLinkId: number | null;
   trafficRange: TrafficRangeConfig;
   today: Date;
 }
 
 const APPLICATION_LINK_LIST_LIMIT = 50;
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+// Same UTC days as `buildDailyChartRange`, as bounds in the `YYYY-MM-DD HH:MM:SS` form that
+// CURRENT_TIMESTAMP writes, so the text comparison selects exactly those days.
+const getRangeBounds = (
+  today: Date,
+  days: number,
+): Pick<AdminDashboardQueryContext, 'rangeEndExclusiveAt' | 'rangeStartAt'> => {
+  const rangeEndExclusive = new Date(
+    Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + 1),
+  );
+  const rangeStart = new Date(rangeEndExclusive.getTime() - days * MS_PER_DAY);
+
+  return {
+    rangeEndExclusiveAt: toSqlDateTime(rangeEndExclusive),
+    rangeStartAt: toSqlDateTime(rangeStart),
+  };
+};
 const ADMIN_DASHBOARD_TABLES = [
   'application_links',
   'application_link_visits',
@@ -354,8 +377,8 @@ const getStats = async ({
 const getDailyChart = async ({
   db,
   hasApplicationFilter,
-  rangeEnd,
-  rangeStart,
+  rangeEndExclusiveAt,
+  rangeStartAt,
   selectedApplicationLinkId,
   today,
   trafficRange,
@@ -374,13 +397,13 @@ const getDailyChart = async ({
            FROM page_views
            JOIN application_link_visits visits ON visits.session_id = page_views.session_id
            JOIN user_sessions ON user_sessions.id = page_views.session_id
-           WHERE strftime('%Y-%m-%d', page_views.created_at) BETWEEN ? AND ?
+           WHERE page_views.created_at >= ? AND page_views.created_at < ?
             AND visits.application_link_id = ?
             AND user_sessions.is_admin = 0
            GROUP BY date
            ORDER BY date ASC`,
         )
-        .bind(rangeStart, rangeEnd, selectedApplicationLinkId)
+        .bind(rangeStartAt, rangeEndExclusiveAt, selectedApplicationLinkId)
         .all<{ date: string; sessions: number; views: number }>()
     : await db
         .prepare(
@@ -390,12 +413,12 @@ const getDailyChart = async ({
             COUNT(*) as views
            FROM page_views
            JOIN user_sessions ON user_sessions.id = page_views.session_id
-           WHERE strftime('%Y-%m-%d', page_views.created_at) BETWEEN ? AND ?
+           WHERE page_views.created_at >= ? AND page_views.created_at < ?
             AND user_sessions.is_admin = 0
            GROUP BY date
            ORDER BY date ASC`,
         )
-        .bind(rangeStart, rangeEnd)
+        .bind(rangeStartAt, rangeEndExclusiveAt)
         .all<{ date: string; sessions: number; views: number }>();
 
   return trafficRange.bucket === 'month'
@@ -466,8 +489,8 @@ const getTopPages = async ({
 const getWebVitals = async ({
   db,
   hasApplicationFilter,
-  rangeEnd,
-  rangeStart,
+  rangeEndExclusiveAt,
+  rangeStartAt,
   selectedApplicationLinkId,
 }: AdminDashboardQueryContext): Promise<AdminDashboardData['webVitals']> => {
   const result = hasApplicationFilter
@@ -483,14 +506,14 @@ const getWebVitals = async ({
            FROM web_vitals
            JOIN user_sessions ON user_sessions.id = web_vitals.session_id
            JOIN application_link_visits visits ON visits.session_id = web_vitals.session_id
-           WHERE strftime('%Y-%m-%d', web_vitals.created_at) BETWEEN ? AND ?
+           WHERE web_vitals.created_at >= ? AND web_vitals.created_at < ?
             AND visits.application_link_id = ?
             AND user_sessions.is_admin = 0
            GROUP BY web_vitals.metric_name
            ORDER BY samples DESC
            LIMIT 6`,
         )
-        .bind(rangeStart, rangeEnd, selectedApplicationLinkId)
+        .bind(rangeStartAt, rangeEndExclusiveAt, selectedApplicationLinkId)
         .all<AdminDashboardData['webVitals'][number]>()
     : await db
         .prepare(
@@ -503,13 +526,13 @@ const getWebVitals = async ({
             SUM(CASE WHEN web_vitals.rating = 'poor' THEN 1 ELSE 0 END) as poor
            FROM web_vitals
            JOIN user_sessions ON user_sessions.id = web_vitals.session_id
-           WHERE strftime('%Y-%m-%d', web_vitals.created_at) BETWEEN ? AND ?
+           WHERE web_vitals.created_at >= ? AND web_vitals.created_at < ?
             AND user_sessions.is_admin = 0
            GROUP BY web_vitals.metric_name
            ORDER BY samples DESC
            LIMIT 6`,
         )
-        .bind(rangeStart, rangeEnd)
+        .bind(rangeStartAt, rangeEndExclusiveAt)
         .all<AdminDashboardData['webVitals'][number]>();
 
   return result.results;
@@ -565,8 +588,8 @@ const INTERACTION_COUNT_FIELD_BY_TYPE: Record<string, InteractionCountField> = {
 
 const getInteractionCounts = async ({
   db,
-  rangeEnd,
-  rangeStart,
+  rangeEndExclusiveAt,
+  rangeStartAt,
 }: AdminDashboardQueryContext): Promise<Pick<AdminDashboardData, InteractionCountField>> => {
   // One grouped query covers all three types: a per-type SQL LIMIT could let
   // one type starve the others, so the cut to ten happens per type in JS.
@@ -578,12 +601,12 @@ const getInteractionCounts = async ({
         COUNT(*) as count
        FROM analytics_interactions
        JOIN user_sessions s ON s.id = analytics_interactions.session_id
-       WHERE strftime('%Y-%m-%d', analytics_interactions.created_at) BETWEEN ? AND ?
+       WHERE analytics_interactions.created_at >= ? AND analytics_interactions.created_at < ?
         AND s.is_admin = 0
        GROUP BY analytics_interactions.interaction_type, analytics_interactions.interaction_label
        ORDER BY count DESC`,
     )
-    .bind(rangeStart, rangeEnd)
+    .bind(rangeStartAt, rangeEndExclusiveAt)
     .all<{ count: number; interactionType: string; label: string }>();
 
   const counts: Record<InteractionCountField, InteractionCount[]> = {
@@ -748,11 +771,12 @@ const getSessions = async (
         SUM(COALESCE(p.dwell_time, 0)) as totalDwellTime,
         SUM(COALESCE(p.scroll_depth, 0)) as totalScrollDepth,
         al.slug as applicationLinkSlug,
-        al.label as applicationLinkLabel
+        al.label as applicationLinkLabel,
+        (al.deleted_at IS NULL AND al.expires_at > datetime('now')) as isApplicationLinkActive
        FROM user_sessions s
        LEFT JOIN page_views p ON p.session_id = s.id
        LEFT JOIN application_link_visits alv_link ON alv_link.session_id = s.id
-       LEFT JOIN application_links al ON al.id = alv_link.application_link_id AND al.deleted_at IS NULL
+       LEFT JOIN application_links al ON al.id = alv_link.application_link_id
        ${linkJoin}
        ${whereClause}
        GROUP BY s.id, s.ip_country, s.city, s.region_code, s.timezone, s.colo, s.accept_language, s.browser, s.os, s.device_type, s.is_bot, s.referrer, s.created_at
@@ -791,6 +815,7 @@ const getSessions = async (
       totalScrollDepth: number;
       applicationLinkSlug: string | null;
       applicationLinkLabel: string | null;
+      isApplicationLinkActive: number | null;
     }>(),
     countStmt.first<{ total: number }>(),
   ]);
@@ -820,6 +845,7 @@ const getSessions = async (
       pageViewsCount: row.pageViewsCount,
       applicationLinkSlug: row.applicationLinkSlug,
       applicationLinkLabel: row.applicationLinkLabel,
+      isApplicationLinkActive: row.isApplicationLinkActive === 1,
       classification,
     };
   });
@@ -948,12 +974,12 @@ export const getAdminDashboardData = async ({
     );
     const hasApplicationFilter = selectedApplicationLinkId !== null;
     const trafficRange = getTrafficRangeConfig(getFirstSearchParam(searchParams, 'range') ?? null);
-    const rangeReference = buildDailyChartRange([], today, trafficRange.days);
+    const { rangeEndExclusiveAt, rangeStartAt } = getRangeBounds(today, trafficRange.days);
     const context: AdminDashboardQueryContext = {
       db,
       hasApplicationFilter,
-      rangeEnd: rangeReference.at(-1)?.date ?? '',
-      rangeStart: rangeReference[0]?.date ?? '',
+      rangeEndExclusiveAt,
+      rangeStartAt,
       selectedApplicationLinkId,
       today,
       trafficRange,

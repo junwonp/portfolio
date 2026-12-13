@@ -190,6 +190,7 @@ describe('DashboardAnalyticsPanel', () => {
           acceptLanguage: 'ko-KR',
           applicationLinkLabel: 'Toss Frontend',
           applicationLinkSlug: 'toss-fe',
+          isApplicationLinkActive: true,
           browser: 'Chrome',
           city: 'Seoul',
           classification: 'human',

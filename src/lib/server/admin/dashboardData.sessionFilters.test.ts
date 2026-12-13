@@ -171,7 +171,9 @@ describe('getAdminDashboardData interaction insights', () => {
     expect(aggregateQueries).toHaveLength(1);
     expect(aggregateQueries[0]).toContain('JOIN user_sessions s');
     expect(aggregateQueries[0]).toContain('s.is_admin = 0');
-    expect(aggregateQueries[0]).toContain('BETWEEN ? AND ?');
+    expect(aggregateQueries[0]).toContain(
+      'analytics_interactions.created_at >= ? AND analytics_interactions.created_at < ?',
+    );
     expect(aggregateQueries[0]).not.toContain('LIMIT');
   });
 

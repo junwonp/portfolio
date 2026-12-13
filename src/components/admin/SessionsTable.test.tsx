@@ -31,6 +31,7 @@ const baseSession: SessionRow = {
   acceptLanguage: 'ko-KR',
   applicationLinkLabel: 'Oneline',
   applicationLinkSlug: 'oneline',
+  isApplicationLinkActive: true,
   browser: 'Chrome',
   city: 'Seoul',
   classification: 'human',

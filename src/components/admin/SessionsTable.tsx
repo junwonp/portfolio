@@ -137,7 +137,7 @@ export function SessionsTable({
                         {session.classification === 'human' && <Badge text="사람" color="green" />}
                       </td>
                       <td>
-                        {session.applicationLinkSlug ? (
+                        {session.applicationLinkSlug && session.isApplicationLinkActive ? (
                           <a
                             href={`/${session.applicationLinkSlug}`}
                             target="_blank"
@@ -146,6 +146,10 @@ export function SessionsTable({
                           >
                             /{session.applicationLinkSlug}
                           </a>
+                        ) : session.applicationLinkSlug ? (
+                          <span className={styles.mutedCell}>
+                            /{session.applicationLinkSlug} (만료)
+                          </span>
                         ) : (
                           <span className={styles.mutedCell}>-</span>
                         )}

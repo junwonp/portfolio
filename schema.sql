@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS page_views (
   article_progress INTEGER DEFAULT 0, -- Max project article progress (0-100)
   max_visible_section_id TEXT,
   max_visible_section_label TEXT,
+  previous_path TEXT,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   last_seen_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (session_id) REFERENCES user_sessions(id) ON DELETE CASCADE
@@ -67,7 +68,8 @@ CREATE TABLE IF NOT EXISTS application_links (
   summary_preset TEXT NOT NULL DEFAULT 'default',
   project_ids TEXT NOT NULL DEFAULT '[]',
   expires_at TIMESTAMP NOT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  deleted_at TIMESTAMP -- Soft delete; NULL while the link is live
 );
 
 CREATE TABLE IF NOT EXISTS application_link_visits (
