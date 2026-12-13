@@ -22,6 +22,24 @@ const insertSession = async (id: string, ageDays: number): Promise<void> => {
   await db.prepare(`INSERT INTO page_views (session_id, path) VALUES (?, '/')`).bind(id).run();
 };
 
+const insertLinkVisit = async (sessionId: string, ageDays: number): Promise<void> => {
+  const link = await db
+    .prepare(
+      `INSERT INTO application_links (slug, label, company_name, expires_at)
+       VALUES (?, 'Label', 'Acme Corp', datetime('now', '+1 day'))
+       RETURNING id`,
+    )
+    .bind(sessionId)
+    .first<{ id: number }>();
+  await db
+    .prepare(
+      `INSERT INTO application_link_visits (session_id, application_link_id, created_at)
+       VALUES (?, ?, datetime('now', ?))`,
+    )
+    .bind(sessionId, link?.id ?? 0, `-${ageDays} days`)
+    .run();
+};
+
 const count = async (table: string, sessionId: string): Promise<number> => {
   const column = table === 'user_sessions' ? 'id' : 'session_id';
   const row = await db
@@ -54,26 +72,18 @@ describe('purgeExpiredVisitRecords', () => {
     expect(await count('page_views', 'recent')).toBe(1);
   });
 
-  it('keeps an expired session that arrived through an application link', async () => {
-    await insertSession('linked', VISIT_RETENTION_DAYS + 30);
-    const link = await db
-      .prepare(
-        `INSERT INTO application_links (slug, label, company_name, expires_at)
-         VALUES ('kept', 'Kept', 'Acme Corp', datetime('now', '+1 day'))
-         RETURNING id`,
-      )
-      .first<{ id: number }>();
-    await db
-      .prepare(
-        'INSERT INTO application_link_visits (session_id, application_link_id) VALUES (?, ?)',
-      )
-      .bind('linked', link?.id ?? 0)
-      .run();
+  it('measures a session that arrived through an application link from the link visit', async () => {
+    await insertSession('opened-recently', VISIT_RETENTION_DAYS + 30);
+    await insertSession('opened-long-ago', VISIT_RETENTION_DAYS + 30);
+    await insertLinkVisit('opened-recently', VISIT_RETENTION_DAYS - 1);
+    await insertLinkVisit('opened-long-ago', VISIT_RETENTION_DAYS + 1);
 
     await purgeExpiredVisitRecords(db);
 
-    expect(await count('user_sessions', 'linked')).toBe(1);
-    expect(await count('page_views', 'linked')).toBe(1);
+    expect(await count('user_sessions', 'opened-recently')).toBe(1);
+    expect(await count('application_link_visits', 'opened-recently')).toBe(1);
+    expect(await count('user_sessions', 'opened-long-ago')).toBe(0);
+    expect(await count('application_link_visits', 'opened-long-ago')).toBe(0);
   });
 
   it('runs at most once a day per isolate', async () => {

@@ -12,8 +12,8 @@ export const resetVisitRetentionState = (): void => {
 /**
  * Deletes visit records older than the retention window, at most once a day
  * per isolate. Page views, web vitals and interactions go with their session
- * through ON DELETE CASCADE. Sessions that arrived through an application link
- * are kept: they are the record of who opened a link that was sent out.
+ * through ON DELETE CASCADE. A session that arrived through an application
+ * link is measured from the day the link was opened, not from its first visit.
  */
 export const purgeExpiredVisitRecords = async (
   db: D1Database,
@@ -26,14 +26,19 @@ export const purgeExpiredVisitRecords = async (
   const previousPurgeAtMs = lastPurgeAtMs;
   lastPurgeAtMs = nowMs;
 
+  const retentionWindow = `-${VISIT_RETENTION_DAYS} days`;
+
   try {
     await db
       .prepare(
         `DELETE FROM user_sessions
          WHERE created_at < datetime('now', ?)
-           AND id NOT IN (SELECT session_id FROM application_link_visits)`,
+           AND id NOT IN (
+             SELECT session_id FROM application_link_visits
+             WHERE created_at >= datetime('now', ?)
+           )`,
       )
-      .bind(`-${VISIT_RETENTION_DAYS} days`)
+      .bind(retentionWindow, retentionWindow)
       .run();
   } catch (error) {
     // Let the next write retry instead of waiting a day.
