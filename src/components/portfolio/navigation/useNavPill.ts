@@ -11,6 +11,11 @@ export interface NavTab {
   label: string;
 }
 
+// Fallback for a scroll that never starts (already at the target)
+const SCROLL_SETTLE_FALLBACK_MS = 800;
+// A smooth scroll emits a scroll event per frame; this long without one means it has landed
+const SCROLL_IDLE_MS = 150;
+
 interface UseNavPillOptions {
   isProject: boolean;
   tabs: NavTab[];
@@ -46,9 +51,10 @@ export function useNavPill({ isProject, tabs }: UseNavPillOptions) {
     setIsScrolling(true);
     if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
     scrollTimeoutRef.current = setTimeout(() => {
+      scrollTimeoutRef.current = null;
       setIsScrolling(false);
       setActiveIdManual(null);
-    }, 800);
+    }, SCROLL_SETTLE_FALLBACK_MS);
 
     scrollPageTo(top);
     setActiveIdManual(id);
@@ -94,6 +100,46 @@ export function useNavPill({ isProject, tabs }: UseNavPillOptions) {
       window.removeEventListener('resize', handleResize);
     };
   }, []);
+
+  // A fixed timeout handed the pill back to the spy mid-flight on long smooth
+  // scrolls. Hold the lock until the scroll goes idle, or the user takes over.
+  useEffect(() => {
+    if (!isScrolling) return;
+
+    let idleTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const releaseLock = () => {
+      setIsScrolling(false);
+      setActiveIdManual(null);
+    };
+    const handleScroll = (event: Event) => {
+      // Nested scrollers (the tab bar scrolls sideways) must not hold the lock
+      if (event.target !== document && event.target !== document.body) return;
+      // Scrolling has started, so the idle timer takes over from the fallback
+      if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
+      scrollTimeoutRef.current = null;
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(releaseLock, SCROLL_IDLE_MS);
+    };
+
+    // Capture so a body-level scroll container is heard too (its scroll does not bubble)
+    window.addEventListener('scroll', handleScroll, { capture: true, passive: true });
+    // The user taking over the scroll ends the programmatic one
+    window.addEventListener('wheel', releaseLock, { passive: true });
+    window.addEventListener('touchstart', releaseLock, { passive: true });
+    window.addEventListener('keydown', releaseLock);
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll, { capture: true });
+      window.removeEventListener('wheel', releaseLock);
+      window.removeEventListener('touchstart', releaseLock);
+      window.removeEventListener('keydown', releaseLock);
+      // The lock is gone either way; pending settle timers have nothing left to do
+      if (idleTimer) clearTimeout(idleTimer);
+      if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
+      scrollTimeoutRef.current = null;
+    };
+  }, [isScrolling]);
 
   useEffect(
     () => () => {

@@ -251,6 +251,71 @@ describe('useNavPill active tab', () => {
     expect(result.current.activeId).toBe('beta');
   });
 
+  it('holds the lock while the page is still scrolling and settles once it goes idle', () => {
+    vi.useFakeTimers();
+    mountSection('gamma');
+
+    const { result } = renderHook(() => useNavPill({ isProject: false, tabs: TABS }));
+    act(() => {
+      result.current.scrollToTarget('gamma');
+    });
+
+    // A long smooth scroll keeps emitting scroll events past the fallback timeout
+    for (let elapsed = 0; elapsed < 1200; elapsed += 100) {
+      act(() => {
+        vi.advanceTimersByTime(100);
+        document.dispatchEvent(new Event('scroll'));
+      });
+    }
+    expect(result.current.activeId).toBe('gamma');
+    expect(readDisabled(latestOptions())).toBe(true);
+
+    act(() => {
+      vi.advanceTimersByTime(150);
+    });
+    expect(result.current.activeId).toBe('beta');
+    expect(readDisabled(latestOptions())).toBe(false);
+  });
+
+  it('ignores scroll events from nested scrollers such as the tab bar', () => {
+    vi.useFakeTimers();
+    mountSection('gamma');
+    const tabBar = document.createElement('nav');
+    document.body.appendChild(tabBar);
+
+    const { result } = renderHook(() => useNavPill({ isProject: false, tabs: TABS }));
+    act(() => {
+      result.current.scrollToTarget('gamma');
+    });
+    act(() => {
+      vi.advanceTimersByTime(700);
+      tabBar.dispatchEvent(new Event('scroll'));
+    });
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+
+    // The fallback timer was not replaced by the idle timer, so it settles on schedule
+    expect(result.current.activeId).toBe('beta');
+  });
+
+  it('releases the lock as soon as the user takes over the scroll', () => {
+    vi.useFakeTimers();
+    mountSection('gamma');
+
+    const { result } = renderHook(() => useNavPill({ isProject: false, tabs: TABS }));
+    act(() => {
+      result.current.scrollToTarget('gamma');
+    });
+    act(() => {
+      window.dispatchEvent(new Event('wheel'));
+    });
+
+    expect(result.current.activeId).toBe('beta');
+    expect(readDisabled(latestOptions())).toBe(false);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('clears the pending settle timer when the component unmounts', () => {
     vi.useFakeTimers();
     mountSection('alpha');
