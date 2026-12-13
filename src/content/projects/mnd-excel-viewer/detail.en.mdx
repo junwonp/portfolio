@@ -26,7 +26,7 @@ techStack:
 featuredSkills: ['TypeScript', 'React', 'react-window', 'react-virtualized']
 summaryDetails:
   [
-    '**[Dual Viewer Scope]** Built both an Excel-style grid viewer and a line-based text viewer, separating container interaction logic from pure rendering components.',
+    '**[Dual Viewer Scope]** Built both an Excel-style grid viewer and a line-based text viewer, splitting the components that handle state and mouse events from the ones that only render.',
     '**[Large Documents]** Kept virtual scrolling, selection anchors, and heavy-document rendering smooth on **real documents of 1,000+ rows**.',
     '**[High-Performance Virtualization]** Used **react-window** for large grid rows and **react-virtualized** for variable-height text lines, keeping scroll and selection responsive under heavy documents.',
     '**[2D Selection UX]** Implemented rectangular cell selection, reverse line-range normalization, and multi-region drag updates with real-time visual feedback.',
@@ -47,7 +47,7 @@ export const viewerChart = `flowchart TD
 
 **"1,000+ rows without jank — spreadsheet-like grids and line-based text in the browser"**
 
-I built a **spreadsheet-style grid** on `react-table` plus a **line-based text viewer** in one package, with drag **2D range selection**, multiple regions, and virtualization. Containers own interaction while base components focus on rendering, keeping testing and extension straightforward.
+I built a **spreadsheet-style grid** on `react-table` plus a **line-based text viewer** in one package, with drag **2D range selection**, multiple regions, and virtualization. Outer components own interaction while base components only render, keeping testing and extension straightforward.
 
 It was a team project of three to four people: I owned the spreadsheet grid viewer, the text viewer, and the shared components. A teammate built the Socket.IO real-time collaboration.
 
@@ -70,7 +70,7 @@ It was a team project of three to four people: I owned the spreadsheet grid view
     {
       tag: 'Architecture',
       accent: true,
-      title: 'Presentation / container split',
+      title: 'Split state handling from rendering',
       detail: `<code>ExcelViewer</code> / <code>TextViewer</code> handle <strong>state, mouse events, and popovers</strong>; <code>ExcelViewerBase</code> / <code>TextViewerBase</code> focus on <strong>table rendering and virtualization</strong>. That makes Storybook and unit tests much easier for the rendering layer — the base components are pure functions of their props, with no event handling logic to mock out.`,
     },
     {
@@ -166,7 +166,7 @@ return (
 
 ## Retrospective
 
-The biggest design decision was separating presentation from container early. It paid off immediately in testability — Storybook stories for the base components required zero mocking and caught visual regressions fast.
+The biggest design decision was splitting the components that handle state from the ones that only render, early on. It paid off immediately in testability — Storybook stories for the base components required zero mocking and caught visual regressions fast.
 
 The per-view virtualization split was less obvious upfront. Starting with one library and hitting layout issues in the text viewer forced a deeper look at what each library actually optimizes, and led to a cleaner solution that matched each view's actual constraints.
 
