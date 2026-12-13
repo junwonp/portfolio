@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+
 import rootConfig from './vitest.config.ts';
 import nodeConfig from './vitest.node.config.ts';
 
@@ -8,6 +10,17 @@ import nodeConfig from './vitest.node.config.ts';
 // config is the node project without that cache, used only by Stryker.
 export default {
   ...nodeConfig,
+  resolve: {
+    ...nodeConfig.resolve,
+    alias: {
+      ...nodeConfig.resolve?.alias,
+      // The sandbox reaches node_modules through a symlink, so a stylesheet
+      // package resolves to a real path outside the sandbox root and
+      // vanilla-extract's compiler then fails to load globals.css.ts. Its
+      // contents never matter to these tests.
+      'normalize.css': fileURLToPath(new URL('./vitest.stryker.empty-module.ts', import.meta.url)),
+    },
+  },
   test: {
     ...nodeConfig.test,
     fsModuleCache: false,
