@@ -195,6 +195,9 @@ export const pillarContent = style({
   display: 'flex',
   flexDirection: 'column',
   gap: '0.125rem',
+  // Flex items default to min-width: auto; without this a long unbroken word pushes past the card.
+  minWidth: 0,
+  overflowWrap: 'anywhere',
 });
 
 export const pillarTitle = style({

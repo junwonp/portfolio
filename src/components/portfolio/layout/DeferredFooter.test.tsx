@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // @module-tag dom
 import { act, cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn() }),
@@ -17,6 +17,11 @@ const renderDeferredFooter = () =>
       <DeferredFooter />
     </LocaleProvider>,
   );
+
+// Warm the lazy chunk once: a cold transform under a loaded pre-commit run outlasts waitFor's 1s budget.
+beforeAll(async () => {
+  await import('@/components/portfolio/layout/Footer');
+});
 
 afterEach(() => {
   cleanup();

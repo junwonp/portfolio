@@ -375,7 +375,8 @@ globalStyle('.glass-effect', {
 globalStyle('.wrapper', {
   display: 'flex',
   flexDirection: 'column',
-  minHeight: '100vh',
+  // dvh tracks the mobile toolbar so the page doesn't overflow behind it; vh is the fallback.
+  minHeight: ['100vh', '100dvh'],
   minWidth: 0,
   width: '100%',
   '@media': {

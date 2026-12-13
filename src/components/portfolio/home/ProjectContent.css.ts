@@ -134,43 +134,6 @@ export const resumeHeader = style({
   },
 });
 
-export const resumeHeaderInteractive = style({
-  cursor: 'pointer',
-  transition: 'background-color 0.2s',
-
-  selectors: {
-    '&:hover': {
-      backgroundColor: 'var(--color-surface-hover)',
-    },
-  },
-});
-
-export const resumeHeading = style({
-  color: 'inherit',
-  flex: 1,
-  font: 'inherit',
-  margin: 0,
-  minWidth: 0,
-});
-
-export const resumeToggle = style({
-  alignItems: 'center',
-  background: 'transparent',
-  border: 'none',
-  color: 'inherit',
-  cursor: 'pointer',
-  display: 'flex',
-  font: 'inherit',
-  padding: 0,
-  textAlign: 'left',
-  width: '100%',
-
-  ':focus-visible': {
-    outline: '2px solid var(--color-primary)',
-    outlineOffset: '-2px',
-  },
-});
-
 export const titleGroupInline = style({
   display: 'flex',
   alignItems: 'center',

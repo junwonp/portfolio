@@ -1,6 +1,7 @@
 'use client';
 
 import { ArrowLeft } from 'lucide-react';
+import { useEffect } from 'react';
 
 import Github from '@/components/ui/icon/Github';
 import Globe from '@/components/ui/icon/Globe';
@@ -10,6 +11,7 @@ import { useLocale } from '@/lib/contexts/LocaleContext';
 import { getGithubHref } from '@/lib/utils/github';
 
 import * as styles from './BottomNav.css';
+import { getTabScrollOffset } from './tabScrollOffset';
 import { type NavTab, useNavPill } from './useNavPill';
 
 interface Props {
@@ -32,6 +34,19 @@ export default function ProjectNav({ githubLink, productLink, tabs }: Props) {
     handlePointerMove,
     handlePointerUp,
   } = useNavPill({ isProject: true, tabs });
+
+  // The tab bar scrolls sideways on narrow screens; follow the active section so its tab never sits off-screen.
+  useEffect(() => {
+    const bar = tabBarRef.current;
+    if (!bar || isDragging || !activeId) return;
+    const index = tabs.findIndex((tab) => tab.id === activeId);
+    const tab = bar.querySelectorAll<HTMLElement>('button')[index];
+    if (!tab) return;
+    const left = getTabScrollOffset(bar, tab);
+    if (left === null) return;
+    const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    bar.scrollTo({ left, behavior: isReducedMotion ? 'auto' : 'smooth' });
+  }, [activeId, isDragging, tabs, tabBarRef]);
 
   const { labels } = useLocale();
   const resolvedGithubHref = getGithubHref(githubLink);
