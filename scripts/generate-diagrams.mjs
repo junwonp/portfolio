@@ -2,9 +2,14 @@ import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 import { run } from '@mermaid-js/mermaid-cli';
 
+// The renderer version is part of the cache key, so an upgrade re-renders every
+// diagram instead of mixing two versions' output.
+const { version: rendererVersion } = JSON.parse(
+  await readFile(resolve('node_modules/@mermaid-js/mermaid-cli/package.json'), 'utf8'),
+);
 const root = resolve('src/content/projects');
 const output = resolve('public/diagrams');
 const manifestPath = resolve('src/generated/diagrams.json');
@@ -21,7 +26,10 @@ for (const file of (await readdir(root, { recursive: true })).sort()) {
   for (const match of source.matchAll(/export const \w+Chart = `([^`]+)`;/g)) {
     const chart = match[1];
     if (chart.includes('${')) throw new Error(`Dynamic diagram source is unsupported: ${file}`);
-    const hash = createHash('sha256').update(`v1:11.17.0:${chart}`).digest('hex').slice(0, 16);
+    const hash = createHash('sha256')
+      .update(`v3:${rendererVersion}:${chart}`)
+      .digest('hex')
+      .slice(0, 16);
     const light = `/diagrams/${hash}-default.svg`;
     const dark = `/diagrams/${hash}-dark.svg`;
     if (
@@ -55,7 +63,14 @@ for (const file of (await readdir(root, { recursive: true })).sort()) {
             deterministicIDSeed: hash,
             fontFamily: 'sans-serif',
             htmlLabels: false,
-            flowchart: { htmlLabels: false, curve: 'basis', useMaxWidth: true },
+            // Mermaid 12 wraps SVG text labels at 200px by default, which
+            // breaks short two-line node labels mid-phrase.
+            flowchart: {
+              htmlLabels: false,
+              curve: 'basis',
+              useMaxWidth: true,
+              wrappingWidth: 260,
+            },
           },
         },
       });
@@ -72,5 +87,14 @@ for (const file of (await readdir(root, { recursive: true })).sort()) {
     await rm(temporary, { recursive: true });
     manifest[chart] = { light, dark, ...dimensions };
   }
+}
+// Drop renders no chart points at any more (edited source or renderer upgrade).
+const referenced = new Set(
+  Object.values(manifest).flatMap(({ light, dark }) =>
+    [light, dark].map((asset) => basename(asset)),
+  ),
+);
+for (const file of await readdir(output)) {
+  if (file.endsWith('.svg') && !referenced.has(file)) await rm(resolve(output, file));
 }
 await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
