@@ -1,8 +1,8 @@
-import { skillsShared } from '@/lib/portfolio/skills';
+import { skillGroups } from '@/lib/portfolio/skills';
 
 const orderMap = new Map<string, number>();
 let index = 0;
-for (const category of skillsShared) {
+for (const category of skillGroups) {
   for (const skill of category.list) {
     orderMap.set(skill, index++);
   }

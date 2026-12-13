@@ -148,7 +148,6 @@ export const skillGroupTitles = {
   },
 } as const satisfies Record<Language, Record<SkillId, string>>;
 
-export const skillsShared = skillGroups;
 export const registeredSkillNames = skillGroups.flatMap((group) => group.list);
 
 const registeredSkillNameSet = new Set<string>(registeredSkillNames);

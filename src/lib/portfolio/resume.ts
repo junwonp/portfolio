@@ -18,7 +18,7 @@ import type {
   SkillProps,
   WorkExperienceProps,
 } from '@/lib/portfolio/homeTypes';
-import { skillGroupTitles, skillsShared } from '@/lib/portfolio/skills';
+import { skillGroups, skillGroupTitles } from '@/lib/portfolio/skills';
 import type { ProjectContentEntry, ProjectId } from '@/lib/portfolio/types';
 import { getLocalizedPathname, type Language } from '@/lib/utils/language';
 
@@ -241,7 +241,7 @@ export const getResumeData = (lang: Language): ResumeData => {
     dateTo: item.dateTo,
   }));
 
-  const skills: SkillProps[] = skillsShared.map((skill) => ({
+  const skills: SkillProps[] = skillGroups.map((skill) => ({
     id: skill.id,
     title: skillGroupTitles[lang][skill.id],
     detailLink: undefined,
