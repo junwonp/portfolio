@@ -7,7 +7,8 @@ export const container = style({
   display: 'flex',
   flexDirection: 'column',
   justifyContent: 'center',
-  minHeight: '100vh',
+  // dvh tracks the mobile toolbar so the page doesn't overflow behind it; vh is the fallback.
+  minHeight: ['100vh', '100dvh'],
   padding: 'var(--space-sm)',
   textAlign: 'center',
 });
