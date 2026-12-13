@@ -82,7 +82,7 @@ function AchievementItem({
 
 export default function ProjectAchievements({ achievements }: Props) {
   const firstAccentIndex = achievements.findIndex((a) => a.accent);
-  const [openIndex, setOpenIndex] = useState<number>(firstAccentIndex >= 0 ? firstAccentIndex : 0);
+  const [openIndex, setOpenIndex] = useState<number>(() => Math.max(firstAccentIndex, 0));
 
   const sanitizedAchievements = achievements.map((achievement) => ({
     ...achievement,

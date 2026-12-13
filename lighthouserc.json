@@ -3,7 +3,7 @@
     "collect": {
       "url": ["http://localhost:3000/"],
       "startServerCommand": "pnpm preview",
-      "startServerReadyPattern": "Production server running",
+      "startServerReadyPattern": "Local:",
       "startServerReadyTimeout": 60000,
       "numberOfRuns": 1
     },

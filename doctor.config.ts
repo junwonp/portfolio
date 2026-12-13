@@ -2,6 +2,9 @@ import { defineConfig } from 'react-doctor/api';
 
 export default defineConfig({
   ignore: {
+    // Generated, gitignored copies that are not source: the Cloudflare Build
+    // Output (rebuilt on every `pnpm build`) and Stryker's sandboxes.
+    files: ['.cloudflare/**', '.stryker-tmp/**'],
     overrides: [
       {
         // These render <picture> with pre-generated responsive variants, so
@@ -11,6 +14,14 @@ export default defineConfig({
           'src/components/portfolio/project-detail/ImageDescription.tsx',
         ],
         rules: ['react-doctor/nextjs-no-img-element'],
+      },
+      {
+        // False positive: the effect's cleanup aborts the image waits, cancels
+        // the pending frame and removes the resize listener. The rule cannot
+        // follow the listener because it is attached inside an async helper
+        // after fonts and images settle.
+        files: ['src/components/portfolio-document/PageSeams.tsx'],
+        rules: ['react-doctor/effect-needs-cleanup'],
       },
       {
         // This effect mirrors measured ref geometry into state on resize and
@@ -40,7 +51,7 @@ export default defineConfig({
         // synchronously before first paint to apply the stored theme without a
         // flash, so it stays a blocking native script. Converting it to
         // next/script is behaviour-sensitive and belongs in its own change.
-        files: ['src/app/layout.tsx'],
+        files: ['src/app/_components/RootDocument.tsx'],
         rules: ['react-doctor/nextjs-no-native-script'],
       },
       {
@@ -55,8 +66,9 @@ export default defineConfig({
         // The redirect target comes from safeAdminSessionReturnTo(), which
         // rejects values outside a single leading "/" (including "//") and
         // restricts the pathname to /, /a, or /a/* (covered by
-        // session.test.ts), so the redirect cannot leave the origin.
-        files: ['src/app/a/session/route.ts'],
+        // session.test.ts), so the redirect cannot leave the origin. `*` stands
+        // in for the `(site)` route group (see the escaping note above).
+        files: ['src/app/*/a/session/route.ts'],
         rules: ['react-doctor/clickjacking-redirect-risk'],
       },
       {

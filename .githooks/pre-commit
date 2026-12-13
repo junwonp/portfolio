@@ -11,6 +11,11 @@ node scripts/privacy-gate.mjs
 printf '\n==> pre-commit: biome\n'
 pnpm exec biome check
 
+# Worker env types are generated into the gitignored .cloudflare/types, so a
+# fresh clone has none until this runs; tsc depends on them.
+printf '\n==> pre-commit: cf-typegen\n'
+pnpm cf-typegen
+
 printf '\n==> pre-commit: tsc\n'
 pnpm exec tsc --noEmit --pretty false
 

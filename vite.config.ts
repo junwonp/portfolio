@@ -1,21 +1,19 @@
 import { cloudflare } from '@cloudflare/vite-plugin';
 import babel from '@rolldown/plugin-babel';
 import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin';
-import { cdnAdapter } from '@vinext/cloudflare/cache/cdn-adapter';
 import { kvDataAdapter } from '@vinext/cloudflare/cache/kv-data-adapter';
+import { workersCacheCdnAdapter } from '@vinext/cloudflare/cache/workers-cache-cdn-adapter';
 import { imagesOptimizer } from '@vinext/cloudflare/images/images-optimizer';
 import { reactCompilerPreset } from '@vitejs/plugin-react';
 import vinext from 'vinext';
 import { defineConfig } from 'vite';
-
-const cloudflareConfigPath = process.env.CLOUDFLARE_CONFIG_PATH ?? 'wrangler.jsonc';
 
 export default defineConfig({
   plugins: [
     vanillaExtractPlugin(),
     vinext({
       cache: {
-        cdn: cdnAdapter(),
+        cdn: workersCacheCdnAdapter(),
         data: kvDataAdapter({ binding: 'VINEXT_KV_CACHE' }),
       },
       images: {
@@ -23,8 +21,8 @@ export default defineConfig({
       },
     }),
     babel({ presets: [reactCompilerPreset()] }),
+    // Worker settings come from cloudflare.config.ts, evaluated in the Vite mode.
     cloudflare({
-      configPath: cloudflareConfigPath,
       viteEnvironment: { name: 'rsc', childEnvironments: ['ssr'] },
     }),
   ],

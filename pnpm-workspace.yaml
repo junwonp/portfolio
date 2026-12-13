@@ -9,11 +9,6 @@ ignoredBuiltDependencies:
   - unrs-resolver
 
 minimumReleaseAge: 1440
-# Security: freshly published test tooling required by the Vitest 4 baseline.
-minimumReleaseAgeExclude:
-  - "@cloudflare/vitest-plugin@1.1.11"
-  - "wrangler@4.133.0"
-  - "miniflare@5.20260916.0-alpha"
 trustPolicy: no-downgrade
 trustPolicyExclude:
   - "eslint-import-resolver-typescript@3.10.1"
@@ -25,7 +20,9 @@ blockExoticSubdeps: true
 # Security: keep transitive tooling deps past published advisories.
 overrides:
   browserslist: ^4.28.7
-  toml: ^4.2.0
+  cross-spawn: ^7.1.1
+  fast-uri: ^3.1.9
+  terser: ^5.51.3
   sharp: ^0.35.4
 patchedDependencies:
-  '@stryker-mutator/instrumenter@10.0.0': patches/@stryker-mutator__instrumenter@10.0.0.patch
+  '@stryker-mutator/instrumenter@10.1.1': patches/@stryker-mutator__instrumenter@10.1.1.patch

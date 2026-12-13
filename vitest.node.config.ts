@@ -35,9 +35,7 @@ export default defineConfig({
     // timer/observer-driven jsdom hook tests live in this project.
     detectAsyncLeaks: true,
     environment: 'node',
-    experimental: {
-      fsModuleCache: true,
-    },
+    fsModuleCache: true,
     // jest-dom only here and in the browser project; the workers runtime has no
     // DOM and its config deliberately does not load this.
     setupFiles: ['./vitest.setup.jest-dom.ts'],

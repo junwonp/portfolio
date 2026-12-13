@@ -58,10 +58,11 @@ describe('useMDXComponents anchor', () => {
   });
 });
 
+const CallerHeading = () => null;
+const CallerAnchor = () => null;
+
 describe('useMDXComponents mapping', () => {
   it('preserves caller components and always overrides the anchor', () => {
-    const CallerHeading = () => null;
-    const CallerAnchor = () => null;
     const First = useMDXComponents({ a: CallerAnchor, h1: CallerHeading });
     const Second = useMDXComponents({});
 

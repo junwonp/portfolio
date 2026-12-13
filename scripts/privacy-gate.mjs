@@ -10,7 +10,7 @@ import { execFileSync } from 'node:child_process';
 const ALLOW_MARKER = 'privacy-gate:allow';
 
 // Paths that must never be committed.
-const BLOCKED_PATH_PREFIXES = ['.wrangler/'];
+const BLOCKED_PATH_PREFIXES = ['.cloudflare/', '.wrangler/'];
 const BLOCKED_PATH_SUFFIXES = ['.jks', '.key', '.p12', '.pem', '.pfx', '.ppk'];
 const BLOCKED_PATH_BASENAMES = [
   'auth.json',
@@ -38,13 +38,13 @@ const SECRET_PATTERNS = [
   { label: 'Stripe live key', re: /\b[rs]k_live_[A-Za-z0-9]{20,}/ },
 ];
 
-// Cloudflare identifiers belong in the wrangler configs and nowhere else.
-// Matches JSON (`"account_id": "…"`), JS/TS (`account_id: '…'`), and env
+// Cloudflare identifiers belong in cloudflare.config.ts and nowhere else.
+// Matches JSON (`"account_id": "…"`), JS/TS (`account_id: '…'`, `accountId: '…'`), and env
 // (`CF_ACCOUNT_ID=…`) spellings; only hex/dash values count, so references like
 // `account_id: process.env.CF_ACCOUNT_ID` stay clean.
 const INFRA_KEY_RE =
-  /\b([A-Z_]*?(?:ACCOUNT_ID|DATABASE_ID|NAMESPACE_ID|CF_ACCESS_AUD))\b['"]?\s*[:=]\s*['"]?([0-9a-fA-F][0-9a-fA-F-]{15,})/gi;
-const INFRA_CONFIG_FILES = new Set(['wrangler.jsonc', 'wrangler.preview.jsonc']);
+  /\b([A-Z_]*?(?:ACCOUNT_?ID|DATABASE_?ID|NAMESPACE_?ID|CF_ACCESS_AUD))\b['"]?\s*[:=]\s*['"]?([0-9a-fA-F][0-9a-fA-F-]{15,})/gi;
+const INFRA_CONFIG_FILES = new Set(['cloudflare.config.ts']);
 // Only a wholly-zero value counts as a placeholder: a real id may merely start
 // with zeros (Cloudflare AUD tags often do). Accepts both the bare and the
 // UUID-shaped all-zero forms.
@@ -122,7 +122,7 @@ function scanLine(findings, path, lineNumber, line) {
     }
     findings.push({
       detail: mask(match[2]),
-      label: `Cloudflare ${match[1]} outside the wrangler config`,
+      label: `Cloudflare ${match[1]} outside cloudflare.config.ts`,
       line: lineNumber,
       path,
       severity: 'block',

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.13/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -11,9 +11,9 @@
       "!!**/dist",
       "!!**/.vinext",
       "!!**/.next",
+      "!!**/.cloudflare",
       "!!**/.wrangler",
       "!!**/.agents",
-      "!!**/cloudflare-env.d.ts",
       "!!**/next-env.d.ts",
       "!!**/pnpm-lock.yaml"
     ]
@@ -38,6 +38,16 @@
   "json": {
     "formatter": {
       "trailingCommas": "none"
+    }
+  },
+  "markdown": {
+    "formatter": {
+      "enabled": false
+    }
+  },
+  "yaml": {
+    "formatter": {
+      "enabled": false
     }
   },
   "assist": {
@@ -131,6 +141,10 @@
                   {
                     "group": ["@/components/**"],
                     "message": "lib must not depend on UI components (see docs/architecture.md)."
+                  },
+                  {
+                    "group": ["@/app/**"],
+                    "message": "Lower layers must not import route/app code (see docs/architecture.md)."
                   }
                 ]
               }

@@ -46,7 +46,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# wrangler & local config
+# cloudflare & local config
+.cloudflare/
 .wrangler/
 .antigravitycli/
 .dev.vars

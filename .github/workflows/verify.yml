@@ -28,11 +28,24 @@ jobs:
       - name: Biome
         run: pnpm exec biome check
 
+      # Binding and runtime types live in the gitignored `.cloudflare/types`;
+      # dev and build regenerate them, a fresh checkout has to ask for them.
+      - name: Generate Worker types
+        run: pnpm cf-typegen
+
       - name: Type check
         run: pnpm exec tsc --noEmit --pretty false
 
       - name: Unit tests with coverage
         run: pnpm exec vitest run --coverage
+
+      # The Worker bundle is what Workers Builds deploys on push; building and
+      # validating it here keeps a broken bundle from reaching main unnoticed.
+      - name: Production build
+        run: pnpm build
+
+      - name: Validate Worker bundle
+        run: pnpm exec cf deploy --prebuilt --dry-run --no-provision
 
   e2e:
     runs-on: ubuntu-latest

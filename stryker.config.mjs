@@ -12,6 +12,7 @@ export default {
   // None of these are inputs to the node tests, and `.codegraph` is a symlinked
   // directory that Stryker cannot copy into the sandbox.
   ignorePatterns: [
+    '.cloudflare',
     '.codegraph',
     '.lighthouseci',
     '.next',

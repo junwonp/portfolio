@@ -36,7 +36,8 @@ pnpm test
 # Run tests with coverage (enforces the coverage ratchet)
 pnpm test:coverage
 
-# Type-check without emitting files
+# Type-check without emitting files. Worker types come from `.cloudflare/types`,
+# which `pnpm dev` / `pnpm build` generate; on a fresh checkout run `pnpm cf-typegen` first.
 pnpm exec tsc --noEmit --pretty false
 
 # Start the local production server
@@ -49,9 +50,9 @@ pnpm run deploy
 
 ## Local Configuration
 
-`wrangler.jsonc` and `wrangler.preview.jsonc` hold bindings, so they are committed. Account-specific identifiers (`account_id`, KV namespace id, D1 database id) belong in them; secrets never do. Set `ADMIN_SESSION_SECRET` and `CF_ACCESS_AUD` with `pnpm exec wrangler secret put <NAME>` for production, and keep local values in a gitignored `.dev.vars`.
+`cloudflare.config.ts` holds the Worker settings and bindings for both deployed shapes, so it is committed: production is the default, and `--mode preview` (the `develop` branch upload, `pnpm run deploy:development`) or a Worker Preview build selects the preview shape. Account-specific identifiers (`accountId`, KV namespace id, D1 database id) belong in it; secrets never do. Set `ADMIN_SESSION_SECRET` in the Cloudflare dashboard (Worker > Settings > Variables and Secrets); it is deliberately not declared in the config, and deploys keep existing secrets. Keep local values in a gitignored `.dev.vars`.
 
-A pre-commit privacy gate (`scripts/privacy-gate.mjs`) blocks secrets, secret-bearing files, and Cloudflare identifiers committed outside the wrangler configs, and warns when a real identifier is staged there. Add a `privacy-gate:allow` comment on a line to confirm a false positive. A companion `commit-msg` hook rejects commit messages carrying agent or attribution traces.
+A pre-commit privacy gate (`scripts/privacy-gate.mjs`) blocks secrets, secret-bearing files, and Cloudflare identifiers committed outside `cloudflare.config.ts`, and warns when a real identifier is staged there. Add a `privacy-gate:allow` comment on a line to confirm a false positive. A companion `commit-msg` hook rejects commit messages carrying agent or attribution traces.
 
 ## Project Structure
 
@@ -86,7 +87,7 @@ The A4 print document has an additional layout gate that CI does not run, becaus
 
 - Runtime-specific imports such as `cloudflare:workers` are part of the supported production path.
 - `src/lib/server/infrastructure/cloudflare-workers.mock.ts` exists only for Vitest aliases and is not a fallback for a plain `next build` workflow.
-- For production-shape validation, prefer `pnpm build`, `pnpm exec vinext check`, and `pnpm exec wrangler deploy --dry-run`.
+- For production-shape validation, prefer `pnpm build`, `pnpm exec vinext check`, and `pnpm exec cf deploy --prebuilt --dry-run`.
 - The `develop` deploy environment is intentionally read-only: admin writes stay disabled even if the app is pointed at production-backed bindings.
 - The printable resume is served from `/resume`; production also maps `resume.junwon.dev` to the same Worker via a Cloudflare Workers custom domain route.
 - The A4 portfolio document is served from `/portfolio`, with `?lang=en` selecting English. Like the `/print` routes it is a light-only paper document, and it shares `PrintToolbar` with the resume.
@@ -118,7 +119,7 @@ Required Worker settings:
 
 - `CF_ACCESS_TEAM_DOMAIN`: `https://<team-name>.cloudflareaccess.com`
 - `CF_ACCESS_AUD`: the Access application audience tag. Use a comma-separated list only during AUD rotation.
-- `ADMIN_SESSION_SECRET`: set with `pnpm exec wrangler secret put ADMIN_SESSION_SECRET`; do not store this value in the repository.
+- `ADMIN_SESSION_SECRET`: set as a Worker secret in the Cloudflare dashboard; do not store this value in the repository.
 
 ## License
 

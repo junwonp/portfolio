@@ -9,8 +9,12 @@ import rehypeTableLabels from './src/lib/mdx/rehypeTableLabels';
 
 const nextConfig: NextConfig = {
   pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
-  output: 'standalone',
   reactCompiler: true,
+  experimental: {
+    // Several root layouts and no app/layout.tsx: unmatched URLs need their own
+    // document (app/global-not-found.tsx).
+    globalNotFound: true,
+  },
   async redirects() {
     return [
       {
