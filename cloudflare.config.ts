@@ -6,7 +6,7 @@ import { bindings, defineConfig, defineWorker, exports } from 'cf/config';
 //   vitest = `test`, `vite build`/`cf deploy` = `production`).
 // - preview: `--mode preview` (the develop branch upload), and any Worker
 //   Preview build (`isPreview`), so a preview can never carry production vars
-//   or write to the production KV cache.
+//   or write to the production KV cache or D1 database.
 const PREVIEW_MODE = 'preview';
 
 // Declares the Workers Cache entrypoints (`VinextCachedResponse`,
@@ -40,7 +40,7 @@ export default defineConfig(({ mode, isPreview }) => {
       domains: isPreviewShape ? undefined : ['junwon.dev', 'resume.junwon.dev'],
       workersDev: isPreviewShape,
       previewUrls: true,
-      observability: { enabled: false },
+      observability: { enabled: true },
       env: {
         ...workersCache.env,
         ASSETS: bindings.assets(),
@@ -51,10 +51,15 @@ export default defineConfig(({ mode, isPreview }) => {
             : '3e1abd66f922442ea1112d74db04292c',
         }),
         portfolio_assets: bindings.r2({ name: 'portfolio-assets' }),
-        portfolio_db: bindings.d1({
-          id: '3c7cc643-2ad9-4c9a-97c3-2e2105b3e8ef',
-          name: 'portfolio-db',
-        }),
+        // The preview shape gets its own database, so preview traffic and
+        // preview bugs never reach production visit records. R2 stays shared:
+        // previews only read the asset bucket.
+        portfolio_db: isPreviewShape
+          ? bindings.d1({
+              id: '7b82b61b-693d-4d36-bda1-c7cf0f74e89d',
+              name: 'portfolio-db-preview',
+            })
+          : bindings.d1({ id: '3c7cc643-2ad9-4c9a-97c3-2e2105b3e8ef', name: 'portfolio-db' }),
         // The preview shape has no analytics rate limiter, as before.
         ANALYTICS_RATE_LIMITER: isPreviewShape
           ? undefined
