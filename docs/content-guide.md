@@ -67,7 +67,7 @@ src/lib/portfolio/
 Run the content tests and static checks after a content or catalog change:
 
 ```bash
-pnpm lint
+pnpm check
 pnpm exec vitest run
 pnpm exec tsc --noEmit --pretty false
 ```

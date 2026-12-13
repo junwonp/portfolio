@@ -125,7 +125,7 @@ The `develop` environment intentionally keeps admin writes disabled unless runni
 Use these checks after admin analytics, short-link, or docs changes:
 
 ```bash
-pnpm lint
+pnpm check
 pnpm exec vitest run
 pnpm exec tsc --noEmit --pretty false
 pnpm build
