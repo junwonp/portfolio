@@ -7,6 +7,7 @@ import Card from '@/components/ui/Card';
 import EmptyState from '@/components/ui/EmptyState';
 import SectionHeading from '@/components/ui/SectionHeading';
 import type { SessionDetail, SessionRow } from '@/lib/server/admin/dashboardData';
+import { getApplicationLinkPathname } from '@/lib/utils/applicationSlug';
 import { formatDateTime } from '@/lib/utils/date';
 
 import * as shared from './adminShared.css';
@@ -139,16 +140,16 @@ export function SessionsTable({
                       <td>
                         {session.applicationLinkSlug && session.isApplicationLinkActive ? (
                           <a
-                            href={`/${session.applicationLinkSlug}`}
+                            href={getApplicationLinkPathname(session.applicationLinkSlug)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className={styles.linkCell}
                           >
-                            /{session.applicationLinkSlug}
+                            {getApplicationLinkPathname(session.applicationLinkSlug)}
                           </a>
                         ) : session.applicationLinkSlug ? (
                           <span className={styles.mutedCell}>
-                            /{session.applicationLinkSlug} (만료)
+                            {getApplicationLinkPathname(session.applicationLinkSlug)} (만료)
                           </span>
                         ) : (
                           <span className={styles.mutedCell}>-</span>

@@ -88,7 +88,7 @@ describe('SessionsTable', () => {
     expect(cells[0]).toContain('2026-01-02 03:04');
     expect(cells[1]).toContain('사람');
     expect(cells[2]).toContain('/oneline');
-    expect(html).toContain('href="/oneline"');
+    expect(html).toContain('href="/r/oneline"');
     expect(cells[3]).toBe('KR');
     expect(cells[4]).toBe('google.com');
     expect(cells[5]).toBe('3');
