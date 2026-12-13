@@ -26,7 +26,7 @@ Required Worker settings for production admin access:
 
 - `CF_ACCESS_TEAM_DOMAIN`: `https://<team-name>.cloudflareaccess.com`
 - `CF_ACCESS_AUD`: Cloudflare Access audience tag. Comma-separated values are supported for AUD rotation.
-- `ADMIN_SESSION_SECRET`: HMAC secret for `admin_session`. Set with `pnpm exec wrangler secret put ADMIN_SESSION_SECRET`.
+- `ADMIN_SESSION_SECRET`: HMAC secret for `admin_session`. Set as a Worker secret in the Cloudflare dashboard.
 
 ## D1 Data Model
 
@@ -76,7 +76,7 @@ The server performs a lightweight analytics schema bootstrap before writes. Exis
 - `ttlDays`: clamped to `1..90`; default UI value is 60 days.
 - `projectIds`: up to four ordered project ids from the admin UI.
 
-Reserved slugs include `a`, `admin`, `api`, `r`, `projects`, asset paths, and social redirect paths. Because short links are served under the `/r/` namespace, only that prefix needs reserving; new top-level routes do not require a new reserved slug. If a submitted slug is empty or reserved, the server generates a four-character slug from the safe alphabet.
+Reserved slugs include `a`, `admin`, `api`, `r`, `projects`, asset paths, and social redirect paths. Because short links are served under the `/r/` namespace, only that prefix needs reserving; new top-level routes do not require a new reserved slug. If a submitted slug is empty or reserved, the server generates a ten-character slug from the safe alphabet.
 
 The public short URL page:
 
@@ -130,7 +130,7 @@ pnpm exec vitest run
 pnpm exec tsc --noEmit --pretty false
 pnpm build
 pnpm exec vinext check
-pnpm exec wrangler deploy --dry-run --outdir /private/tmp/portfolio-worker-dry-run-admin-doc-review
+pnpm exec cf deploy --prebuilt --dry-run --no-provision
 ```
 
 For UI smoke tests:

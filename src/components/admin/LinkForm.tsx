@@ -5,7 +5,11 @@ import { useState } from 'react';
 import Button from '@/components/ui/Button';
 import Select from '@/components/ui/Select';
 import { createApplicationLink } from '@/lib/server/admin/actions';
-import { getApplicationLinkPathname, normalizeApplicationSlug } from '@/lib/utils/applicationSlug';
+import {
+  APPLICATION_SLUG_LENGTH,
+  getApplicationLinkPathname,
+  normalizeApplicationSlug,
+} from '@/lib/utils/applicationSlug';
 
 import * as styles from './LinkForm.css';
 
@@ -84,7 +88,7 @@ export function LinkForm({ applicationProjectOptions, writesEnabled }: LinkFormP
           <input
             id="link-slug"
             name="slug"
-            placeholder="비워두면 4자리 자동 생성"
+            placeholder={`비워두면 ${APPLICATION_SLUG_LENGTH}자리 자동 생성`}
             maxLength={32}
             disabled={!writesEnabled}
             aria-describedby="link-slug-help"
@@ -93,8 +97,9 @@ export function LinkForm({ applicationProjectOptions, writesEnabled }: LinkFormP
           />
         </label>
         <p id="link-slug-help" className={styles.fieldHelp}>
-          링크는 <code>{previewPathname}</code> 형식으로 생성됩니다. 비워두면 4자리 slug를 자동
-          생성합니다.
+          링크는 <code>{previewPathname}</code> 형식으로 생성됩니다. 비워두면{' '}
+          {APPLICATION_SLUG_LENGTH}
+          자리 slug를 자동 생성합니다.
         </p>
       </div>
 

@@ -64,13 +64,28 @@ const APPLICATION_SLUG_ALPHABET = '23456789abcdefghijkmnopqrstuvwxyz';
 export const toSqlDateTime = (date: Date): string =>
   date.toISOString().replace('T', ' ').slice(0, 19);
 
-export const generateApplicationSlug = (): string => {
-  const values = crypto.getRandomValues(new Uint32Array(APPLICATION_SLUG_LENGTH));
+const UINT32_RANGE = 2 ** 32;
+// Draws at or above the largest multiple of the alphabet size are rejected; mapping them with `%`
+// would make the first characters of the alphabet slightly more likely.
+const APPLICATION_SLUG_DRAW_LIMIT =
+  UINT32_RANGE - (UINT32_RANGE % APPLICATION_SLUG_ALPHABET.length);
 
-  return Array.from(
-    values,
-    (value) => APPLICATION_SLUG_ALPHABET[value % APPLICATION_SLUG_ALPHABET.length],
-  ).join('');
+export const generateApplicationSlug = (): string => {
+  const characters: string[] = [];
+
+  while (characters.length < APPLICATION_SLUG_LENGTH) {
+    const values = crypto.getRandomValues(
+      new Uint32Array(APPLICATION_SLUG_LENGTH - characters.length),
+    );
+
+    for (const value of values) {
+      if (value < APPLICATION_SLUG_DRAW_LIMIT) {
+        characters.push(APPLICATION_SLUG_ALPHABET[value % APPLICATION_SLUG_ALPHABET.length]);
+      }
+    }
+  }
+
+  return characters.join('');
 };
 
 const parseProjectIds = (value: string): string[] => {

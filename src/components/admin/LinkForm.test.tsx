@@ -71,7 +71,8 @@ describe('LinkForm fields', () => {
 
     expect(screen.getByText('/r/abcd')).toBeInTheDocument();
     expect(container.querySelector(`#link-slug-help code`)?.textContent).toBe('/r/abcd');
-    expect(screen.getByText(/4자리 slug를 자동 생성합니다/)).toBeInTheDocument();
+    expect(screen.getByText(/10자리 slug를 자동 생성합니다/)).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('비워두면 10자리 자동 생성')).toBeInTheDocument();
   });
 
   it('renders the four project ranks with the catalog titles and a no-selection default', () => {

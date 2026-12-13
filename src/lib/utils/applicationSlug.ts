@@ -1,4 +1,7 @@
-export const APPLICATION_SLUG_LENGTH = 4;
+// Length of newly generated slugs only: a short slug space can be enumerated through the public
+// /r/ routes, which reveal the applied-to company. Reads never check length, so links already
+// issued with the earlier 4-character slugs keep resolving until they expire.
+export const APPLICATION_SLUG_LENGTH = 10;
 
 // Short links live under their own /r/ namespace so they can never shadow a
 // top-level route; only the prefix itself is reserved, not every route name.
