@@ -60,7 +60,7 @@ interface AccessJwksCacheEntry {
 export const ADMIN_COOKIE = 'is_admin';
 export const OWNER_DEVICE_COOKIE = 'owner_device';
 
-export const ADMIN_COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
+export const ADMIN_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
 export const OWNER_DEVICE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 const CF_ACCESS_AUD_KEYS = ['CF_ACCESS_AUD', 'POLICY_AUD'] as const;
