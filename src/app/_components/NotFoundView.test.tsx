@@ -1,32 +1,23 @@
 import Link from 'next/link';
 import { Children, isValidElement, type ReactNode } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-const requestHeaders = vi.hoisted(() => ({ locale: null as string | null }));
-vi.mock('next/headers', () => ({
-  headers: async () =>
-    new Headers(requestHeaders.locale ? { 'x-locale': requestHeaders.locale } : {}),
-}));
+import { describe, expect, it } from 'vitest';
 
 import { labelsMap } from '@/lib/portfolio/labels';
+import type { Language } from '@/lib/utils/language';
 
-import NotFound, { metadata } from './not-found';
+import { NotFoundView } from './NotFoundView';
 import * as styles from './not-found.css';
+import { notFoundMetadata } from './notFoundMetadata';
 
 type Element = { children?: ReactNode; className?: string; href?: string };
 
-const renderNotFound = async () => {
-  const element = await NotFound();
+const partsOf = (locale: Language) => {
+  const element = NotFoundView({ locale });
 
   if (!isValidElement<Element>(element)) {
-    throw new Error('expected the not found page to render a <main> element');
+    throw new Error('expected the not found view to render a <main> element');
   }
 
-  return element;
-};
-
-const partsOf = async () => {
-  const element = await renderNotFound();
   const [heading, description, homeLink] = Children.toArray(element.props.children);
 
   if (
@@ -40,21 +31,17 @@ const partsOf = async () => {
   return { element, heading, description, homeLink };
 };
 
-beforeEach(() => {
-  requestHeaders.locale = null;
-});
-
 describe('not found metadata', () => {
   it('exports a locale-neutral title because layout metadata does not reach the 404 boundary', () => {
-    expect(metadata.title).toContain('404');
-    expect(metadata.title).toContain(labelsMap.ko.pageNotFound);
-    expect(metadata.title).toContain(labelsMap.en.pageNotFound);
+    expect(notFoundMetadata.title).toContain('404');
+    expect(notFoundMetadata.title).toContain(labelsMap.ko.pageNotFound);
+    expect(notFoundMetadata.title).toContain(labelsMap.en.pageNotFound);
   });
 });
 
-describe('NotFound', () => {
-  it('renders the 404 heading and the Korean message by default', async () => {
-    const { element, heading, description } = await partsOf();
+describe('NotFoundView', () => {
+  it('renders the 404 heading and the Korean message', () => {
+    const { element, heading, description } = partsOf('ko');
 
     expect(element.type).toBe('main');
     expect(element.props.className).toBe(styles.container);
@@ -66,17 +53,16 @@ describe('NotFound', () => {
     expect(description.props.className).toBe(styles.description);
   });
 
-  it('links back to the Korean home page by default', async () => {
-    const { homeLink } = await partsOf();
+  it('links back to the Korean home page', () => {
+    const { homeLink } = partsOf('ko');
 
     expect(homeLink.type).toBe(Link);
     expect(homeLink.props.href).toBe('/');
     expect(homeLink.props.children).toBe(labelsMap.ko.goHome);
   });
 
-  it('renders the English message and home link for an English request', async () => {
-    requestHeaders.locale = 'en';
-    const { description, homeLink } = await partsOf();
+  it('renders the English message and home link for the English locale', () => {
+    const { description, homeLink } = partsOf('en');
 
     expect(description.props.children).toBe(labelsMap.en.pageNotFound);
     expect(homeLink.props.href).toBe('/en');

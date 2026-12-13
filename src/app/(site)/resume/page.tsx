@@ -31,6 +31,10 @@ export const metadata: Metadata = {
   },
 };
 
+// A link's expiry or revocation must apply on the next request, and the page
+// varies by `?slug=`, so it must never be served from the shared response cache.
+export const dynamic = 'force-dynamic';
+
 interface ResumePageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }

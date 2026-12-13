@@ -5,8 +5,12 @@ import { resolveLocaleFromPathname, stripLocalePathPrefix } from '@/lib/utils/la
 
 const ASSET_CACHE_PATHS = [/^\/fonts\//, /^\/images\//, /^\/certificates\//];
 const ASSET_CACHE_HEADER = 'public, max-age=31536000, immutable';
-// Public pages are KV-prerendered at deploy; a short CDN window keeps stale
-// HTML bounded after a deploy while serving repeat visits from the edge.
+// Public pages are rendered on demand. This policy lets a shared cache hold
+// them for a short window, which keeps stale HTML bounded after a deploy.
+// Whether the Workers Cache response stage actually stores a page also depends
+// on the render being static: no root layout reads the request (see
+// src/app/staticDocument.test.ts); verify with `CF-Cache-Status` on a deployed
+// version.
 const PUBLIC_PAGE_CACHE_HEADER = 'public, max-age=0, s-maxage=60, stale-while-revalidate=3600';
 const PRIVATE_PAGE_CACHE_HEADER = 'private, no-cache, no-store, must-revalidate';
 // The site is deliberately kept out of search indexes. This header is the
@@ -75,8 +79,9 @@ const buildContentSecurityPolicy = (scriptSrc: string) => {
 };
 
 export const getContentSecurityPolicyForPath = (pathname: string, nonce: string): string => {
-  // Public pages are KV-prerendered at deploy time, so their streamed inline
-  // scripts cannot carry a per-request nonce; those pages are generated from
+  // Public pages are served from the shared edge cache, so their streamed
+  // inline scripts cannot carry a per-request nonce (a nonce also opts a
+  // response out of that cache); those pages are generated from
   // trusted MDX with no user input, so inline scripts are acceptable there.
   // Authenticated/user-data surfaces keep the strict per-request nonce policy
   // (vinext applies the nonce from this header to all streamed scripts).
@@ -195,15 +200,11 @@ export function proxy(request: NextRequest) {
     const rewriteUrl = request.nextUrl.clone();
     rewriteUrl.pathname = resumeRewritePathname;
 
-    const requestHeaders = new Headers(request.headers);
-    const locale = resolveLocaleFromPathname(resumeRewritePathname);
-    requestHeaders.set('x-locale', locale);
-
-    const rewriteResponse = NextResponse.rewrite(rewriteUrl, {
-      request: {
-        headers: requestHeaders,
-      },
-    });
+    // No `request.headers` override anywhere in this proxy: vinext sends any
+    // request whose headers the proxy rewrote around the shared response
+    // stage, which would leave every page uncached. The locale reaches
+    // `headers()` through the `X-Locale` response header instead.
+    const rewriteResponse = NextResponse.rewrite(rewriteUrl);
     applyResponseHeaders(rewriteResponse, resumeRewritePathname, nonce);
 
     return rewriteResponse;
@@ -233,29 +234,13 @@ export function proxy(request: NextRequest) {
     const rewriteUrl = request.nextUrl.clone();
     rewriteUrl.pathname = defaultLocaleRewritePathname;
 
-    const requestHeaders = new Headers(request.headers);
-    requestHeaders.set('x-locale', 'ko');
-
-    const rewriteResponse = NextResponse.rewrite(rewriteUrl, {
-      request: {
-        headers: requestHeaders,
-      },
-    });
+    const rewriteResponse = NextResponse.rewrite(rewriteUrl);
     applyResponseHeaders(rewriteResponse, pathname, nonce);
 
     return rewriteResponse;
   }
 
-  // Setup request headers for Server Components.
-  const requestHeaders = new Headers(request.headers);
-  const locale = resolveLocaleFromPathname(pathname);
-  requestHeaders.set('x-locale', locale);
-
-  const response = NextResponse.next({
-    request: {
-      headers: requestHeaders,
-    },
-  });
+  const response = NextResponse.next();
   applyResponseHeaders(response, pathname, nonce);
 
   return response;

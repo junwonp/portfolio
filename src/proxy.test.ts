@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 
+import { NextRequest } from 'next/server';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -8,6 +9,7 @@ import {
   getDefaultLocaleRedirectPathname,
   getDefaultLocaleRewritePathname,
   getResumeRewritePathname,
+  proxy,
   ROBOTS_TAG_EXCLUDED,
 } from '@/proxy';
 
@@ -190,3 +192,26 @@ const readDisallowedPrefixesForAllAgents = (): string[] => {
     .filter((line) => line.toLowerCase().startsWith('disallow:'))
     .map((line) => line.slice('disallow:'.length).trim());
 };
+
+describe('proxy', () => {
+  // vinext opts a request out of the shared (edge-cached) response stage as
+  // soon as the proxy overrides request headers, so the locale must travel on
+  // the response header only.
+  it.each([
+    ['https://junwon.dev/', 'ko'],
+    ['https://junwon.dev/en', 'en'],
+    ['https://junwon.dev/en/projects/aira', 'en'],
+    ['https://junwon.dev/portfolio', 'ko'],
+    ['https://resume.junwon.dev/', 'ko'],
+  ])('forwards the locale for %s without overriding request headers', (url, locale) => {
+    const request = new NextRequest(url, { headers: { host: new URL(url).host } });
+
+    const response = proxy(request);
+
+    expect(response.headers.get('x-locale')).toBe(locale);
+    expect(response.headers.get('x-middleware-override-headers')).toBeNull();
+    expect(
+      [...response.headers.keys()].filter((name) => name.startsWith('x-middleware-request-')),
+    ).toEqual([]);
+  });
+});

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
-
+import { RootDocument } from '@/app/_components/RootDocument';
+import { rootMetadata } from '@/app/_components/rootMetadata';
 import { PortfolioClientShell } from '@/app/(portfolio)/_components/PortfolioClientShell';
-import { PORTFOLIO_URL } from '@/config/site';
 import { isValidLanguage } from '@/lib/utils/language';
 import { metadataMap } from '@/lib/utils/metadata';
 
@@ -19,12 +19,12 @@ export async function generateMetadata({
   const { locale } = await params;
 
   if (!isValidLanguage(locale)) {
-    return {};
+    return rootMetadata;
   }
 
   const content = metadataMap[locale];
   return {
-    metadataBase: new URL(PORTFOLIO_URL),
+    ...rootMetadata,
     authors: [{ name: content.authorName }],
   };
 }
@@ -34,6 +34,8 @@ interface PortfolioLayoutProps {
   params: Promise<{ locale: string }>;
 }
 
+// This is a root layout: `<html lang>` comes from the validated route param,
+// never from the request, so locale pages stay static and edge-cacheable.
 export default async function PortfolioLayout({ children, params }: PortfolioLayoutProps) {
   const { locale } = await params;
 
@@ -41,5 +43,9 @@ export default async function PortfolioLayout({ children, params }: PortfolioLay
     notFound();
   }
 
-  return <PortfolioClientShell locale={locale}>{children}</PortfolioClientShell>;
+  return (
+    <RootDocument lang={locale}>
+      <PortfolioClientShell locale={locale}>{children}</PortfolioClientShell>
+    </RootDocument>
+  );
 }

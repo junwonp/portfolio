@@ -3,9 +3,13 @@ import { describe, expect, it } from 'vitest';
 
 describe('font delivery', () => {
   it('does not preload the complete variable font on every route', () => {
-    const layout = readFileSync(new URL('../../app/layout.tsx', import.meta.url), 'utf8');
-    expect(layout).not.toContain('WantedSansVariable.woff2');
-    expect(layout).toContain('fonts.generated.css');
+    // Every root layout renders this shared document shell.
+    const document = readFileSync(
+      new URL('../../app/_components/RootDocument.tsx', import.meta.url),
+      'utf8',
+    );
+    expect(document).not.toContain('WantedSansVariable.woff2');
+    expect(document).toContain('fonts.generated.css');
   });
 });
 
