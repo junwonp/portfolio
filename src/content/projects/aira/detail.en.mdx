@@ -34,7 +34,7 @@ summaryDetails:
     "**[Key Achievements]** Achieved 23k MAU and $3,000 monthly revenue with an average session time of 46 minutes — ranked 57th in Google Play Entertainment (as of Feb '25).",
     '**[Ownership Scope]** Owned the frontend architecture from product planning to release operations, including chat UX, server-state design, EAS/TestFlight delivery, Sentry monitoring, and monetization UI.',
     '**[Streaming Chat & Optimistic UI]** Validated stream chunks at runtime with **Zod** and patched TanStack Query **InfiniteQuery** cache in real-time per chunk to create typing animations. Applied optimistic update pattern via `onMutate` for instant message insertion; on normal completion the final server response replaces the temporary messages, and on failure the temporary messages are removed.',
-    '**[Type-Safe Server State Management]** Designed a **queryData facade** that structures `QueryClient` access by domain, providing hierarchical query key factories for bulk invalidation and type-safe cache get/update/delete operations.',
+    '**[Type-Safe Server State Management]** Designed a **queryData module** that structures `QueryClient` access by domain, providing hierarchical query key factories for bulk invalidation and type-safe cache get/update/delete operations.',
     '**[Data Persistence & Cache Isolation]** Moved conversation data from on-device Realm to the server DB through a structure designed to **prevent data loss as far as possible**. Separated **MMKV** into purpose-specific instances; on restore, persisted caches with a different uid are discarded, and logout explicitly clears stored and memory caches.',
     '**[Rendering Performance Optimization]** Optimized toward a **~60 FPS target** with **FlashList** View Recycling and **React Compiler**. A keyboard worklet on the UI thread detects when the keyboard has fully opened, then delegates scrolling to the RN thread via `scheduleOnRN` to respect thread boundaries.',
     '**[Cross-Platform Architecture]** Supported Android, iOS, and Web simultaneously from a single codebase using **Expo Router**. Separated platform-specific Contexts via `.web.tsx` file extensions to prevent native-only packages from leaking into the web bundle. Auto-bound **Unistyles** tokens to React Navigation `ThemeProvider` for synchronized theme switching.',
@@ -130,7 +130,7 @@ My ownership covered product planning, frontend architecture, streaming chat UX,
       tag: 'Performance',
       accent: true,
       title: 'Smooth chat on low-end devices via FlashList + worklet keyboard',
-      detail: `Replaced <code>FlatList</code> with <strong>FlashList</strong> (view recycling) to render large chat logs. The keyboard worklet watches keyboard-open progress on the <strong>UI thread</strong>, and once it reaches the fully-open state (progress 1) it delegates <code>scrollToEnd</code> to the RN thread via <code>scheduleOnRN</code> to respect thread boundaries. <code>useInfiniteQuery</code> pages through history with cursor-based pagination.<br/><br/>The code below is a reconstructed example of the actual implementation.<br/><br/><pre class="language-ts"><code class="language-ts">useAnimatedReaction(
+      detail: `Replaced <code>FlatList</code> with <strong>FlashList</strong> (view recycling) to render large chat logs. The keyboard worklet watches keyboard-open progress on the <strong>UI thread</strong>, and once it reaches the fully-open state (progress 1) it delegates <code>scrollToEnd</code> to the RN thread via <code>scheduleOnRN</code> to respect thread boundaries. <code>useInfiniteQuery</code> pages through history with cursor-based pagination. Adopting <strong>React Compiler</strong> also removed most of the manual <code>useMemo</code> / <code>useCallback</code> scattered across the chat UI.<br/><br/>The code below is a reconstructed example of the actual implementation.<br/><br/><pre class="language-ts"><code class="language-ts">useAnimatedReaction(
     () => keyboardProgress.value,
     (now, before) => {
       // Once, when the keyboard is fully open: hand off to the RN thread and scroll
@@ -153,38 +153,18 @@ My ownership covered product planning, frontend architecture, streaming chat UX,
     },
     {
       tag: 'Dx',
-      title: 'Type-safe query cache facade (queryData)',
-      detail: `All <code>QueryClient</code> access funneled through a domain-organized <code>queryData</code> facade. Hierarchical key factories (<code>keys.message.list(sessionId)</code>) enable safe bulk invalidation. <code>update.message.list(sessionId)(updater)</code> infers updater types via <code>Updater&lt;T, T&gt;</code> generics — cache type mismatches are caught at compile time.`,
+      title: 'One type-safe module for cache reads and writes (queryData)',
+      detail: `All <code>QueryClient</code> access funneled through a single domain-organized <code>queryData</code> module. Hierarchical key factories (<code>keys.message.list(sessionId)</code>) enable safe bulk invalidation. <code>update.message.list(sessionId)(updater)</code> infers updater types via <code>Updater&lt;T, T&gt;</code> generics — cache type mismatches are caught at compile time.`,
     },
     {
       tag: 'Architecture',
       title: 'Cross-platform: single codebase for Android, iOS, and Web',
-      detail: `Built on <strong>Expo Router</strong>, sharing all business logic and splitting out only web-specific implementations into <code>*.web.ts(x)</code> files. Applied a <code>.web.tsx</code> Context separation pattern so native-only packages (<code>react-native-purchases</code>, <code>react-native-google-mobile-ads</code>) are excluded from the web bundle via Metro's file extension resolution — blocking both bundle bloat and runtime errors at the build level.`,
+      detail: `Built on <strong>Expo Router</strong>, sharing all business logic and splitting out only web-specific implementations into <code>*.web.ts(x)</code> files. Applied a <code>.web.tsx</code> Context separation pattern so native-only packages (<code>react-native-purchases</code>, <code>react-native-google-mobile-ads</code>) are excluded from the web bundle via Metro's file extension resolution — blocking both bundle bloat and runtime errors at the build level. All three platforms share one <strong>Unistyles</strong> token palette, and an <strong>MMKV synchronous read</strong> resolves the theme before the first render to reduce restart theme flicker.`,
     },
     {
       tag: 'Ux',
       title: 'Non-intrusive monetization: custom Native Ads format',
       detail: `Designed a <strong>Native Ads</strong> format showing only the 'AD' tag and title in a thin bar at the top of the chat screen — minimal footprint, zero disruption to conversation flow. Continuously monitored post-launch <strong>drop-off rate data</strong> to quantitatively track the revenue/UX trade-off.`,
-    },
-    {
-      tag: 'Dx',
-      title: 'Adopted React Compiler — most manual memoization removed',
-      detail: `Most <code>useMemo</code> / <code>useCallback</code> scattered across the complex chat UI were removed by introducing <strong>React Compiler</strong>. Where memoization must be kept intentionally, a <code>"use no memo"</code> directive marks it, and some manual memoization was retained where the compiler struggles. Result: noticeably cleaner code with the existing behavior intact.`,
-    },
-    {
-      tag: 'Dx',
-      title: 'Design token system: Unistyles numeric-scale palette + reduced restart theme flicker',
-      detail: `Numeric-scale color palette via <strong>Unistyles</strong>; light/dark themes select different steps from the same palette. An <strong>MMKV synchronous read</strong> obtains the theme value before the first render, reducing the restart flicker seen with async storage reads. Typography scales with device accessibility settings (<code>UnistylesRuntime.fontScale</code>), clamped to 1–1.2 to prevent layout breakage.`,
-    },
-    {
-      tag: 'I18n',
-      title: 'Redesigned the LocaleProvider on top of the existing typesafe-i18n',
-      detail: `Redesigned the LocaleProvider on top of the already-adopted <code>typesafe-i18n</code> (which auto-generates TypeScript types from translation files so invalid keys and missing parameters are caught at <strong>compile time</strong>). Intl polyfill locale data is loaded statically, and children render only after translation files fully load, preventing garbled display names on first screen. A language switch applies the in-app language setting, saves to MMKV, async-loads translation files, then updates the i18n context in sequence — the device-wide OS language is left untouched.`,
-    },
-    {
-      tag: 'R&D',
-      title: 'Next-Gen Shorts UI & iOS 26 Liquid Glass Native Acceleration Experiment',
-      detail: `Designed and prototyped a <strong>full-screen Shorts-style swipe UI</strong> to deepen user immersion, allowing users to transition from browsing to chatting seamlessly. Applied the iOS 26 Liquid Glass visual with <strong>expo-glass-effect</strong>, experimentally confirming smooth rendering and battery efficiency.`,
     },
   ]}
 />
