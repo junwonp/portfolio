@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { prefersReducedMotion } from '@/lib/utils/motion';
 
@@ -48,6 +48,39 @@ export function scrollPageTo(top: number, behavior: ScrollBehavior = 'smooth'): 
   window.scrollTo({ top, behavior: effectiveBehavior });
 }
 
+// Programmatic scrolling can settle a few pixels short of its target (notably
+// iOS Safari); the slack keeps the section it was aimed at active
+const SECTION_TOP_TOLERANCE = 8;
+
+// The active section is the last one whose top has crossed the activation line,
+// so a long section stays active until the next one actually arrives. Comparing
+// distances instead hands the highlight over halfway through a section.
+function findActiveId(ids: string[], line: number): string | undefined {
+  let firstMeasured: string | undefined;
+  let lastCrossed: string | undefined;
+
+  for (const id of ids) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    firstMeasured ??= id;
+    if (el.getBoundingClientRect().top <= line + SECTION_TOP_TOLERANCE) lastCrossed = id;
+  }
+
+  return lastCrossed ?? firstMeasured ?? ids[0];
+}
+
+// Near the end of the page the line slides from the threshold down to the
+// viewport bottom. Trailing sections too short to ever reach the threshold
+// would otherwise never become active by scrolling.
+function getActivationLine(threshold: number, scrollY: number, maxScrollY: number): number {
+  const tailLength = Math.min(window.innerHeight - threshold, maxScrollY);
+  const remaining = maxScrollY - scrollY;
+  if (tailLength <= 0 || remaining >= tailLength) return threshold;
+
+  const tailProgress = 1 - Math.max(0, remaining) / tailLength;
+  return threshold + (window.innerHeight - threshold) * tailProgress;
+}
+
 interface ScrollSpyOptions {
   threshold?: number | (() => number);
   isDisabled?: () => boolean;
@@ -59,10 +92,18 @@ export function useScrollSpy(getIds: () => string[], options: ScrollSpyOptions =
   // Keep latest getIds and options in refs to prevent triggering useEffect on every render
   const getIdsRef = useRef(getIds);
   const optionsRef = useRef(options);
+  const updateActiveIdRef = useRef<(() => void) | null>(null);
+  const wasDisabledRef = useRef(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     getIdsRef.current = getIds;
     optionsRef.current = options;
+
+    // Scroll events are ignored while disabled, so the id is stale when the
+    // lock lifts. Re-measure before paint so the caller never shows it.
+    const isDisabled = options.isDisabled?.() ?? false;
+    if (wasDisabledRef.current && !isDisabled) updateActiveIdRef.current?.();
+    wasDisabledRef.current = isDisabled;
   });
 
   useEffect(() => {
@@ -91,22 +132,10 @@ export function useScrollSpy(getIds: () => string[], options: ScrollSpyOptions =
           ? currentOptions.threshold()
           : (currentOptions.threshold ?? 120);
 
-      // Pick the section nearest the threshold line instead of the last one
-      // above it — programmatic scrolling can settle slightly off (notably
-      // iOS Safari), which made the highlight pill jump back a section
-      let current = ids[0];
-      let bestDistance = Infinity;
-      for (const id of ids) {
-        const el = document.getElementById(id);
-        if (!el) continue;
-        const distance = Math.abs(el.getBoundingClientRect().top - threshold);
-        if (distance < bestDistance) {
-          bestDistance = distance;
-          current = id;
-        }
-      }
-      setActiveId(current);
+      const current = findActiveId(ids, getActivationLine(threshold, scrollY, maxScrollY));
+      if (current !== undefined) setActiveId(current);
     };
+    updateActiveIdRef.current = updateActiveId;
 
     const scheduleUpdate = () => {
       if (frameId !== null) return;
@@ -120,12 +149,16 @@ export function useScrollSpy(getIds: () => string[], options: ScrollSpyOptions =
     const scrollElement = getPageScrollElement();
     scrollElement.addEventListener('scroll', scheduleUpdate, { passive: true });
     window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    // Rotation and reflow move sections without a scroll event
+    window.addEventListener('resize', scheduleUpdate);
 
     scheduleUpdate();
 
     return () => {
       scrollElement.removeEventListener('scroll', scheduleUpdate);
       window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      updateActiveIdRef.current = null;
       if (frameId !== null) {
         window.cancelAnimationFrame(frameId);
       }

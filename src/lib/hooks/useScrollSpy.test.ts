@@ -223,7 +223,7 @@ describe('useScrollSpy', () => {
     Reflect.deleteProperty(document.documentElement, 'clientHeight');
   });
 
-  it('activates the section nearest the default threshold line after the first frame', () => {
+  it('activates the section that has crossed the default threshold line after the first frame', () => {
     mountSection('alpha', 100);
     mountSection('beta', 260);
     const frames = captureAnimationFrames();
@@ -235,7 +235,7 @@ describe('useScrollSpy', () => {
 
     runNextFrame(frames);
 
-    // alpha sits 20px from the 120px threshold line, beta 140px away
+    // alpha has crossed the 120px threshold line, beta is still 140px below it
     expect(result.current).toBe('alpha');
   });
 
@@ -244,7 +244,72 @@ describe('useScrollSpy', () => {
     mountSection('beta', 260);
     const frames = captureAnimationFrames();
 
-    const { result } = renderHook(() => useScrollSpy(() => ['alpha', 'beta'], { threshold: 250 }));
+    const { result } = renderHook(() => useScrollSpy(() => ['alpha', 'beta'], { threshold: 260 }));
+    runNextFrame(frames);
+
+    expect(result.current).toBe('beta');
+  });
+
+  it('keeps a long section active until the next one reaches the threshold line', () => {
+    mountSection('alpha', -1000);
+    mountSection('beta', 600);
+    const frames = captureAnimationFrames();
+
+    const { result } = renderHook(() => useScrollSpy(() => ['alpha', 'beta']));
+    runNextFrame(frames);
+
+    // beta's top is nearer the line than alpha's, but alpha still covers the line
+    expect(result.current).toBe('alpha');
+  });
+
+  it('accepts a section that settled a few pixels short of the threshold line', () => {
+    mountSection('alpha', -400);
+    mountSection('beta', 104);
+    const frames = captureAnimationFrames();
+
+    const { result } = renderHook(() => useScrollSpy(() => ['alpha', 'beta'], { threshold: 100 }));
+    runNextFrame(frames);
+
+    expect(result.current).toBe('beta');
+  });
+
+  it('re-measures before paint when the spy is re-enabled without a scroll event', () => {
+    const alpha = mountSection('alpha', 100);
+    const beta = mountSection('beta', 900);
+    const frames = captureAnimationFrames();
+    let disabled = false;
+
+    const { result, rerender } = renderHook(() =>
+      useScrollSpy(() => ['alpha', 'beta'], { isDisabled: () => disabled }),
+    );
+    runNextFrame(frames);
+    expect(result.current).toBe('alpha');
+
+    // A programmatic scroll lands on beta while the spy is locked
+    disabled = true;
+    rerender();
+    vi.spyOn(alpha, 'getBoundingClientRect').mockReturnValue(createRect(-700));
+    vi.spyOn(beta, 'getBoundingClientRect').mockReturnValue(createRect(100));
+    disabled = false;
+    rerender();
+
+    expect(result.current).toBe('beta');
+  });
+
+  it('re-measures when the viewport is resized', () => {
+    const alpha = mountSection('alpha', 100);
+    const beta = mountSection('beta', 900);
+    const frames = captureAnimationFrames();
+
+    const { result } = renderHook(() => useScrollSpy(() => ['alpha', 'beta']));
+    runNextFrame(frames);
+    expect(result.current).toBe('alpha');
+
+    vi.spyOn(alpha, 'getBoundingClientRect').mockReturnValue(createRect(-700));
+    vi.spyOn(beta, 'getBoundingClientRect').mockReturnValue(createRect(100));
+    act(() => {
+      window.dispatchEvent(new Event('resize'));
+    });
     runNextFrame(frames);
 
     expect(result.current).toBe('beta');
@@ -279,6 +344,41 @@ describe('useScrollSpy', () => {
 
     // maxScrollY is 2200, so 2200 sits inside the bottom 50px band and wins over the threshold
     expect(result.current).toBe('beta');
+  });
+
+  it('activates a trailing section too short to reach the threshold as the page nears its end', () => {
+    mountSection('alpha', -500);
+    mountSection('beta', 550);
+    const frames = captureAnimationFrames();
+    Object.defineProperty(document.documentElement, 'scrollHeight', {
+      configurable: true,
+      value: 3000,
+    });
+    vi.stubGlobal('innerHeight', 800);
+    vi.stubGlobal('scrollY', 2000);
+
+    const { result } = renderHook(() => useScrollSpy(() => ['alpha', 'beta']));
+    runNextFrame(frames);
+
+    // 200px from the end the line has slid from 120px down to 600px, past beta's top
+    expect(result.current).toBe('beta');
+  });
+
+  it('keeps the plain threshold line away from the end of the page', () => {
+    mountSection('alpha', -500);
+    mountSection('beta', 550);
+    const frames = captureAnimationFrames();
+    Object.defineProperty(document.documentElement, 'scrollHeight', {
+      configurable: true,
+      value: 3000,
+    });
+    vi.stubGlobal('innerHeight', 800);
+    vi.stubGlobal('scrollY', 1000);
+
+    const { result } = renderHook(() => useScrollSpy(() => ['alpha', 'beta']));
+    runNextFrame(frames);
+
+    expect(result.current).toBe('alpha');
   });
 
   it('stays inactive while disabled and picks the section up once re-enabled', () => {
