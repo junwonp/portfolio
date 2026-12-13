@@ -122,8 +122,8 @@ export const langToggleBtn = style({
   border: 'none',
   color: 'var(--color-sub)',
   display: 'inline-flex',
-  width: '30px',
-  height: '30px',
+  width: '38px',
+  height: '38px',
   fontSize: '0.75rem',
   fontWeight: 600,
   transition: 'background-color 0.15s, color 0.15s, transform 0.1s',
@@ -147,7 +147,8 @@ export const actionGroup = style({
   alignItems: 'center',
   padding: '3px',
   gap: '1px',
-  height: '36px',
+  // 38px buttons + 3px padding give a 44px pill, matching the HIG minimum tap height.
+  height: '44px',
   boxSizing: 'border-box',
   boxShadow: 'var(--shadow-floating)',
 
@@ -211,8 +212,8 @@ export const moreButton = style({
   border: 'none',
   color: 'var(--color-sub)',
   display: 'inline-flex',
-  width: '30px',
-  height: '30px',
+  width: '38px',
+  height: '38px',
   transition: 'background-color 0.15s, color 0.15s, transform 0.1s',
 
   ':hover': {
@@ -290,8 +291,8 @@ export const dropdownItem = style({
 });
 
 globalStyle(`${stickyHeader} a[class*="IconLink_iconLink"]`, {
-  width: '30px !important',
-  height: '30px !important',
+  width: '38px !important',
+  height: '38px !important',
   padding: '0 !important',
   background: 'transparent !important',
   border: 'none !important',
