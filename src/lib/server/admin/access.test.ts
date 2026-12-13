@@ -1,9 +1,10 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   getAdminAccessDecision,
   getCloudflareAccessConfig,
   isAdminWriteEnabled,
+  resetAccessJwksCache,
   verifyCloudflareAccessJwt,
 } from '@/lib/server/admin/access';
 
@@ -15,11 +16,14 @@ const signAccessJwt = async ({
   email = 'owner@example.com',
   exp = Math.floor(Date.now() / 1000) + 60,
   iss = 'https://team.cloudflareaccess.com',
+  kid = 'test-key',
 }: {
   aud: string | string[];
   email?: string;
-  exp?: number;
+  // `null` omits the claim so a token without an expiry can be signed.
+  exp?: number | null;
   iss?: string;
+  kid?: string;
 }) => {
   const keyPair = await crypto.subtle.generateKey(
     {
@@ -35,14 +39,14 @@ const signAccessJwt = async ({
     kid?: string;
   };
   publicJwk.alg = 'RS256';
-  publicJwk.kid = 'test-key';
+  publicJwk.kid = kid;
   publicJwk.use = 'sig';
 
-  const encodedHeader = encodeJwtPart({ alg: 'RS256', kid: 'test-key' });
+  const encodedHeader = encodeJwtPart({ alg: 'RS256', kid });
   const encodedPayload = encodeJwtPart({
     aud,
     email,
-    exp,
+    ...(exp === null ? {} : { exp }),
     iss,
     nbf: Math.floor(Date.now() / 1000) - 60,
     type: 'app',
@@ -59,6 +63,19 @@ const signAccessJwt = async ({
     token: `${signedData}.${Buffer.from(signature).toString('base64url')}`,
   };
 };
+
+const ACCESS_CONFIG = {
+  policyAudiences: ['test-aud'],
+  teamDomain: 'https://team.cloudflareaccess.com',
+};
+
+const createJwksFetcher = (keys: readonly JsonWebKey[]) =>
+  vi.fn(async () => new Response(JSON.stringify({ keys }), { status: 200 }));
+
+beforeEach(() => {
+  // The JWKS cache is per isolate; every test starts cold so keys never leak between tests.
+  resetAccessJwksCache();
+});
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -195,6 +212,136 @@ describe('getAdminAccessDecision', () => {
     ).resolves.toMatchObject({
       email: 'owner@example.com',
     });
+  });
+});
+
+describe('verifyCloudflareAccessJwt', () => {
+  const LONG_EXP = Math.floor(Date.now() / 1000) + 60 * 60;
+  const t0 = new Date();
+  const msAfterStart = (ms: number) => new Date(t0.getTime() + ms);
+
+  it('rejects a signed token without an exp claim before fetching keys', async () => {
+    const { publicJwk, token } = await signAccessJwt({ aud: 'test-aud', exp: null });
+    const fetcher = createJwksFetcher([publicJwk]);
+
+    await expect(
+      verifyCloudflareAccessJwt({
+        config: ACCESS_CONFIG,
+        fetcher: fetcher as unknown as typeof fetch,
+        now: t0,
+        token,
+      }),
+    ).resolves.toBeNull();
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it('reuses the cached key set for a second verification', async () => {
+    const { publicJwk, token } = await signAccessJwt({ aud: 'test-aud', exp: LONG_EXP });
+    const fetcher = createJwksFetcher([publicJwk]);
+    const verify = (now: Date) =>
+      verifyCloudflareAccessJwt({
+        config: ACCESS_CONFIG,
+        fetcher: fetcher as unknown as typeof fetch,
+        now,
+        token,
+      });
+
+    await expect(verify(t0)).resolves.toMatchObject({ email: 'owner@example.com' });
+    await expect(verify(msAfterStart(60_000))).resolves.toMatchObject({
+      email: 'owner@example.com',
+    });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it('refetches the key set once its 10-minute TTL has passed', async () => {
+    const { publicJwk, token } = await signAccessJwt({ aud: 'test-aud', exp: LONG_EXP });
+    const fetcher = createJwksFetcher([publicJwk]);
+    const verify = (now: Date) =>
+      verifyCloudflareAccessJwt({
+        config: ACCESS_CONFIG,
+        fetcher: fetcher as unknown as typeof fetch,
+        now,
+        token,
+      });
+
+    await verify(t0);
+    await expect(verify(msAfterStart(10 * 60_000 + 1))).resolves.toMatchObject({
+      email: 'owner@example.com',
+    });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it('refetches once for an unknown kid and then rate-limits further refetches', async () => {
+    const known = await signAccessJwt({ aud: 'test-aud', exp: LONG_EXP });
+    const unknown = await signAccessJwt({ aud: 'test-aud', exp: LONG_EXP, kid: 'unknown-key' });
+    const fetcher = createJwksFetcher([known.publicJwk]);
+    const verify = (token: string, now: Date) =>
+      verifyCloudflareAccessJwt({
+        config: ACCESS_CONFIG,
+        fetcher: fetcher as unknown as typeof fetch,
+        now,
+        token,
+      });
+
+    await verify(known.token, t0);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+
+    await expect(verify(unknown.token, msAfterStart(31_000))).resolves.toBeNull();
+    expect(fetcher).toHaveBeenCalledTimes(2);
+
+    await expect(verify(unknown.token, msAfterStart(32_000))).resolves.toBeNull();
+    await expect(verify(unknown.token, msAfterStart(60_000))).resolves.toBeNull();
+    expect(fetcher).toHaveBeenCalledTimes(2);
+
+    await expect(verify(unknown.token, msAfterStart(62_000))).resolves.toBeNull();
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  });
+
+  it('accepts a rotated key picked up by the unknown-kid refetch', async () => {
+    const original = await signAccessJwt({ aud: 'test-aud', exp: LONG_EXP });
+    const rotated = await signAccessJwt({ aud: 'test-aud', exp: LONG_EXP, kid: 'rotated-key' });
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ keys: [original.publicJwk] }), { status: 200 }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ keys: [original.publicJwk, rotated.publicJwk] }), {
+          status: 200,
+        }),
+      );
+    const verify = (token: string, now: Date) =>
+      verifyCloudflareAccessJwt({
+        config: ACCESS_CONFIG,
+        fetcher: fetcher as unknown as typeof fetch,
+        now,
+        token,
+      });
+
+    await verify(original.token, t0);
+    await expect(verify(rotated.token, msAfterStart(31_000))).resolves.toMatchObject({
+      email: 'owner@example.com',
+    });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not cache a failed key-set response', async () => {
+    const { publicJwk, token } = await signAccessJwt({ aud: 'test-aud', exp: LONG_EXP });
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('unavailable', { status: 503 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ keys: [publicJwk] }), { status: 200 }));
+    const verify = () =>
+      verifyCloudflareAccessJwt({
+        config: ACCESS_CONFIG,
+        fetcher: fetcher as unknown as typeof fetch,
+        now: t0,
+        token,
+      });
+
+    await expect(verify()).resolves.toBeNull();
+    await expect(verify()).resolves.toMatchObject({ email: 'owner@example.com' });
+    expect(fetcher).toHaveBeenCalledTimes(2);
   });
 });
 

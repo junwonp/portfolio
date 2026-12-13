@@ -52,6 +52,11 @@ type AccessJwk = JsonWebKey & {
   kid?: string;
 };
 
+interface AccessJwksCacheEntry {
+  fetchedAt: number;
+  keys: AccessJwk[];
+}
+
 export const ADMIN_COOKIE = 'is_admin';
 export const OWNER_DEVICE_COOKIE = 'owner_device';
 
@@ -62,6 +67,19 @@ const CF_ACCESS_AUD_KEYS = ['CF_ACCESS_AUD', 'POLICY_AUD'] as const;
 const CF_ACCESS_TEAM_DOMAIN_KEYS = ['CF_ACCESS_TEAM_DOMAIN', 'TEAM_DOMAIN'] as const;
 const APP_ENV_KEYS = ['APP_ENV'] as const;
 const ALLOW_ADMIN_WRITES_KEYS = ['ALLOW_ADMIN_WRITES'] as const;
+
+const ACCESS_JWKS_TTL_MS = 10 * 60 * 1000;
+const ACCESS_JWKS_REFETCH_INTERVAL_MS = 30 * 1000;
+
+// Per-isolate caches keyed by team domain. Without them every admin request would fetch the
+// certs endpoint, and an unsigned token with a made-up kid could force one fetch per request.
+const accessJwksCache = new Map<string, AccessJwksCacheEntry>();
+const lastAccessJwksFetchAttemptAt = new Map<string, number>();
+
+export const resetAccessJwksCache = (): void => {
+  accessJwksCache.clear();
+  lastAccessJwksFetchAttemptAt.clear();
+};
 
 const base64UrlToArrayBuffer = (value: string): ArrayBuffer => {
   const base64 = value.replaceAll('-', '+').replaceAll('_', '/');
@@ -144,6 +162,45 @@ export const isAdminWriteEnabled = (env: object | undefined): boolean => {
   return true;
 };
 
+const fetchAccessJwks = async (
+  teamDomain: string,
+  fetcher: typeof fetch,
+  nowMs: number,
+): Promise<AccessJwk[] | null> => {
+  lastAccessJwksFetchAttemptAt.set(teamDomain, nowMs);
+
+  const certsResponse = await fetcher(`${teamDomain}/cdn-cgi/access/certs`);
+  if (!certsResponse.ok) return null;
+
+  const certs = (await certsResponse.json()) as { keys?: unknown };
+  if (!Array.isArray(certs.keys)) return null;
+
+  const keys = certs.keys as AccessJwk[];
+  accessJwksCache.set(teamDomain, { fetchedAt: nowMs, keys });
+  return keys;
+};
+
+const findAccessJwk = async (
+  teamDomain: string,
+  kid: string,
+  fetcher: typeof fetch,
+  nowMs: number,
+): Promise<AccessJwk | null> => {
+  const cached = accessJwksCache.get(teamDomain);
+
+  if (cached && nowMs - cached.fetchedAt < ACCESS_JWKS_TTL_MS) {
+    const cachedJwk = cached.keys.find((key) => key.kid === kid);
+    if (cachedJwk) return cachedJwk;
+
+    // An unknown kid may mean Access rotated its keys, so refetch, but at most once per interval.
+    const lastAttemptAt = lastAccessJwksFetchAttemptAt.get(teamDomain) ?? cached.fetchedAt;
+    if (nowMs - lastAttemptAt < ACCESS_JWKS_REFETCH_INTERVAL_MS) return null;
+  }
+
+  const keys = await fetchAccessJwks(teamDomain, fetcher, nowMs);
+  return keys?.find((key) => key.kid === kid) ?? null;
+};
+
 export const verifyCloudflareAccessJwt = async ({
   config,
   fetcher = fetch,
@@ -171,15 +228,12 @@ export const verifyCloudflareAccessJwt = async ({
   if (!audienceMatches) return null;
 
   const nowSeconds = Math.floor(now.getTime() / 1000);
-  if (typeof payload.exp === 'number' && payload.exp < nowSeconds) return null;
+  // A token without an expiry would stay valid forever, so `exp` is mandatory.
+  if (typeof payload.exp !== 'number' || payload.exp < nowSeconds) return null;
   if (typeof payload.nbf === 'number' && payload.nbf > nowSeconds) return null;
 
   try {
-    const certsResponse = await fetcher(`${config.teamDomain}/cdn-cgi/access/certs`);
-    if (!certsResponse.ok) return null;
-
-    const certs = (await certsResponse.json()) as { keys?: AccessJwk[] };
-    const jwk = certs.keys?.find((key) => key.kid === kid);
+    const jwk = await findAccessJwk(config.teamDomain, kid, fetcher, now.getTime());
     if (!jwk) return null;
 
     const key = await crypto.subtle.importKey(
@@ -204,7 +258,7 @@ export const verifyCloudflareAccessJwt = async ({
     return {
       aud: audience as string | string[],
       email: typeof payload.email === 'string' ? payload.email : undefined,
-      exp: typeof payload.exp === 'number' ? payload.exp : undefined,
+      exp: payload.exp,
       iss: payload.iss as string,
       nbf: typeof payload.nbf === 'number' ? payload.nbf : undefined,
       type: typeof payload.type === 'string' ? payload.type : undefined,
