@@ -174,7 +174,7 @@ describe('resume data for web frontend applications', () => {
     expect(defaultSummary.tagline).toContain('제품의 시작부터 성장까지');
     expect(defaultSummary.focusKeywords).toContain('React');
     expect(defaultSummary.focusKeywords).toContain('TypeScript');
-    expect(defaultSummary.pillars?.[0].title).toBe('프로덕션 프론트엔드 시스템');
+    expect(defaultSummary.pillars?.[0].title).toBe('기획부터 운영까지 맡는 오너십');
     expect(defaultMetricLabels).toContain('MAU (최대)');
     expect(defaultMetricLabels).toContain('평균 세션 길이');
     expect(defaultMetricLabels).toContain('구글 플레이 엔터테인먼트');
