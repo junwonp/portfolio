@@ -9,6 +9,7 @@ import {
   readAnalyticsBody,
   shouldCollectAnalytics,
 } from '@/lib/server/analytics/request';
+import { purgeExpiredVisitRecords } from '@/lib/server/analytics/retention';
 import { recordAnalyticsPayload } from '@/lib/server/analytics/tracking';
 import { getCloudflareEnv, getDb } from '@/lib/server/infrastructure/database';
 
@@ -126,6 +127,13 @@ export async function POST(request: NextRequest) {
       timezone: getCfText(cf.timezone) ?? 'unknown',
       userAgentHeader: request.headers.get('user-agent') ?? '',
     });
+
+    // Retention rides on writes; a failed purge must not fail the write it follows.
+    try {
+      await purgeExpiredVisitRecords(db);
+    } catch (err) {
+      console.error('Failed to purge expired visit records:', err);
+    }
 
     return NextResponse.json({ success: true });
   } catch (err) {
