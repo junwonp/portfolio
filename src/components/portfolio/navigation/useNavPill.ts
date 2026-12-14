@@ -13,8 +13,10 @@ export interface NavTab {
 
 // Fallback for a scroll that never starts (already at the target)
 const SCROLL_SETTLE_FALLBACK_MS = 800;
-// A smooth scroll emits a scroll event per frame; this long without one means it has landed
-const SCROLL_IDLE_MS = 150;
+// A smooth scroll emits a scroll event per frame; this long without one means it
+// has landed. Generous on purpose: a busy main thread can space events 200ms
+// apart, and a late release is invisible because the pill already sits on the target.
+const SCROLL_IDLE_MS = 300;
 
 interface UseNavPillOptions {
   isProject: boolean;

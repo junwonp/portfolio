@@ -270,8 +270,15 @@ describe('useNavPill active tab', () => {
     expect(result.current.activeId).toBe('gamma');
     expect(readDisabled(latestOptions())).toBe(true);
 
+    // Events up to 200ms apart (a throttled main thread) still count as one scroll
     act(() => {
-      vi.advanceTimersByTime(150);
+      vi.advanceTimersByTime(200);
+      document.dispatchEvent(new Event('scroll'));
+    });
+    expect(result.current.activeId).toBe('gamma');
+
+    act(() => {
+      vi.advanceTimersByTime(300);
     });
     expect(result.current.activeId).toBe('beta');
     expect(readDisabled(latestOptions())).toBe(false);
