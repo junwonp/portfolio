@@ -4,8 +4,7 @@ import { bindings, defineConfig, defineWorker, exports } from 'cf/config';
 // Single source of truth for both deployed shapes of the `portfolio` Worker:
 // - production: every mode except `preview` (vite dev = `development`,
 //   vitest = `test`, `vite build`/`cf deploy` = `production`).
-// - preview: `--mode preview` (the develop branch upload), and any Worker
-//   Preview build (`isPreview`), so a preview can never carry production vars
+// - preview: `--mode preview` and any Worker Preview build (`isPreview`), so a preview can never carry production vars
 //   or write to the production KV cache or D1 database.
 const PREVIEW_MODE = 'preview';
 

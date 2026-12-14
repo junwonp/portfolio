@@ -1,11 +1,11 @@
-const VALID_TARGETS = new Set(['production', 'development']);
+const VALID_TARGETS = new Set(['production']);
 
 const target = process.argv[2];
 const branch = process.env.WORKERS_CI_BRANCH;
 const isWorkersBuild = process.env.WORKERS_CI === '1' || process.env.WORKERS_CI === 'true';
 
 if (!VALID_TARGETS.has(target)) {
-  console.error('Usage: node scripts/guard-worker-branch.mjs <production|development>');
+  console.error('Usage: node scripts/guard-worker-branch.mjs production');
   process.exit(1);
 }
 
@@ -21,13 +21,6 @@ if (!branch) {
 if (target === 'production' && branch !== 'main') {
   console.error(
     `Refusing production deploy from ${branch}. Production deploys must come from main.`,
-  );
-  process.exit(1);
-}
-
-if (target === 'development' && branch !== 'develop') {
-  console.error(
-    `Refusing development deploy from ${branch}. Development deploys must come from develop.`,
   );
   process.exit(1);
 }

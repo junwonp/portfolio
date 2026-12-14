@@ -20,7 +20,7 @@ Admin authorization is centralized in `src/lib/server/admin/request.ts`.
 - Local development can use the `/a` login action, which sets legacy `is_admin` and `owner_device` cookies only outside production.
 - `owner_device` also suppresses analytics collection so owner/admin browsing does not pollute public metrics.
 - Admin writes must pass both `isCurrentRequestAdmin()` and `isAdminWriteEnabledForCurrentRuntime()`.
-- `APP_ENV=develop` deploys are intentionally read-only in production runtime, even when they point at production-backed D1/R2 bindings.
+- Preview deploys (`APP_ENV=development`) are intentionally read-only in production runtime, even when they point at production-backed D1/R2 bindings.
 
 Required Worker settings for production admin access:
 
@@ -118,7 +118,7 @@ The production Worker expects these bindings:
 - `ASSETS`: static asset binding.
 - `APP_ENV`: environment marker.
 
-The `develop` environment intentionally keeps admin writes disabled unless running outside production runtime with `ALLOW_ADMIN_WRITES=true`.
+Preview deployments intentionally keep admin writes disabled unless running outside production runtime with `ALLOW_ADMIN_WRITES=true`.
 
 ## Verification
 

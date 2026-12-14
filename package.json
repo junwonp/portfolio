@@ -8,7 +8,6 @@
     "build": "pnpm generate:media && vite build",
     "preview": "vite preview --port 3000",
     "deploy": "node scripts/guard-worker-branch.mjs production && pnpm generate:media && vinext-cloudflare deploy",
-    "deploy:development": "node scripts/guard-worker-branch.mjs development && pnpm generate:media && vite build --mode preview && cf workers versions create --prebuilt --mode preview --preview-alias develop",
     "generate:media": "node scripts/generate-images.mjs && node scripts/generate-diagrams.mjs && node scripts/generate-project-images.mjs",
     "cf-typegen": "cf workers types",
     "check": "biome check",

@@ -50,7 +50,7 @@ pnpm run deploy
 
 ## Local Configuration
 
-`cloudflare.config.ts` holds the Worker settings and bindings for both deployed shapes, so it is committed: production is the default, and `--mode preview` (the `develop` branch upload, `pnpm run deploy:development`) or a Worker Preview build selects the preview shape. Account-specific identifiers (`accountId`, KV namespace id, D1 database id) belong in it; secrets never do. Set `ADMIN_SESSION_SECRET` in the Cloudflare dashboard (Worker > Settings > Variables and Secrets); it is deliberately not declared in the config, and deploys keep existing secrets. Keep local values in a gitignored `.dev.vars`.
+`cloudflare.config.ts` holds the Worker settings and bindings for both deployed shapes, so it is committed: production is the default, and `--mode preview` or a Worker Preview build selects the preview shape. Account-specific identifiers (`accountId`, KV namespace id, D1 database id) belong in it; secrets never do. Set `ADMIN_SESSION_SECRET` in the Cloudflare dashboard (Worker > Settings > Variables and Secrets); it is deliberately not declared in the config, and deploys keep existing secrets. Keep local values in a gitignored `.dev.vars`.
 
 A pre-commit privacy gate (`scripts/privacy-gate.mjs`) blocks secrets, secret-bearing files, and Cloudflare identifiers committed outside `cloudflare.config.ts`, and warns when a real identifier is staged there. Add a `privacy-gate:allow` comment on a line to confirm a false positive. A companion `commit-msg` hook rejects commit messages carrying agent or attribution traces.
 
@@ -88,7 +88,7 @@ The A4 print document has an additional layout gate that CI does not run, becaus
 - Runtime-specific imports such as `cloudflare:workers` are part of the supported production path.
 - `src/lib/server/infrastructure/cloudflare-workers.mock.ts` exists only for Vitest aliases and is not a fallback for a plain `next build` workflow.
 - For production-shape validation, prefer `pnpm build`, `pnpm exec vinext check`, and `pnpm exec cf deploy --prebuilt --dry-run`.
-- The `develop` deploy environment is intentionally read-only: admin writes stay disabled even if the app is pointed at production-backed bindings.
+- Preview deployments (Worker Preview builds) are intentionally read-only: admin writes stay disabled even if the app is pointed at production-backed bindings.
 - The printable resume is served from `/resume`; production also maps `resume.junwon.dev` to the same Worker via a Cloudflare Workers custom domain route.
 - The A4 portfolio document is served from `/portfolio`, with `?lang=en` selecting English. Like the `/print` routes it is a light-only paper document, and it shares `PrintToolbar` with the resume.
 
