@@ -200,7 +200,7 @@ describe('useNavPill scroll offsets', () => {
 });
 
 describe('useNavPill active tab', () => {
-  it('keeps the manually selected tab highlighted until the scroll settles', () => {
+  it('keeps the manually selected tab highlighted until the user scrolls away', () => {
     vi.useFakeTimers();
     mountSection('gamma');
 
@@ -216,6 +216,14 @@ describe('useNavPill active tab', () => {
 
     act(() => {
       vi.advanceTimersByTime(800);
+    });
+
+    // Settled: the spy runs again, but the clicked tab stays until a real scroll
+    expect(readDisabled(latestOptions())).toBe(false);
+    expect(result.current.activeId).toBe('gamma');
+
+    act(() => {
+      document.dispatchEvent(new Event('scroll'));
     });
 
     expect(result.current.activeId).toBe('beta');
@@ -243,12 +251,13 @@ describe('useNavPill active tab', () => {
       vi.advanceTimersByTime(799);
     });
     // The first timer would have fired by now; only the restarted one may settle the scroll
-    expect(result.current.activeId).toBe('gamma');
+    expect(readDisabled(latestOptions())).toBe(true);
 
     act(() => {
       vi.advanceTimersByTime(1);
     });
-    expect(result.current.activeId).toBe('beta');
+    expect(readDisabled(latestOptions())).toBe(false);
+    expect(result.current.activeId).toBe('gamma');
   });
 
   it('holds the lock while the page is still scrolling and settles once it goes idle', () => {
@@ -280,8 +289,8 @@ describe('useNavPill active tab', () => {
     act(() => {
       vi.advanceTimersByTime(300);
     });
-    expect(result.current.activeId).toBe('beta');
     expect(readDisabled(latestOptions())).toBe(false);
+    expect(result.current.activeId).toBe('gamma');
   });
 
   it('ignores scroll events from nested scrollers such as the tab bar', () => {
@@ -303,7 +312,7 @@ describe('useNavPill active tab', () => {
     });
 
     // The fallback timer was not replaced by the idle timer, so it settles on schedule
-    expect(result.current.activeId).toBe('beta');
+    expect(readDisabled(latestOptions())).toBe(false);
   });
 
   it('releases the lock as soon as the user takes over the scroll', () => {
@@ -318,9 +327,13 @@ describe('useNavPill active tab', () => {
       window.dispatchEvent(new Event('wheel'));
     });
 
-    expect(result.current.activeId).toBe('beta');
     expect(readDisabled(latestOptions())).toBe(false);
     expect(vi.getTimerCount()).toBe(0);
+
+    act(() => {
+      document.dispatchEvent(new Event('scroll'));
+    });
+    expect(result.current.activeId).toBe('beta');
   });
 
   it('clears the pending settle timer when the component unmounts', () => {

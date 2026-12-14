@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // @module-tag dom
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -100,5 +100,31 @@ describe('DesktopSideNav', () => {
     await user.click(screen.getByRole('button', { name: 'Beta' }));
 
     expect(scrollSpyMock.scrollPageTo).toHaveBeenCalledWith(250);
+  });
+
+  it('keeps the clicked section current until the page is scrolled again', async () => {
+    const user = userEvent.setup();
+    mountSection('alpha', 150);
+
+    renderNav();
+    await user.click(screen.getByRole('button', { name: 'Alpha' }));
+
+    // The spy still reports beta (a short page cannot bring alpha to the line)
+    expect(screen.getByRole('button', { name: 'Alpha' })).toHaveAttribute(
+      'aria-current',
+      'location',
+    );
+
+    act(() => {
+      window.dispatchEvent(new Event('wheel'));
+    });
+    act(() => {
+      document.dispatchEvent(new Event('scroll'));
+    });
+
+    expect(screen.getByRole('button', { name: 'Beta' })).toHaveAttribute(
+      'aria-current',
+      'location',
+    );
   });
 });
