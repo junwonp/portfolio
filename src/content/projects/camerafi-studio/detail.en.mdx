@@ -88,6 +88,6 @@ The live link is provided for reference, and the current UI may differ from the 
 
 ## Retrospective
 
-**Scalable initial design:** In a solo project, a poor initial structure compounds into unmanageable technical debt. I held firm on **Next.js** folder conventions and strict **TypeScript** typing to make design intent explicit. As a result, adding overlay layers or expanding language support produced significantly fewer runtime bugs, maintaining stability as the codebase grew to team scale.
+**Scalable initial design:** In a solo project, a poor initial structure compounds into unmanageable technical debt. I held firm on **Next.js** folder conventions and strict **TypeScript** typing to make design intent explicit. As a result, adding overlay layers or expanding language support caused few regressions, and things stayed stable as the team grew from one person to as many as seven.
 
 **Monetization:** Integrating **Paddle** gave me hands-on understanding of the full payment lifecycle: subscription state management, Webhook-based renewal, and the operational side of a revenue-generating service. Having solid initial architecture (folder structure, global theme, auth boundaries) enabled rapid response and resolution when payment-related edge cases arose.
