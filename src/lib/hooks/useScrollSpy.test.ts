@@ -418,6 +418,22 @@ describe('useScrollSpy', () => {
     expect(result.current).toBe('alpha');
   });
 
+  it('measures as soon as the id list arrives, without waiting for a scroll', () => {
+    mountSection('alpha', 100);
+    const frames = captureAnimationFrames();
+    let ids: string[] = [];
+
+    const { result, rerender } = renderHook(() => useScrollSpy(() => ids));
+    runNextFrame(frames);
+    expect(result.current).toBe('');
+
+    // Section ids read from the article land a render after the nav mounts
+    ids = ['alpha'];
+    rerender();
+
+    expect(result.current).toBe('alpha');
+  });
+
   it('prefers a measured section over an id whose element is missing', () => {
     mountSection('beta', 260);
     const frames = captureAnimationFrames();

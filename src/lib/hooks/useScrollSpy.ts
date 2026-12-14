@@ -94,16 +94,22 @@ export function useScrollSpy(getIds: () => string[], options: ScrollSpyOptions =
   const optionsRef = useRef(options);
   const updateActiveIdRef = useRef<(() => void) | null>(null);
   const wasDisabledRef = useRef(false);
+  const idsKeyRef = useRef('');
 
   useLayoutEffect(() => {
     getIdsRef.current = getIds;
     optionsRef.current = options;
 
     // Scroll events are ignored while disabled, so the id is stale when the
-    // lock lifts. Re-measure before paint so the caller never shows it.
+    // lock lifts. Section ids can also arrive a render after mount (they are
+    // read from the article), leaving nothing active until the first scroll.
+    // Re-measure before paint in both cases so the caller never shows it.
     const isDisabled = options.isDisabled?.() ?? false;
-    if (wasDisabledRef.current && !isDisabled) updateActiveIdRef.current?.();
+    const idsKey = getIds().join('\n');
+    const isReEnabled = wasDisabledRef.current && !isDisabled;
+    if (isReEnabled || idsKey !== idsKeyRef.current) updateActiveIdRef.current?.();
     wasDisabledRef.current = isDisabled;
+    idsKeyRef.current = idsKey;
   });
 
   useEffect(() => {
