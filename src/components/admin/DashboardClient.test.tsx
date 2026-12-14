@@ -168,7 +168,7 @@ describe('DashboardClient tabs', () => {
     const user = userEvent.setup();
     renderClient({
       applicationLinks: [],
-      writesDisabledReason: 'develop 환경에서는 링크 생성과 삭제가 비활성화됩니다.',
+      writesDisabledReason: '미리보기 환경에서는 링크 생성과 삭제가 비활성화됩니다.',
       writesEnabled: false,
     });
 
@@ -176,7 +176,7 @@ describe('DashboardClient tabs', () => {
 
     expect(screen.getByText('아직 생성된 지원 링크가 없습니다.')).toBeInTheDocument();
     expect(
-      screen.getByText(/develop 환경에서는 링크 생성과 삭제가 비활성화됩니다.$/),
+      screen.getByText(/미리보기 환경에서는 링크 생성과 삭제가 비활성화됩니다.$/),
     ).toBeInTheDocument();
   });
 });

@@ -133,7 +133,7 @@ export function LinkCard({ link, projectOptions, writesEnabled }: LinkCardProps)
             title={
               writesEnabled
                 ? undefined
-                : 'develop 환경에서는 production 데이터 보호를 위해 삭제가 비활성화됩니다.'
+                : '미리보기 환경에서는 production 데이터 보호를 위해 삭제가 비활성화됩니다.'
             }
           >
             삭제

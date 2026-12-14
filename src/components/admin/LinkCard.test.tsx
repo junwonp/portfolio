@@ -176,7 +176,7 @@ describe('LinkCard', () => {
     const button = screen.getByRole('button', { name: '삭제' });
 
     expect(button).toBeDisabled();
-    expect(button).toHaveAttribute('title', expect.stringContaining('develop 환경'));
+    expect(button).toHaveAttribute('title', expect.stringContaining('미리보기 환경'));
   });
 
   it('asks for confirmation before deleting and submits when the visitor accepts', async () => {

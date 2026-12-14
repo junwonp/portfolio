@@ -221,7 +221,7 @@ const MISSING_SCHEMA_WRITES_DISABLED_REASON =
 const MISSING_DB_WRITES_DISABLED_REASON =
   'Cloudflare D1 binding을 찾지 못해 링크 생성과 삭제가 비활성화됩니다.';
 const RUNTIME_WRITES_DISABLED_REASON =
-  'develop 환경에서는 production D1/R2 공유를 막기 위해 링크 생성과 삭제가 비활성화됩니다.';
+  '미리보기 환경에서는 production D1/R2 공유를 막기 위해 링크 생성과 삭제가 비활성화됩니다.';
 
 const isMissingAdminDashboardSchemaError = (error: unknown): boolean =>
   error instanceof Error &&

@@ -105,12 +105,12 @@ describe('DashboardLinksPanel', () => {
 
   it('appends the writes-disabled reason to the creation subtitle', () => {
     const html = renderPanel(LINKS, {
-      writesDisabledReason: 'develop 환경에서는 링크 생성이 비활성화됩니다.',
+      writesDisabledReason: '미리보기 환경에서는 링크 생성이 비활성화됩니다.',
       writesEnabled: false,
     });
 
     expect(html).toContain(
-      '회사별 짧은 URL과 맞춤 프로젝트 순서를 설정합니다. develop 환경에서는 링크 생성이 비활성화됩니다.',
+      '회사별 짧은 URL과 맞춤 프로젝트 순서를 설정합니다. 미리보기 환경에서는 링크 생성이 비활성화됩니다.',
     );
   });
 
