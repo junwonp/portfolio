@@ -36,6 +36,12 @@ jobs:
       - name: Type check
         run: pnpm exec tsc --noEmit --pretty false
 
+      # The `browser` Vitest project (`vitest.browser.config.ts`) runs
+      # `*.browser.test.tsx` in headless Chromium through Playwright, so the
+      # unit-test step needs the browser binary just like the e2e job.
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps chromium
+
       - name: Unit tests with coverage
         run: pnpm exec vitest run --coverage
 
